@@ -5,6 +5,6 @@
  * 3. 申請完 LINE LIFF 後，將 LIFF ID 填入 LIFF_ID，即可在 LINE 內自動識別爸爸與客人身分。
  */
 window.FENG_MANOR_CONFIG = {
-  GAS_API_URL: '', // 例如：'https://script.google.com/macros/s/AKfycb.../exec'
-  LIFF_ID: ''      // 例如：'2001234567-AbCdEfGh'（選填，未申請前留空即可）
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbyl9hN_XLPgkposupzDR1dLmPVPME7fosjzUju9soGIY6AOe0idhys-FZmAvgRBZhWl9g/exec',
+  LIFF_ID: ''      // 例如：'2001234567-AbCdEfGh'（選填，待建立 LINE LIFF 後再填入）
 };
