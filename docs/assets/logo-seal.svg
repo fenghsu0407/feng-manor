@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="峰之莊園品牌標誌">
+  <!-- 溫潤棉紙底（LINE 頭貼可直接裁圓使用） -->
+  <rect width="240" height="240" rx="28" fill="#F3EDE2"/>
+  <!-- 雙層細緻懷舊邊框 -->
+  <rect x="14" y="14" width="212" height="212" rx="20" fill="none" stroke="#3B5C43" stroke-width="2.2"/>
+  <rect x="21" y="21" width="198" height="198" rx="15" fill="none" stroke="#C7B59A" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- 遠山與東勢半山腰曲線 -->
+  <path d="M36 142 Q82 84 128 118 T204 134" fill="none" stroke="#8C7A63" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  <path d="M32 156 Q88 102 146 136 T208 148" fill="none" stroke="#3B5C43" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 半山腰草生嫩葉意象 -->
+  <path d="M96 126 C92 108 106 96 118 96 C116 112 108 124 96 126 Z" fill="#3B5C43"/>
+  <path d="M96 126 C86 114 74 114 68 120 C76 128 88 130 96 126 Z" fill="#5D8265"/>
+  <path d="M96 126 L96 138" stroke="#3B5C43" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- 百香果熟紫紅「峰」字復古方章 -->
+  <g transform="translate(142, 42) rotate(3)">
+    <rect x="0" y="0" width="52" height="52" rx="7" fill="#8A2F42"/>
+    <rect x="4" y="4" width="44" height="44" rx="4" fill="none" stroke="#F3EDE2" stroke-width="1.4" opacity="0.85"/>
+    <text x="26" y="37" text-anchor="middle" fill="#FCFAF5" font-family="'Noto Serif TC','Songti TC','PMingLiU',serif" font-size="31" font-weight="800">峰</text>
+  </g>
+
+  <!-- 品牌名稱與半山腰草生副標 -->
+  <text x="120" y="186" text-anchor="middle" fill="#2E251D" font-family="'Noto Serif TC','Songti TC','PMingLiU',serif" font-size="27" font-weight="800" letter-spacing="4">峰之莊園</text>
+  <text x="120" y="207" text-anchor="middle" fill="#6C5D4C" font-family="'Noto Sans TC','PingFang TC',sans-serif" font-size="11.5" font-weight="600" letter-spacing="2.2">台中東勢・半山腰草生果園</text>
+</svg>

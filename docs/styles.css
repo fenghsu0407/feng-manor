@@ -1,0 +1,585 @@
+:root {
+  /* 預設：風格 A — 東勢牛皮紙箱・產地手札 (theme-kraft) */
+  --bg: #f3ede2;
+  --bg-pattern: radial-gradient(rgba(123, 98, 68, 0.065) 1px, transparent 0);
+  --card: #fcfaf5;
+  --card-soft: #efe7d8;
+  --border: #d8cbb6;
+  --dashed-color: #c7b59a;
+  --text: #2e251d;
+  --muted: #6c5d4c;
+  --primary: #3b5c43;        /* 四季豆青苔綠 */
+  --primary-hover: #2f4b36;
+  --primary-fg: #fcfaf5;
+  --stamp-color: #8a2f42;    /* 百香果熟紫紅印章 */
+  --stamp-bg: rgba(138, 47, 66, 0.06);
+  --accent-warm: #8a2f42;
+  --success: #2f6b43;
+  --warning: #b5680d;
+  --warning-bg: #fff5e4;
+  --danger: #a8332c;
+  --radius-lg: 12px;
+  --radius-md: 9px;
+  --shadow-sm: 0 2px 0 rgba(120, 96, 68, 0.13);
+  --shadow-md: 0 8px 24px rgba(46, 37, 29, 0.14);
+
+  /* 動態字體變數（由 Google Sheets config 控制） */
+  --font-title: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-body: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+/* 風格 B：台灣老水果行・暖陽日曆風 */
+body.theme-retro {
+  --bg: #f7f1e3;
+  --bg-pattern: none;
+  --card: #fffdf8;
+  --card-soft: #f2e6cf;
+  --border: #264d3b;
+  --dashed-color: #dec9a4;
+  --text: #24211b;
+  --muted: #665d4f;
+  --primary: #264d3b;
+  --primary-hover: #1d3c2e;
+  --primary-fg: #fffdf8;
+  --stamp-color: #b84429;
+  --stamp-bg: #b84429;
+  --accent-warm: #b84429;
+  --radius-lg: 8px;
+  --radius-md: 6px;
+  --shadow-sm: 4px 4px 0 #d9cbb1;
+}
+
+/* 風格 C：山城晨霧・日系小農誌 */
+body.theme-mist {
+  --bg: #f5f6f2;
+  --bg-pattern: none;
+  --card: #ffffff;
+  --card-soft: #eff2ec;
+  --border: #e1e4db;
+  --dashed-color: #e6e9e1;
+  --text: #222924;
+  --muted: #647067;
+  --primary: #2d513e;
+  --primary-hover: #223f30;
+  --primary-fg: #ffffff;
+  --stamp-color: #2d513e;
+  --stamp-bg: #eaf0eb;
+  --accent-warm: #b36638;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --shadow-sm: 0 4px 18px rgba(34, 41, 36, 0.05);
+}
+
+/* 字體家族對應（由 app.js 依 Google Sheets config 切換 class） */
+body.title-font-serif   { --font-title: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif; }
+body.title-font-kai     { --font-title: "LXGW WenKai TC", "BiauKai", "DFKai-SB", serif; }
+body.title-font-rounded { --font-title: "Zen Maru Gothic", "PingFang TC", "Noto Sans TC", sans-serif; }
+body.title-font-sans    { --font-title: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+
+body.body-font-sans     { --font-body: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+body.body-font-rounded  { --font-body: "Zen Maru Gothic", "PingFang TC", "Noto Sans TC", sans-serif; }
+body.body-font-serif    { --font-body: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif; }
+body.body-font-kai      { --font-body: "LXGW WenKai TC", "BiauKai", "DFKai-SB", serif; }
+
+/* 爸爸端一律強制高清晰無襯線字體，確保戶外陽光下看數字最清楚 */
+body.mode-dad {
+  --font-title: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-pattern);
+  background-size: 16px 16px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+}
+
+@media (min-width: 640px) {
+  .container { padding: 26px 20px 64px; }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.theme-retro .card {
+  border-width: 2px;
+}
+
+.stack-sm { display: flex; flex-direction: column; gap: 10px; }
+.stack-md { display: flex; flex-direction: column; gap: 16px; }
+.stack-lg { display: flex; flex-direction: column; gap: 22px; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.row-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.grid-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .grid-main { grid-template-columns: 1.35fr 1fr; }
+  .sticky-aside { position: sticky; top: 16px; }
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
+/* Typography：標題吃 --font-title，說明吃 --font-body */
+h1, h2, h3, p { margin: 0; }
+.title-xl, .title-lg, .title-md {
+  font-family: var(--font-title);
+  letter-spacing: 0.02em;
+}
+.title-xl { font-size: 1.55rem; font-weight: 800; line-height: 1.3; }
+.title-lg { font-size: 1.2rem; font-weight: 800; line-height: 1.35; }
+.title-md { font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
+.text-sm { font-size: 0.9rem; }
+.text-xs { font-size: 0.8rem; }
+.muted { color: var(--muted); }
+.accent-text { color: var(--accent-warm); }
+
+/* 復古產地印章（風格 A 核心識別） */
+.stamp-seal {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--stamp-color);
+  color: var(--stamp-color);
+  background: var(--stamp-bg);
+  border-radius: 4px;
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transform: rotate(-1.5deg);
+}
+
+body.theme-retro .stamp-seal {
+  color: #fffdf8;
+  transform: none;
+}
+
+body.theme-mist .stamp-seal {
+  border-width: 1px;
+  border-radius: 999px;
+  transform: none;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--card-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.badge-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.badge-success { background: #e8f3eb; color: var(--success); border-color: #bdd9c6; }
+.badge-warning { background: var(--warning-bg); color: var(--warning); border-color: #ebcb98; }
+.badge-danger { background: #fceceb; color: var(--danger); border-color: #efbfbc; }
+
+/* Buttons */
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { opacity: 0.38; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.btn-success {
+  background: var(--success);
+  color: #ffffff;
+  border-color: var(--success);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
+}
+
+.btn-soft {
+  background: var(--card-soft);
+  color: var(--text);
+}
+
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; }
+.btn-md { min-height: 44px; padding: 10px 16px; font-size: 0.92rem; }
+.btn-dad { min-height: 54px; padding: 12px 16px; font-size: 1.08rem; }
+.btn-square-dad { min-height: 54px; min-width: 52px; font-size: 1.35rem; padding: 0 12px; }
+.btn-full { width: 100%; }
+
+/* Inputs */
+input[type="text"], input[type="tel"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+}
+input:focus, select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  background: var(--card);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.option-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.option-box.active {
+  border-color: var(--primary);
+  background: #eaf2ec;
+}
+
+.surface-soft {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+.divider-dashed {
+  border: 0;
+  border-top: 1px dashed var(--dashed-color);
+  margin: 0;
+}
+
+/* Demo Mode Switcher */
+.demo-bar {
+  background: #2b231b;
+  color: #f4efe6;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+}
+.demo-bar-inner {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.demo-bar button, .demo-bar select {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 4px 10px;
+  min-height: 30px;
+  font-size: 0.78rem;
+  width: auto;
+  border-radius: 7px;
+}
+.demo-bar select option { color: #1f241f; background: #ffffff; }
+.demo-bar button.active {
+  background: #fcfaf5;
+  color: #2e251d;
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 22, 16, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.modal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: 460px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+}
+.hidden { display: none !important; }
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2e251d;
+  color: #fcfaf5;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  max-width: calc(100% - 28px);
+  box-shadow: var(--shadow-md);
+  z-index: 60;
+}
+
+.copy-pre {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.84rem;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin: 0;
+  color: var(--text);
+}
+
+.qty-big {
+  min-width: 52px;
+  text-align: center;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+/* 商品實拍圖與手札文案排版（由 Google Sheets products 欄位自動渲染） */
+.product-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .product-head.has-photo {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.product-photo-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+  padding: 5px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 560px) {
+  .product-photo-frame {
+    width: 156px;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.product-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: calc(var(--radius-md) - 3px);
+}
+
+.product-tagline {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent-warm);
+  letter-spacing: 0.02em;
+}
+
+.product-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.product-bullets li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.product-bullets li::before {
+  content: "·";
+  color: var(--primary);
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.storage-note {
+  background: var(--bg);
+  border: 1px dashed var(--dashed-color);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.storage-note strong {
+  color: var(--primary);
+}
+
+/* 峰之莊園專屬品牌識別、三項實在承諾與不定時鮮果預告 */
+.brand-hero-flex {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.brand-logo-box {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.brand-logo-box img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .brand-logo-box {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.brand-slogan {
+  font-family: var(--font-title);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.03em;
+}
+
+.promise-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.promise-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.seasonal-note {
+  background: var(--card-soft);
+  border-left: 3.5px solid var(--accent-warm);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 10px 14px;
+  font-size: 0.83rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+
