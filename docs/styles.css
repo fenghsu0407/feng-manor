@@ -276,17 +276,18 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
 .btn-square-dad { min-height: 54px; min-width: 52px; font-size: 1.35rem; padding: 0 12px; }
 .btn-full { width: 100%; }
 
-/* Inputs */
+/* Inputs（16px 防止 iOS Safari 聚焦自動放大頁面） */
 input[type="text"], input[type="tel"], select {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg);
   color: var(--text);
-  font-size: 0.95rem;
+  font-size: 16px;
   font-family: var(--font-body);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 input:focus, select:focus {
   outline: 2px solid var(--primary);
@@ -294,12 +295,56 @@ input:focus, select:focus {
   background: var(--card);
 }
 
+/* 表單驗證錯誤樣式：紅框＋警示底色＋警示圖示 */
+input.input-error, select.input-error {
+  border-color: var(--danger) !important;
+  border-width: 2px;
+  background: #fff5f4 !important;
+  box-shadow: 0 0 0 3px rgba(168, 51, 44, 0.14);
+}
+input.input-error:focus, select.input-error:focus {
+  outline: 2px solid var(--danger);
+}
+
 .field-label {
-  display: block;
-  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--muted);
   margin-bottom: 5px;
+}
+.field-label.has-error {
+  color: var(--danger);
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--danger);
+  line-height: 1.4;
+}
+.field-error-icon {
+  flex-shrink: 0;
+}
+
+.form-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--danger);
+  background: #fdf0ef;
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .option-box {
@@ -317,6 +362,12 @@ input:focus, select:focus {
 .option-box.active {
   border-color: var(--primary);
   background: #eaf2ec;
+}
+
+.pay-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .surface-soft {
@@ -515,16 +566,32 @@ input:focus, select:focus {
   color: var(--primary);
 }
 
-/* 峰之莊園專屬品牌識別、三項實在承諾與不定時鮮果預告 */
+/* 峰之莊園專屬品牌識別、標題自然分行與三項承諾 */
+.hero-header-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .hero-header-grid {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
 .brand-hero-flex {
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  flex: 1;
+  min-width: 0;
 }
 
 .brand-logo-box {
-  width: 78px;
-  height: 78px;
+  width: 76px;
+  height: 76px;
   flex-shrink: 0;
   border-radius: 14px;
   overflow: hidden;
@@ -536,12 +603,49 @@ input:focus, select:focus {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
 }
 
-@media (max-width: 480px) {
-  .brand-logo-box {
-    width: 64px;
-    height: 64px;
+.shop-title {
+  font-family: var(--font-title);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.shop-title-main {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.shop-title-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+
+.hero-status-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+@media (min-width: 720px) {
+  .hero-status-box {
+    width: auto;
+    min-width: 225px;
+    flex-shrink: 0;
   }
 }
 
@@ -551,25 +655,29 @@ input:focus, select:focus {
   font-weight: 700;
   color: var(--primary);
   letter-spacing: 0.03em;
+  line-height: 1.4;
 }
 
 .promise-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .promise-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 6px;
   border-radius: 8px;
   background: var(--bg);
   border: 1px solid var(--border);
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--text);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .seasonal-note {
@@ -582,4 +690,178 @@ input:focus, select:focus {
   line-height: 1.55;
 }
 
+/* 商品卡手機對齊強化 */
+.product-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
 
+.product-price-col {
+  text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.product-buy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+/* ==================== 峰爸端專屬分頁與防呆排版 ==================== */
+.dad-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  background: var(--bg);
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.dad-tab-btn {
+  position: relative;
+  min-height: 52px;
+  padding: 8px 6px;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--card);
+  color: var(--text);
+  border: 1.5px solid transparent;
+  line-height: 1.2;
+}
+
+.dad-tab-btn.active {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(47, 75, 54, 0.22);
+}
+
+.dad-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.dad-tab-btn.active .dad-tab-badge {
+  background: #ffd166;
+  color: #2e251d;
+}
+
+.dad-metric-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dad-metric-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dad-metric-box.highlight-today {
+  border-color: var(--primary);
+  background: #edf5ef;
+}
+
+.dad-metric-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dad-metric-val {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.dad-ctrl-grid {
+  display: grid;
+  grid-template-columns: 52px minmax(52px, 1fr) 1fr 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.dad-price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(78px, 1.3fr) 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.dad-confirm-bar {
+  background: #fdf0ef;
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dad-order-subtabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dad-phone-link {
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dad-today-summary-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .container { padding: 12px 10px 44px; }
+  .card { padding: 14px; }
+  .brand-logo-box { width: 62px; height: 62px; border-radius: 12px; }
+  .shop-title-main { font-size: 1.38rem; }
+  .shop-title-sub { font-size: 0.86rem; }
+  .brand-slogan { font-size: 0.88rem; }
+  .promise-pill { font-size: 0.74rem; padding: 6px 4px; }
+  .grid-3 { gap: 7px; }
+  .grid-3 .card { padding: 10px 8px !important; }
+  .grid-3 .title-xl { font-size: 1.28rem; }
+  .dad-tab-btn { font-size: 0.86rem; min-height: 48px; }
+  .dad-ctrl-grid { grid-template-columns: 46px minmax(44px, 1fr) 1fr 1fr 1fr; gap: 6px; }
+  .btn-square-dad { min-width: 44px; min-height: 48px; padding: 0 6px; font-size: 1.15rem; }
+  .btn-dad { min-height: 48px; padding: 10px 8px; font-size: 0.98rem; }
+  .qty-big { min-width: 40px; font-size: 1.38rem; }
+}

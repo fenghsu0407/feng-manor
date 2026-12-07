@@ -20,14 +20,22 @@
   let cropFilter = '全部';
   let customerShipping = 'ambient';
   let customerPayment = 'transfer';
+  let customerForm = {
+    name: '',
+    phone: '',
+    address: '',
+    last5: '',
+    note: ''
+  };
+  let customerFormErrors = {};
+  let customerFormServerError = '';
   let dadTodayDraft = {};
   let dadPriceDraft = {};
   let orderTrackingDraft = {};
+  let dadTab = 'harvest';          // 'harvest' | 'orders' | 'settings'
+  let dadOrderSubTab = 'pending';  // 'pending' | 'shipped'
+  let dadConfirmDeduct = null;     // { productId, mode: 'one' | 'zero' }
   let showHarvestHistory = false;
-  let showDeductPanel = false;
-  let showPricePanel = false;
-  let showShippingPanel = false;
-  let showCompletedOrders = false;
 
   // ==================== 日期與工具 ====================
   function getDateKey(offsetDays = 0) {
@@ -56,6 +64,70 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+
+  // 商店標題自動優雅分行（如「峰之莊園《百香果、四季豆自產自銷》」分為兩行，手機不生硬斷字）
+  function renderShopTitleHtml(rawName) {
+    const text = String(rawName || '峰之莊園').trim();
+    const bookMatch = text.match(/^([^《（|｜]+?)\s*(《.+》|（.+）)$/);
+    if (bookMatch) {
+      return `<span class="shop-title-main">${escapeHtml(bookMatch[1].trim())}</span><span class="shop-title-sub">${escapeHtml(bookMatch[2].trim())}</span>`;
+    }
+    const pipeMatch = text.match(/^([^|｜]+?)[|｜]\s*(.+)$/);
+    if (pipeMatch) {
+      return `<span class="shop-title-main">${escapeHtml(pipeMatch[1].trim())}</span><span class="shop-title-sub">${escapeHtml(pipeMatch[2].trim())}</span>`;
+    }
+    return `<span class="shop-title-main">${escapeHtml(text)}</span>`;
+  }
+
+  // 訂購表單欄位驗證（保留原本已填資料，逐欄標記錯誤訊息）
+  function validateCustomerForm(cartInfo) {
+    const errors = {};
+    const name = String(customerForm.name || '').trim();
+    const phoneRaw = String(customerForm.phone || '').trim();
+    const phoneDigits = phoneRaw.replace(/[\s\-()（）]/g, '');
+    const address = String(customerForm.address || '').trim();
+    const last5 = String(customerForm.last5 || '').trim();
+
+    if (!name) {
+      errors.name = '請填寫收件人姓名';
+    } else if (name.length < 2) {
+      errors.name = '收件人姓名請至少輸入 2 個字';
+    }
+
+    if (!phoneRaw) {
+      errors.phone = '請填寫聯絡手機或市話號碼';
+    } else if (!/^(09\d{8}|0[2-8]\d{7,8})$/.test(phoneDigits)) {
+      errors.phone = '號碼格式不正確，請輸入 10 碼手機（例：0912-345-678）或含區碼市話';
+    }
+
+    if (!address) {
+      errors.address = customerShipping === 'pickup'
+        ? '請填寫預計自取時間或鄰近親送地點'
+        : '請填寫完整宅配收件地址';
+    } else if (customerShipping !== 'pickup' && address.length < 6) {
+      errors.address = '宅配地址過短，請填寫完整縣市、區、路與門牌號碼';
+    } else if (customerShipping === 'pickup' && address.length < 2) {
+      errors.address = '請填寫明確的自取時段或地點（例如：下午 4 點果園自取）';
+    }
+
+    if (customerPayment === 'transfer' && last5 && !/^\d{5}$/.test(last5)) {
+      errors.last5 = '轉帳後五碼須為剛好 5 位數字（若尚未轉帳可先留空）';
+    }
+
+    const fieldOrder = [
+      { key: 'name', id: 'cust-name' },
+      { key: 'phone', id: 'cust-phone' },
+      { key: 'address', id: 'cust-address' },
+      { key: 'last5', id: 'cust-last5' }
+    ];
+    const firstHit = fieldOrder.find(f => errors[f.key]);
+    return {
+      valid: Object.keys(errors).length === 0 && cartInfo.totalQty > 0,
+      errors,
+      firstFieldId: firstHit ? firstHit.id : null
+    };
+  }
+
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -462,6 +534,10 @@
 
   // ==================== 視角 1：公開訂購頁 ====================
   function renderCustomerView() {
+    if (!customerForm.name && lineDisplayName) {
+      customerForm.name = lineDisplayName;
+    }
+
     const c = calcCart();
     const totalStock = data.products.reduce((s, p) => s + p.stock, 0);
     // 動態依 Google Sheets products.crop 自動產生分類按鈕（隨時加新蔬果免改程式）
@@ -474,30 +550,34 @@
     const story = data.shop.brandStory || '退休公務員峰爸自家果園｜種給家人吃，多出限量實惠分享';
     const seasonalNotice = String(data.shop.seasonalNotice || '').trim();
     const heroImg = data.shop.heroImageUrl || './assets/logo-seal.svg';
+    const errs = customerFormErrors || {};
+    const errCount = Object.keys(errs).length;
 
     return `
       <div class="stack-lg">
         <header class="card stack-md">
-          <div class="row-between" style="align-items:flex-start;">
-            <div class="brand-hero-flex" style="flex:1;min-width:250px;max-width:650px;">
+          <div class="hero-header-grid">
+            <div class="brand-hero-flex">
               <div class="brand-logo-box">
                 <img src="${escapeHtml(heroImg)}" alt="峰之莊園主視覺" />
               </div>
               <div class="stack-sm" style="gap:5px;min-width:0;flex:1;">
-                <div class="row" style="gap:8px;">
+                <div>
                   <span class="stamp-seal">東勢半山腰・自產自銷</span>
                 </div>
-                <h1 class="title-xl">${escapeHtml(data.shop.name)}</h1>
+                <h1 class="shop-title">${renderShopTitleHtml(data.shop.name)}</h1>
                 <div class="brand-slogan">${escapeHtml(slogan)}</div>
                 <p class="text-xs muted">${escapeHtml(story)}</p>
               </div>
             </div>
 
-            <div class="surface-soft stack-sm" style="gap:4px;min-width:215px;">
-              <div class="text-sm" style="font-weight:700;">
-                ${totalStock > 0 ? `今日現貨 ${totalStock} 箱/份` : '本批完售・等下批長大'}
+            <div class="hero-status-box">
+              <div class="row-between" style="gap:6px;">
+                <span class="text-sm" style="font-weight:800;">
+                  ${totalStock > 0 ? `今日現貨 ${totalStock} 箱/份` : '本批完售・等下批長大'}
+                </span>
+                <span class="text-xs muted">${escapeHtml(data.shop.lastHarvestUpdate)}</span>
               </div>
-              <div class="text-xs muted">${escapeHtml(data.shop.lastHarvestUpdate)}</div>
               <div class="text-xs accent-text" style="font-weight:700;">
                 ${escapeHtml(data.shop.currentCourierBatch.label)}
               </div>
@@ -508,7 +588,7 @@
           <div class="promise-row">
             <span class="promise-pill">🌿 草生無毒</span>
             <span class="promise-pill">⛰ 半山腰限量</span>
-            <span class="promise-pill">🏷 比市價更實惠</span>
+            <span class="promise-pill">🏷 比市價實惠</span>
           </div>
 
           ${seasonalNotice ? `
@@ -553,15 +633,15 @@
                       </div>
                     ` : ''}
                     <div class="stack-sm" style="gap:5px;flex:1;min-width:0;">
-                      <div class="row-between" style="align-items:flex-start;">
-                        <div class="row" style="gap:6px;">
+                      <div class="product-top-row">
+                        <div class="row" style="gap:6px;min-width:0;">
                           <span class="badge">${escapeHtml(p.crop)}</span>
                           <span class="badge">${p.temp === 'chilled' ? '冷藏／自取' : '常溫可寄'}</span>
                           ${soldOut
                             ? `<span class="badge badge-danger">本批完售</span>`
                             : `<span class="badge badge-success tabular">剩 ${p.stock} ${p.unit}</span>`}
                         </div>
-                        <div style="text-align:right;flex-shrink:0;">
+                        <div class="product-price-col">
                           <div class="title-lg tabular">${formatNT(p.price)}</div>
                           <div class="text-xs muted">/ ${p.unit}</div>
                         </div>
@@ -586,15 +666,15 @@
                   ` : ''}
 
                   <hr class="divider-dashed" />
-                  <div class="row-between">
+                  <div class="product-buy-bar">
                     ${soldOut ? `
                       <span class="text-xs muted">${wlCnt > 0 ? `${wlCnt} 人排隊等下批` : '售完等下批長大'}</span>
-                      <button type="button" data-wl="${p.id}" class="open-wl btn-soft btn-md">登記開採通知</button>
+                      <button type="button" data-wl="${p.id}" class="open-wl btn-soft btn-md" style="flex-shrink:0;">登記開採通知</button>
                     ` : `
                       <span class="text-xs muted">${inCart > 0 ? `已選 ${inCart} ${p.unit}（${formatNT(inCart * p.price)}）` : '點右側選購'}</span>
-                      <div class="row" style="gap:8px;">
+                      <div class="row" style="gap:8px;flex-wrap:nowrap;flex-shrink:0;">
                         <button type="button" data-dec="${p.id}" class="cart-dec btn-md" style="width:44px;padding:0;" ${inCart <= 0 ? 'disabled' : ''}>−</button>
-                        <span class="tabular" style="min-width:28px;text-align:center;font-weight:800;">${inCart}</span>
+                        <span class="tabular" style="min-width:26px;text-align:center;font-weight:800;">${inCart}</span>
                         <button type="button" data-inc="${p.id}" class="cart-inc btn-primary btn-md" style="width:44px;padding:0;" ${inCart >= p.stock ? 'disabled' : ''}>＋</button>
                       </div>
                     `}
@@ -611,7 +691,7 @@
             </div>
 
             ${c.items.length === 0 ? `
-              <div class="surface-soft text-xs muted" style="text-align:center;">請先從左側選擇農產數量</div>
+              <div class="surface-soft text-xs muted" style="text-align:center;">請先從上方／左側選擇農產數量</div>
             ` : `
               <div class="surface-soft stack-sm text-sm">
                 ${c.items.map(i => `
@@ -629,16 +709,16 @@
               </div>
             `}
 
-            <form id="order-form" class="stack-sm">
+            <form id="order-form" class="stack-sm" novalidate>
               <div class="stack-sm" style="gap:6px;">
                 <span class="field-label" style="margin:0;">1. 配送方式（${escapeHtml(shipSched.label)}）</span>
                 ${Object.entries(data.shop.shippingRules).map(([k, r]) => `
                   <label class="option-box ${customerShipping === k ? 'active' : ''}">
-                    <span class="row" style="gap:8px;">
+                    <span class="row" style="gap:8px;flex-wrap:nowrap;">
                       <input type="radio" name="shipping" value="${k}" ${customerShipping === k ? 'checked' : ''} class="ship-radio" />
                       <span>${escapeHtml(r.label)}</span>
                     </span>
-                    <span class="text-xs muted tabular">${r.fee === 0 ? '免運' : `NT$${r.fee}（滿${r.freeThreshold}免運）`}</span>
+                    <span class="text-xs muted tabular" style="flex-shrink:0;">${r.fee === 0 ? '免運' : `NT$${r.fee}（滿${r.freeThreshold}免運）`}</span>
                   </label>
                 `).join('')}
                 ${c.hasChilled && customerShipping === 'ambient' ? `
@@ -650,29 +730,38 @@
               </div>
 
               <div class="grid-2">
-                <div>
-                  <label class="field-label" for="cust-name">收件人姓名 *</label>
-                  <input id="cust-name" type="text" required value="${escapeHtml(lineDisplayName)}" placeholder="林小明" />
+                <div data-field-wrap="name">
+                  <label class="field-label ${errs.name ? 'has-error' : ''}" for="cust-name">
+                    ${errs.name ? '<span aria-hidden="true">⚠</span>' : ''}收件人姓名 *
+                  </label>
+                  <input id="cust-name" data-form-key="name" type="text" value="${escapeHtml(customerForm.name)}" placeholder="林小明" class="${errs.name ? 'input-error' : ''}" aria-invalid="${errs.name ? 'true' : 'false'}" autocomplete="name" />
+                  ${errs.name ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.name)}</span></div>` : ''}
                 </div>
-                <div>
-                  <label class="field-label" for="cust-phone">聯絡手機 *</label>
-                  <input id="cust-phone" type="tel" required placeholder="09xx-xxx-xxx" />
+                <div data-field-wrap="phone">
+                  <label class="field-label ${errs.phone ? 'has-error' : ''}" for="cust-phone">
+                    ${errs.phone ? '<span aria-hidden="true">⚠</span>' : ''}聯絡手機 *
+                  </label>
+                  <input id="cust-phone" data-form-key="phone" type="tel" value="${escapeHtml(customerForm.phone)}" placeholder="0912-345-678" class="${errs.phone ? 'input-error' : ''}" aria-invalid="${errs.phone ? 'true' : 'false'}" autocomplete="tel" />
+                  ${errs.phone ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.phone)}</span></div>` : ''}
                 </div>
               </div>
 
-              <div>
-                <label class="field-label" for="cust-address">${customerShipping === 'pickup' ? '自取時間／鄰近親送地點 *' : '宅配收件地址 *'}</label>
-                <input id="cust-address" type="text" required placeholder="${customerShipping === 'pickup' ? '例如：今日下午 4 點果園自取' : '請輸入完整地址'}" />
+              <div data-field-wrap="address">
+                <label class="field-label ${errs.address ? 'has-error' : ''}" for="cust-address">
+                  ${errs.address ? '<span aria-hidden="true">⚠</span>' : ''}${customerShipping === 'pickup' ? '自取時間／鄰近親送地點 *' : '宅配收件地址 *'}
+                </label>
+                <input id="cust-address" data-form-key="address" type="text" value="${escapeHtml(customerForm.address)}" placeholder="${customerShipping === 'pickup' ? '例如：今日下午 4 點果園自取' : '請輸入完整縣市、區、路與門牌'}" class="${errs.address ? 'input-error' : ''}" aria-invalid="${errs.address ? 'true' : 'false'}" autocomplete="street-address" />
+                ${errs.address ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.address)}</span></div>` : ''}
               </div>
 
               <div class="stack-sm" style="gap:6px;">
                 <span class="field-label" style="margin:0;">2. 付款方式</span>
-                <div class="grid-2">
+                <div class="pay-grid">
                   <label class="option-box ${customerPayment === 'transfer' ? 'active' : ''}">
-                    <span class="row" style="gap:6px;"><input type="radio" name="payment" value="transfer" ${customerPayment === 'transfer' ? 'checked' : ''} class="pay-radio" />銀行轉帳</span>
+                    <span class="row" style="gap:6px;flex-wrap:nowrap;"><input type="radio" name="payment" value="transfer" ${customerPayment === 'transfer' ? 'checked' : ''} class="pay-radio" />銀行轉帳</span>
                   </label>
                   <label class="option-box ${customerPayment === 'cash' ? 'active' : ''}">
-                    <span class="row" style="gap:6px;"><input type="radio" name="payment" value="cash" ${customerPayment === 'cash' ? 'checked' : ''} class="pay-radio" />自取／貨到付現</span>
+                    <span class="row" style="gap:6px;flex-wrap:nowrap;"><input type="radio" name="payment" value="cash" ${customerPayment === 'cash' ? 'checked' : ''} class="pay-radio" />自取／付現</span>
                   </label>
                 </div>
 
@@ -683,9 +772,12 @@
                       <span><strong>帳號：</strong><span class="tabular">${escapeHtml(data.shop.bankInfo.account)}</span></span>
                       <button type="button" id="copy-bank" class="btn-sm">複製</button>
                     </div>
-                    <div>
-                      <label class="field-label" for="cust-last5">轉帳帳號後五碼（選填，可加速對帳）</label>
-                      <input id="cust-last5" type="text" maxlength="5" placeholder="例如：12345" />
+                    <div data-field-wrap="last5">
+                      <label class="field-label ${errs.last5 ? 'has-error' : ''}" for="cust-last5">
+                        ${errs.last5 ? '<span aria-hidden="true">⚠</span>' : ''}轉帳帳號後五碼（選填，可加速對帳）
+                      </label>
+                      <input id="cust-last5" data-form-key="last5" type="tel" inputmode="numeric" maxlength="5" value="${escapeHtml(customerForm.last5)}" placeholder="例如：12345" class="${errs.last5 ? 'input-error' : ''}" aria-invalid="${errs.last5 ? 'true' : 'false'}" />
+                      ${errs.last5 ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.last5)}</span></div>` : ''}
                     </div>
                   </div>
                 ` : ''}
@@ -693,8 +785,20 @@
 
               <div>
                 <label class="field-label" for="cust-note">備註（選填）</label>
-                <input id="cust-note" type="text" placeholder="例如：週末收件、送禮用" />
+                <input id="cust-note" data-form-key="note" type="text" value="${escapeHtml(customerForm.note)}" placeholder="例如：週末收件、送禮用" />
               </div>
+
+              ${errCount > 0 ? `
+                <div class="form-error-banner" role="alert">
+                  <span>⚠</span>
+                  <span>有 ${errCount} 個欄位填寫有誤，請修正紅框處後再送出（您已填寫的內容都已保留）。</span>
+                </div>
+              ` : customerFormServerError ? `
+                <div class="form-error-banner" role="alert">
+                  <span>⚠</span>
+                  <span>${escapeHtml(customerFormServerError)}（您剛才填寫的內容都已保留）</span>
+                </div>
+              ` : ''}
 
               <button type="submit" class="btn-primary btn-dad btn-full" ${busy || c.totalQty === 0 ? 'disabled' : ''}>
                 ${busy ? '送出中...' : c.totalQty === 0 ? '請先選擇農產數量' : `送出訂單・${formatNT(c.total)}`}
@@ -711,7 +815,7 @@
     `;
   }
 
-  // ==================== 視角 2：爸爸極簡操作端（動態數字、零贅述、10 分鐘限時撤銷） ====================
+  // ==================== 視角 2：峰爸專屬工作台（分頁分流、今日產量防呆、專屬訂單明細頁） ====================
   function renderDadView() {
     if (!data.roleAuthorized) {
       return `<div class="card stack-sm" style="text-align:center;padding:36px 20px;">
@@ -726,6 +830,7 @@
     const pending = (data.orders || []).filter(o => o.status !== 'shipped');
     const shipped = (data.orders || []).filter(o => o.status === 'shipped');
     const totalTodaySaved = data.products.reduce((s, p) => s + getSavedTodayQty(p.id), 0);
+    const totalCurrentStock = data.products.reduce((s, p) => s + Number(p.stock || 0), 0);
 
     const changes = [];
     data.products.forEach(p => {
@@ -748,160 +853,175 @@
     });
     const sortedDates = Object.keys(logsByDate).sort((a, b) => b.localeCompare(a));
 
-    return `
-      <div class="stack-lg">
-        <section class="grid-3">
-          <div class="card" style="padding:14px;">
-            <div class="text-xs muted">待出貨</div>
-            <div class="title-xl tabular" style="margin-top:4px;color:${pending.length > 0 ? 'var(--warning)' : 'var(--success)'};">${pending.length} <span class="text-xs muted">筆</span></div>
-          </div>
-          <div class="card" style="padding:14px;">
-            <div class="text-xs muted">排隊中</div>
-            <div class="title-xl tabular" style="margin-top:4px;">${data.waitlistTotal || 0} <span class="text-xs muted">人</span></div>
-          </div>
-          <div class="card" style="padding:14px;">
-            <div class="text-xs muted">${escapeHtml(todayLabel.split(' ')[0])} 採收</div>
-            <div class="title-xl tabular" style="margin-top:4px;color:var(--primary);">${totalTodaySaved} <span class="text-xs muted">箱/份</span></div>
-          </div>
-        </section>
+    // 今日已輸入品項彙整（防呆清楚對照）
+    const todayReportedItems = data.products
+      .map(p => ({ p, qty: getSavedTodayQty(p.id) }))
+      .filter(x => x.qty > 0);
 
-        <!-- ① 今日採收 -->
-        <section class="card stack-md">
-          <div class="row-between">
-            <div class="row" style="gap:8px;">
-              <h1 class="title-lg">① 今日採收</h1>
-              <span class="badge badge-primary">${escapeHtml(todayLabel)}</span>
+    // 待出貨商品總計清單（訂單明細頁用）
+    const pendingItemTotals = {};
+    pending.forEach(o => {
+      (o.items || []).forEach(it => {
+        const key = `${it.name}||${it.unit || '箱'}`;
+        if (!pendingItemTotals[key]) {
+          pendingItemTotals[key] = { name: it.name, unit: it.unit || '箱', qty: 0 };
+        }
+        pendingItemTotals[key].qty += Number(it.qty || 0);
+      });
+    });
+    const pendingSummaryList = Object.values(pendingItemTotals);
+
+    const renderHarvestTab = () => `
+      <!-- 今日已輸入總覽（一眼看清今天已經輸入了多少） -->
+      <section class="card stack-sm" style="border-color:var(--primary);border-width:1.5px;">
+        <div class="row-between">
+          <div class="row" style="gap:8px;">
+            <strong class="title-md">📋 今日產量回報狀態</strong>
+            <span class="badge badge-primary">${escapeHtml(todayLabel)}</span>
+          </div>
+          <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
+        </div>
+        ${todayReportedItems.length === 0 ? `
+          <div class="surface-soft text-sm muted">今日尚未輸入新採產量（目前網站尚有總庫存 <strong class="tabular" style="color:var(--text);">${totalCurrentStock}</strong> 箱/份）。</div>
+        ` : `
+          <div class="surface-soft stack-sm" style="gap:6px;background:#edf5ef;border-color:#bdd9c6;">
+            <div class="text-sm" style="font-weight:800;color:var(--primary);">
+              今天已輸入合計：<span class="tabular" style="font-size:1.1rem;">${totalTodaySaved}</span> 箱/份
             </div>
-            <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
+            <div class="dad-today-summary-list">
+              ${todayReportedItems.map(x => `
+                <span class="badge badge-success tabular">${escapeHtml(x.p.name)}：今日 ${x.qty} ${x.p.unit}</span>
+              `).join('')}
+            </div>
           </div>
+        `}
+      </section>
 
-          <div class="stack-sm">
-            ${data.products.map(p => {
-              const saved = getSavedTodayQty(p.id);
-              const draft = dadTodayDraft[p.id];
-              const diff = draft - saved;
-              const minAllowed = Math.max(0, saved - p.stock);
-              const wlCnt = (data.waitlistCounts && data.waitlistCounts[p.id]) || 0;
+      <!-- ① 今日新採產量輸入 -->
+      <section class="card stack-md">
+        <div class="stack-sm" style="gap:4px;">
+          <h1 class="title-lg">① 輸入今日產量</h1>
+          <p class="text-xs muted">早午分批採收直接往上加，系統會自動把「新增的數量」加到網站總庫存。</p>
+        </div>
 
-              return `
-                <div class="surface-soft row-between" style="border-color:${diff !== 0 ? 'var(--primary)' : 'var(--border)'};border-width:${diff !== 0 ? '2px' : '1px'};">
-                  <div class="stack-sm" style="gap:4px;">
-                    <div class="row" style="gap:6px;">
-                      <strong class="title-md">${escapeHtml(p.name)}</strong>
-                      ${wlCnt > 0 ? `<span class="badge badge-warning">${wlCnt} 人排隊</span>` : ''}
-                    </div>
-                    <div class="row text-sm tabular" style="gap:8px;">
-                      <span class="muted">網站可賣 <strong style="color:var(--text);">${p.stock}</strong> ${p.unit}</span>
-                      ${diff !== 0 ? `<strong style="color:${diff > 0 ? 'var(--primary)' : 'var(--warning)'};">${diff > 0 ? `+${diff}` : diff} → 可賣 ${p.stock + diff} ${p.unit}</strong>` : ''}
+        <div class="stack-sm">
+          ${data.products.map(p => {
+            const saved = getSavedTodayQty(p.id);
+            const draft = dadTodayDraft[p.id];
+            const diff = draft - saved;
+            const minAllowed = Math.max(0, saved - p.stock);
+            const wlCnt = (data.waitlistCounts && data.waitlistCounts[p.id]) || 0;
+
+            return `
+              <div class="surface-soft stack-sm" style="border-color:${diff !== 0 ? 'var(--primary)' : 'var(--border)'};border-width:${diff !== 0 ? '2px' : '1px'};">
+                <div class="row-between" style="align-items:flex-start;">
+                  <div class="row" style="gap:6px;">
+                    <strong class="title-md">${escapeHtml(p.name)}</strong>
+                    ${wlCnt > 0 ? `<span class="badge badge-warning">${wlCnt} 人排隊</span>` : ''}
+                  </div>
+                  ${diff !== 0 ? `<button type="button" data-reset-item="${p.id}" class="dad-reset-item btn-sm" style="min-height:30px;padding:2px 10px;">取消調整</button>` : ''}
+                </div>
+
+                <!-- 雙數據防呆對照：清楚區分「今日已輸入」與「網站總庫存」 -->
+                <div class="dad-metric-pair">
+                  <div class="dad-metric-box highlight-today">
+                    <span class="dad-metric-label">今日已輸入產量</span>
+                    <div class="dad-metric-val tabular" style="color:var(--primary);">
+                      ${saved} ${p.unit}
+                      ${diff !== 0 ? `<span class="text-sm" style="color:${diff > 0 ? 'var(--primary)' : 'var(--warning)'};"> → ${draft} ${p.unit}</span>` : ''}
                     </div>
                   </div>
-
-                  <div class="row" style="gap:8px;">
-                    ${diff !== 0 ? `<button type="button" data-reset-item="${p.id}" class="dad-reset-item btn-dad" style="padding:0 12px;font-size:0.85rem;">取消</button>` : ''}
-                    <button type="button" data-adj="${p.id}" data-delta="-1" class="dad-adj btn-square-dad" ${draft <= minAllowed ? 'disabled' : ''}>−</button>
-                    <div class="qty-big tabular" style="color:${diff !== 0 ? 'var(--primary)' : draft > 0 ? 'var(--text)' : 'var(--muted)'};">${draft}</div>
-                    <button type="button" data-adj="${p.id}" data-delta="1" class="dad-adj btn-primary btn-square-dad">+1</button>
-                    <button type="button" data-adj="${p.id}" data-delta="3" class="dad-adj btn-soft btn-dad" style="padding:0 14px;">+3</button>
-                    <button type="button" data-adj="${p.id}" data-delta="5" class="dad-adj btn-soft btn-dad" style="padding:0 14px;">+5</button>
+                  <div class="dad-metric-box">
+                    <span class="dad-metric-label">網站可賣總庫存</span>
+                    <div class="dad-metric-val tabular">
+                      ${p.stock} ${p.unit}
+                      ${diff !== 0 ? `<span class="text-sm" style="color:${diff > 0 ? 'var(--primary)' : 'var(--warning)'};"> → ${p.stock + diff} ${p.unit}</span>` : ''}
+                    </div>
                   </div>
                 </div>
-              `;
-            }).join('')}
-          </div>
 
-          <button type="button" id="btn-dad-save" class="btn-primary btn-dad btn-full" ${busy || changes.length === 0 ? 'disabled' : ''}>
-            ${busy ? '儲存中...' : changes.length > 0 ? `✔ 確認儲存（${changes.map(c => `${c.p.crop}${c.diff > 0 ? '+' + c.diff : c.diff}`).join('、')}）` : '已同步（點上方 − / + 調整）'}
-          </button>
-
-          ${latestUndoable ? (() => {
-            const remainMin = Math.max(1, Math.ceil((UNDO_WINDOW_MS - (nowMs - latestUndoable.timestamp)) / 60000));
-            return `
-              <div class="surface-soft row-between text-sm" style="border-color:var(--warning);background:var(--warning-bg);">
-                <span><strong class="tabular">${escapeHtml(latestUndoable.time)}</strong> ${escapeHtml(latestUndoable.summary)}</span>
-                <button type="button" data-revert="${latestUndoable.id}" class="btn-revert btn-sm" ${busy ? 'disabled' : ''}>誤按撤銷（剩 ${remainMin} 分）</button>
+                <div class="dad-ctrl-grid">
+                  <button type="button" data-adj="${p.id}" data-delta="-1" class="dad-adj btn-square-dad" ${draft <= minAllowed ? 'disabled' : ''}>−</button>
+                  <div class="qty-big tabular" style="color:${diff !== 0 ? 'var(--primary)' : draft > 0 ? 'var(--text)' : 'var(--muted)'};">${draft}</div>
+                  <button type="button" data-adj="${p.id}" data-delta="1" class="dad-adj btn-primary btn-square-dad">+1</button>
+                  <button type="button" data-adj="${p.id}" data-delta="3" class="dad-adj btn-soft btn-dad">+3</button>
+                  <button type="button" data-adj="${p.id}" data-delta="5" class="dad-adj btn-soft btn-dad">+5</button>
+                </div>
               </div>
             `;
-          })() : ''}
+          }).join('')}
+        </div>
 
-          <hr class="divider" />
-          <div class="row" style="gap:10px;">
-            <button type="button" id="toggle-price" class="btn-sm">${showPricePanel ? '▼' : '▶'} 調整今日價格</button>
-            <button type="button" id="toggle-shipping" class="btn-sm">${showShippingPanel ? '▼' : '▶'} 配送與運費設定</button>
-            <button type="button" id="toggle-history" class="btn-sm">${showHarvestHistory ? '▼' : '▶'} 採收紀錄（${sortedDates.length} 天）</button>
-            <button type="button" id="toggle-deduct" class="btn-sm">${showDeductPanel ? '▼' : '▶'} 現場扣數／歸零</button>
+        <button type="button" id="btn-dad-save" class="btn-primary btn-dad btn-full" ${busy || changes.length === 0 ? 'disabled' : ''}>
+          ${busy ? '儲存中...' : changes.length > 0 ? `✔ 確認儲存今日產量（${changes.map(c => `${c.p.crop}${c.diff > 0 ? '+' + c.diff : c.diff}`).join('、')}）` : '已同步（點上方 − / + 調整今日產量）'}
+        </button>
+
+        ${latestUndoable ? (() => {
+          const remainMin = Math.max(1, Math.ceil((UNDO_WINDOW_MS - (nowMs - latestUndoable.timestamp)) / 60000));
+          return `
+            <div class="surface-soft row-between text-sm" style="border-color:var(--warning);background:var(--warning-bg);">
+              <span><strong class="tabular">${escapeHtml(latestUndoable.time)}</strong> ${escapeHtml(latestUndoable.summary)}</span>
+              <button type="button" data-revert="${latestUndoable.id}" class="btn-revert btn-sm" ${busy ? 'disabled' : ''}>誤按撤銷（剩 ${remainMin} 分）</button>
+            </div>
+          `;
+        })() : ''}
+      </section>
+
+      <!-- ② 現場客人購買／調整總庫存（防呆區，不影響今日產量紀錄） -->
+      <section class="card stack-md">
+        <div class="stack-sm" style="gap:4px;">
+          <h2 class="title-lg">② 現場客人買走・調整總庫存</h2>
+          <div class="seasonal-note" style="margin-top:2px;">
+            <strong>防呆提醒：</strong>現場有客人直接來買時從這裡扣「網站總庫存」，<strong>不會改動上方「今日已輸入產量」</strong>，方便您清楚核對今天採收總數（誤按 10 分內也可撤銷）。
           </div>
+        </div>
 
-          ${showPricePanel ? (() => {
-            const priceChanged = data.products.some(p => dadPriceDraft[p.id] !== p.price);
+        <div class="stack-sm">
+          ${data.products.map(p => {
+            const savedToday = getSavedTodayQty(p.id);
+            const isConfirming = dadConfirmDeduct && dadConfirmDeduct.productId === p.id;
+            const confirmMode = isConfirming ? dadConfirmDeduct.mode : '';
             return `
-              <div class="surface-soft stack-sm">
+              <div class="surface-soft stack-sm" style="gap:8px;">
                 <div class="row-between">
-                  <strong class="title-md">今日價格調整（隨市場浮動）</strong>
-                  <span class="text-xs muted">點 −10 / +10 快速改價</span>
-                </div>
-                ${data.products.map(p => {
-                  const dp = dadPriceDraft[p.id] ?? p.price;
-                  const changed = dp !== p.price;
-                  return `
-                    <div class="card row-between" style="padding:12px;border-color:${changed ? 'var(--primary)' : 'var(--border)'};">
-                      <div class="stack-sm" style="gap:2px;">
-                        <strong class="text-sm">${escapeHtml(p.name)}</strong>
-                        <span class="text-xs muted tabular">原價 ${formatNT(p.price)} / ${p.unit}</span>
-                      </div>
-                      <div class="row" style="gap:6px;">
-                        <button type="button" data-price-adj="${p.id}" data-delta="-50" class="dad-price-adj btn-sm">−50</button>
-                        <button type="button" data-price-adj="${p.id}" data-delta="-10" class="dad-price-adj btn-sm">−10</button>
-                        <strong class="tabular" style="min-width:68px;text-align:center;font-size:1.15rem;color:${changed ? 'var(--primary)' : 'var(--text)'};">${formatNT(dp)}</strong>
-                        <button type="button" data-price-adj="${p.id}" data-delta="10" class="dad-price-adj btn-primary btn-sm">+10</button>
-                        <button type="button" data-price-adj="${p.id}" data-delta="50" class="dad-price-adj btn-soft btn-sm">+50</button>
-                      </div>
+                  <div class="stack-sm" style="gap:2px;">
+                    <strong class="text-sm">${escapeHtml(p.name)}</strong>
+                    <div class="row text-xs muted tabular" style="gap:10px;">
+                      <span>今日已輸入：<strong style="color:var(--primary);">${savedToday}</strong> ${p.unit}</span>
+                      <span>網站總庫存：<strong style="color:var(--text);">${p.stock}</strong> ${p.unit}</span>
                     </div>
-                  `;
-                }).join('')}
-                <button type="button" id="btn-save-prices" class="btn-primary btn-dad btn-full" ${busy || !priceChanged ? 'disabled' : ''}>
-                  ${busy ? '儲存中...' : priceChanged ? '✔ 確認更新網站價格' : '價格已同步'}
-                </button>
+                  </div>
+                  <div class="row" style="gap:6px;flex-shrink:0;">
+                    <button type="button" data-ask-deduct="${p.id}" data-mode="one" class="btn-ask-deduct btn-sm" ${busy || p.stock <= 0 ? 'disabled' : ''}>現場 −1</button>
+                    <button type="button" data-ask-deduct="${p.id}" data-mode="zero" class="btn-ask-deduct btn-danger btn-sm" ${busy || p.stock <= 0 ? 'disabled' : ''}>售完歸零</button>
+                  </div>
+                </div>
+
+                ${isConfirming ? `
+                  <div class="dad-confirm-bar">
+                    <div class="text-sm" style="font-weight:800;color:var(--danger);">
+                      ${confirmMode === 'zero'
+                        ? `⚠ 確定將「${escapeHtml(p.name)}」總庫存歸零（一次扣 ${p.stock} ${p.unit}）？`
+                        : `⚠ 確定從「${escapeHtml(p.name)}」總庫存扣 1 ${p.unit}？（總庫存 ${p.stock} → ${Math.max(0, p.stock - 1)} ${p.unit}）`}
+                    </div>
+                    <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;">
+                      <button type="button" id="btn-cancel-deduct" class="btn-md">取消</button>
+                      <button type="button" data-confirm-deduct="${p.id}" data-mode="${confirmMode}" class="btn-confirm-deduct btn-danger btn-md" ${busy ? 'disabled' : ''}>
+                        ${busy ? '處理中...' : confirmMode === 'zero' ? '✔ 確定歸零' : '✔ 確定扣 1'}
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
               </div>
             `;
-          })() : ''}
+          }).join('')}
+        </div>
 
-          ${showShippingPanel ? `
-            <form id="dad-shipping-form" class="surface-soft stack-sm">
-              <strong class="title-md">配送資訊與運費設定</strong>
-              <div class="grid-2">
-                <div>
-                  <label class="field-label" for="ship-amb-fee">常溫宅配運費（NT$）</label>
-                  <input id="ship-amb-fee" type="tel" value="${data.shop.shippingRules.ambient.fee}" />
-                </div>
-                <div>
-                  <label class="field-label" for="ship-amb-free">常溫免運門檻（NT$，0=不免運）</label>
-                  <input id="ship-amb-free" type="tel" value="${data.shop.shippingRules.ambient.freeThreshold}" />
-                </div>
-                <div>
-                  <label class="field-label" for="ship-chl-fee">冷藏宅配運費（NT$）</label>
-                  <input id="ship-chl-fee" type="tel" value="${data.shop.shippingRules.chilled.fee}" />
-                </div>
-                <div>
-                  <label class="field-label" for="ship-chl-free">冷藏免運門檻（NT$）</label>
-                  <input id="ship-chl-free" type="tel" value="${data.shop.shippingRules.chilled.freeThreshold}" />
-                </div>
-              </div>
-              <div>
-                <label class="field-label" for="ship-cutoff">每日宅配截單時間（24 小時制，例：14 代表 14:00）</label>
-                <input id="ship-cutoff" type="tel" value="${data.shop.cutoffHour}" />
-              </div>
-              <div>
-                <label class="field-label" for="ship-notice">配送／自取公告（顯示於訂購頁）</label>
-                <input id="ship-notice" type="text" value="${escapeHtml(data.shop.shippingNotice || '')}" placeholder="例：週日黑貓休配，順延週一寄出" />
-              </div>
-              <button type="submit" class="btn-primary btn-dad btn-full" ${busy ? 'disabled' : ''}>
-                ${busy ? '儲存中...' : '✔ 儲存配送與運費設定'}
-              </button>
-            </form>
-          ` : ''}
-
+        <hr class="divider" />
+        <div>
+          <button type="button" id="toggle-history" class="btn-sm">${showHarvestHistory ? '▼' : '▶'} 檢視採收與扣數紀錄（${sortedDates.length} 天）</button>
           ${showHarvestHistory && sortedDates.length > 0 ? `
-            <div class="stack-sm">
+            <div class="stack-sm" style="margin-top:10px;">
               ${sortedDates.map(dk => {
                 const dayMap = (data.dailyHarvest && data.dailyHarvest[dk]) || {};
                 const daySum = Object.values(dayMap).reduce((a, b) => a + Number(b || 0), 0);
@@ -909,7 +1029,7 @@
                   <div class="surface-soft stack-sm text-xs" style="gap:6px;">
                     <div class="row-between" style="font-weight:700;">
                       <span>${escapeHtml(formatDateLabel(dk))}</span>
-                      <span class="muted tabular">合計 ${daySum} 箱/份</span>
+                      <span class="muted tabular">當日採收合計 ${daySum} 箱/份</span>
                     </div>
                     ${logsByDate[dk].map(hl => `
                       <div class="row-between ${hl.reverted ? 'muted' : ''}" style="${hl.reverted ? 'text-decoration:line-through;opacity:0.6;' : ''}">
@@ -922,106 +1042,257 @@
               }).join('')}
             </div>
           ` : ''}
+        </div>
+      </section>
+    `;
 
-          ${showDeductPanel ? `
-            <div class="surface-soft stack-sm">
-              ${data.products.map(p => `
-                <div class="row-between">
-                  <span class="text-sm"><strong>${escapeHtml(p.name)}</strong> <span class="muted tabular">剩 ${p.stock} ${p.unit}</span></span>
-                  <div class="row" style="gap:6px;">
-                    <button type="button" data-deduct-one="${p.id}" class="btn-deduct-one btn-sm" ${busy || p.stock <= 0 ? 'disabled' : ''}>−1 ${p.unit}</button>
-                    <button type="button" data-deduct-zero="${p.id}" class="btn-deduct-zero btn-danger btn-sm" ${busy || p.stock <= 0 ? 'disabled' : ''}>歸零</button>
+    const renderOrdersTab = () => `
+      <section class="card stack-md">
+        <div class="row-between">
+          <h1 class="title-lg">📦 訂單明細專區</h1>
+          <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
+        </div>
+
+        <div class="dad-order-subtabs">
+          <button type="button" data-order-subtab="pending" class="dad-order-subtab btn-md ${dadOrderSubTab === 'pending' ? 'btn-primary' : ''}">
+            待裝箱／待出貨（${pending.length}）
+          </button>
+          <button type="button" data-order-subtab="shipped" class="dad-order-subtab btn-md ${dadOrderSubTab === 'shipped' ? 'btn-primary' : ''}">
+            已完成出貨（${shipped.length}）
+          </button>
+        </div>
+
+        ${dadOrderSubTab === 'pending' ? `
+          ${pendingSummaryList.length > 0 ? `
+            <div class="surface-soft stack-sm" style="gap:6px;background:#edf5ef;border-color:#bdd9c6;">
+              <div class="text-sm" style="font-weight:800;color:var(--primary);">📋 所有待出貨商品總計（備貨用）</div>
+              <div class="stack-sm" style="gap:4px;">
+                ${pendingSummaryList.map(s => `
+                  <div class="row-between text-sm">
+                    <strong>• ${escapeHtml(s.name)}</strong>
+                    <span class="badge badge-primary tabular">共 ${s.qty} ${escapeHtml(s.unit)}</span>
                   </div>
-                </div>
-              `).join('')}
+                `).join('')}
+              </div>
             </div>
           ` : ''}
-        </section>
-
-        <!-- ② 待裝箱／出貨 -->
-        <section class="card stack-md">
-          <div class="row-between">
-            <h2 class="title-lg">② 待裝箱／出貨</h2>
-            <span class="badge tabular">剩 ${pending.length} 筆</span>
-          </div>
 
           ${pending.length === 0 ? `
-            <div class="surface-soft" style="text-align:center;padding:28px;">
-              <strong style="color:var(--success);">目前無待出貨訂單</strong>
+            <div class="surface-soft" style="text-align:center;padding:30px;">
+              <strong style="color:var(--success);">目前沒有待出貨訂單</strong>
             </div>
           ` : `
             <div class="stack-md">
               ${pending.map(o => `
-                <article class="surface-soft stack-sm">
+                <article class="surface-soft stack-sm" style="border-width:1.5px;">
+                  <!-- 訂購人資訊 -->
                   <div class="row-between" style="align-items:flex-start;">
-                    <div>
+                    <div class="stack-sm" style="gap:3px;">
                       <div class="row" style="gap:8px;">
+                        <span class="badge">訂購人</span>
                         <strong class="title-lg">${escapeHtml(o.customerName)}</strong>
-                        <span class="text-xs muted tabular">${escapeHtml(o.id)}</span>
                       </div>
-                      <div class="text-sm muted">${escapeHtml(o.phone)} ・ ${escapeHtml(o.shipBatchLabel || '')}</div>
+                      <div class="text-sm">
+                        電話：<a class="dad-phone-link tabular" href="tel:${escapeHtml(String(o.phone || '').replace(/[^\d+]/g, ''))}">${escapeHtml(o.phone)}</a>
+                      </div>
+                      <div class="text-xs muted tabular">${escapeHtml(o.id)} ・ ${escapeHtml(o.shipBatchLabel || '')}</div>
                     </div>
-                    ${o.paymentMethod === 'cash'
-                      ? `<span class="badge">收現 ${formatNT(o.total)}</span>`
-                      : o.paymentVerified
-                        ? `<span class="badge badge-success">✔ 已收款</span>`
-                        : `<span class="badge badge-warning">待對帳（${escapeHtml(o.last5 || '未填')}）</span>`}
+                    <div style="text-align:right;">
+                      ${o.paymentMethod === 'cash'
+                        ? `<span class="badge">收現 ${formatNT(o.total)}</span>`
+                        : o.paymentVerified
+                          ? `<span class="badge badge-success">✔ 已收款</span>`
+                          : `<span class="badge badge-warning">待對帳（${escapeHtml(o.last5 || '未填')}）</span>`}
+                    </div>
                   </div>
 
-                  <div class="card stack-sm" style="padding:12px;gap:6px;">
+                  <!-- 訂購商品明細（專屬清晰區塊） -->
+                  <div class="card stack-sm" style="padding:12px;gap:8px;">
+                    <div class="text-xs muted" style="font-weight:700;">訂購商品明細</div>
                     ${o.items.map(it => `
-                      <div class="row-between title-md">
-                        <span>• ${escapeHtml(it.name)}</span>
-                        <span class="badge badge-primary tabular">${it.qty} ${it.unit}</span>
+                      <div class="row-between" style="align-items:center;">
+                        <div class="stack-sm" style="gap:1px;">
+                          <strong class="title-md">• ${escapeHtml(it.name)}</strong>
+                          ${it.price ? `<span class="text-xs muted tabular">${formatNT(it.price)} / ${escapeHtml(it.unit || '箱')}</span>` : ''}
+                        </div>
+                        <span class="badge badge-primary tabular" style="font-size:0.95rem;padding:5px 12px;">× ${it.qty} ${escapeHtml(it.unit || '箱')}</span>
                       </div>
                     `).join('')}
+                    <hr class="divider-dashed" />
+                    <div class="row-between text-sm">
+                      <span class="muted">含運費總計（運費 ${o.shippingFee > 0 ? formatNT(o.shippingFee) : '免運'}）</span>
+                      <strong class="title-md tabular">${formatNT(o.total)}</strong>
+                    </div>
                   </div>
 
-                  <div class="text-sm stack-sm" style="gap:4px;">
-                    <div class="row-between">
-                      <span><strong>${escapeHtml(o.shippingLabel)}</strong>：${escapeHtml(o.address)}</span>
-                      <button type="button" data-copy-addr="${escapeHtml(`${o.customerName} ${o.phone} ${o.address}`)}" class="btn-copy-addr btn-sm">複製寄件</button>
+                  <!-- 配送與備註 -->
+                  <div class="text-sm stack-sm" style="gap:6px;">
+                    <div class="row-between" style="align-items:flex-start;">
+                      <span style="flex:1;min-width:180px;"><strong>${escapeHtml(o.shippingLabel)}</strong>：${escapeHtml(o.address)}</span>
+                      <button type="button" data-copy-addr="${escapeHtml(`${o.customerName} ${o.phone} ${o.address}`)}" class="btn-copy-addr btn-sm" style="flex-shrink:0;">複製寄件</button>
                     </div>
-                    ${o.note ? `<div class="muted">備註：${escapeHtml(o.note)}</div>` : ''}
+                    ${o.note ? `<div class="seasonal-note" style="padding:6px 10px;"><strong>客人備註：</strong>${escapeHtml(o.note)}</div>` : ''}
                   </div>
 
                   <div>
+                    <label class="field-label" style="margin-bottom:4px;">物流單號／配送備註（出貨時會一起發 LINE 給客人）</label>
                     <input
                       type="text"
                       class="order-tracking-input"
                       data-track-order="${escapeHtml(o.id)}"
                       value="${escapeHtml(orderTrackingDraft[o.id] ?? o.trackingInfo ?? '')}"
-                      placeholder="${o.shippingType === 'pickup' ? '配送備註（選填，例：已備妥下午 4 點可取）' : '物流單號／配送資訊（選填，例：黑貓 1234-5678）'}"
+                      placeholder="${o.shippingType === 'pickup' ? '例：已備妥，下午 4 點可到果園取貨' : '例：黑貓宅急便 1234-5678-9012'}"
                     />
                   </div>
 
-                  <div class="grid-2">
+                  <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;">
                     ${o.status === 'pending'
                       ? `<button type="button" data-pack="${o.id}" class="btn-pack btn-dad" ${busy ? 'disabled' : ''}>📦 已裝箱</button>`
                       : `<button type="button" class="btn-soft btn-dad" disabled>✔ 已裝箱完成</button>`}
-                    <button type="button" data-ship="${o.id}" class="btn-ship btn-success btn-dad" ${busy ? 'disabled' : ''}>🚚 已出貨（發 LINE）</button>
+                    <button type="button" data-ship="${o.id}" class="btn-ship btn-success btn-dad" ${busy ? 'disabled' : ''}>🚚 已出貨</button>
                   </div>
                 </article>
               `).join('')}
             </div>
           `}
-
-          ${shipped.length > 0 ? `
-            <div>
-              <button type="button" id="toggle-completed" class="btn-sm">${showCompletedOrders ? '▼' : '▶'} 已完成出貨（${shipped.length} 筆）</button>
-              ${showCompletedOrders ? `
-                <div class="stack-sm" style="margin-top:10px;">
-                  ${shipped.map(o => `
-                    <div class="surface-soft row-between text-sm muted">
-                      <span><strong>${escapeHtml(o.customerName)}</strong>（${escapeHtml(o.id)}）— ${o.items.map(i => `${escapeHtml(i.name)}×${i.qty}`).join('、')}</span>
-                      <span style="color:var(--success);font-weight:700;">✔ 已出貨</span>
+        ` : `
+          ${shipped.length === 0 ? `
+            <div class="surface-soft text-sm muted" style="text-align:center;padding:28px;">尚無已完成出貨的訂單</div>
+          ` : `
+            <div class="stack-sm">
+              ${shipped.map(o => `
+                <article class="surface-soft stack-sm text-sm" style="gap:6px;">
+                  <div class="row-between">
+                    <div>
+                      <strong class="title-md">${escapeHtml(o.customerName)}</strong>
+                      <span class="text-xs muted tabular" style="margin-left:6px;">${escapeHtml(o.phone)}</span>
                     </div>
-                  `).join('')}
-                </div>
-              ` : ''}
+                    <span class="badge badge-success">✔ 已出貨</span>
+                  </div>
+                  <div class="text-xs muted tabular">${escapeHtml(o.id)} ・ ${escapeHtml(o.shippingLabel)} ・ ${formatNT(o.total)}</div>
+                  <div class="card" style="padding:8px 10px;">
+                    ${o.items.map(i => `<div class="row-between text-sm"><span>• ${escapeHtml(i.name)}</span><strong class="tabular">× ${i.qty} ${escapeHtml(i.unit || '箱')}</strong></div>`).join('')}
+                  </div>
+                  ${o.trackingInfo ? `<div class="text-xs muted">配送資訊：${escapeHtml(o.trackingInfo)}</div>` : ''}
+                </article>
+              `).join('')}
             </div>
-          ` : ''}
+          `}
+        `}
+      </section>
+    `;
+
+    const renderSettingsTab = () => {
+      const priceChanged = data.products.some(p => dadPriceDraft[p.id] !== p.price);
+      return `
+        <section class="card stack-md">
+          <div class="row-between">
+            <div>
+              <h1 class="title-lg">🏷 調整今日價格</h1>
+              <p class="text-xs muted">依市場行情隨時調整，儲存後公開網頁立即更新。</p>
+            </div>
+            <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
+          </div>
+
+          <div class="stack-sm">
+            ${data.products.map(p => {
+              const dp = dadPriceDraft[p.id] ?? p.price;
+              const changed = dp !== p.price;
+              return `
+                <div class="surface-soft stack-sm" style="gap:8px;border-color:${changed ? 'var(--primary)' : 'var(--border)'};border-width:${changed ? '2px' : '1px'};">
+                  <div class="row-between">
+                    <strong class="title-md">${escapeHtml(p.name)}</strong>
+                    <span class="text-xs muted tabular">原價 ${formatNT(p.price)} / ${p.unit}</span>
+                  </div>
+                  <div class="dad-price-grid">
+                    <button type="button" data-price-adj="${p.id}" data-delta="-50" class="dad-price-adj btn-md" style="padding:0;">−50</button>
+                    <button type="button" data-price-adj="${p.id}" data-delta="-10" class="dad-price-adj btn-md" style="padding:0;">−10</button>
+                    <strong class="tabular" style="text-align:center;font-size:1.12rem;color:${changed ? 'var(--primary)' : 'var(--text)'};">${formatNT(dp)}</strong>
+                    <button type="button" data-price-adj="${p.id}" data-delta="10" class="dad-price-adj btn-primary btn-md" style="padding:0;">+10</button>
+                    <button type="button" data-price-adj="${p.id}" data-delta="50" class="dad-price-adj btn-soft btn-md" style="padding:0;">+50</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button type="button" id="btn-save-prices" class="btn-primary btn-dad btn-full" ${busy || !priceChanged ? 'disabled' : ''}>
+            ${busy ? '儲存中...' : priceChanged ? '✔ 確認更新網站價格' : '價格已同步'}
+          </button>
         </section>
+
+        <section class="card stack-md">
+          <h2 class="title-lg">🚚 配送資訊與運費設定</h2>
+          <form id="dad-shipping-form" class="stack-sm">
+            <div class="grid-2">
+              <div>
+                <label class="field-label" for="ship-amb-fee">常溫宅配運費（NT$）</label>
+                <input id="ship-amb-fee" type="tel" value="${data.shop.shippingRules.ambient.fee}" />
+              </div>
+              <div>
+                <label class="field-label" for="ship-amb-free">常溫免運門檻（NT$，0=不免運）</label>
+                <input id="ship-amb-free" type="tel" value="${data.shop.shippingRules.ambient.freeThreshold}" />
+              </div>
+              <div>
+                <label class="field-label" for="ship-chl-fee">冷藏宅配運費（NT$）</label>
+                <input id="ship-chl-fee" type="tel" value="${data.shop.shippingRules.chilled.fee}" />
+              </div>
+              <div>
+                <label class="field-label" for="ship-chl-free">冷藏免運門檻（NT$）</label>
+                <input id="ship-chl-free" type="tel" value="${data.shop.shippingRules.chilled.freeThreshold}" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="ship-cutoff">每日宅配截單時間（24 小時制，例：14 代表 14:00）</label>
+              <input id="ship-cutoff" type="tel" value="${data.shop.cutoffHour}" />
+            </div>
+            <div>
+              <label class="field-label" for="ship-notice">配送／自取公告（顯示於訂購頁）</label>
+              <input id="ship-notice" type="text" value="${escapeHtml(data.shop.shippingNotice || '')}" placeholder="例：週日黑貓休配，順延週一寄出" />
+            </div>
+            <button type="submit" class="btn-primary btn-dad btn-full" ${busy ? 'disabled' : ''}>
+              ${busy ? '儲存中...' : '✔ 儲存配送與運費設定'}
+            </button>
+          </form>
+        </section>
+      `;
+    };
+
+    return `
+      <div class="stack-md">
+        <!-- 專屬分頁導覽列（手機固定頂部，一鍵切換產量／訂單明細／價格配送） -->
+        <nav class="dad-tabs" aria-label="峰爸工作台分頁">
+          <button type="button" data-dad-tab="harvest" class="dad-tab-btn ${dadTab === 'harvest' ? 'active' : ''}">
+            <span>🌿 產量庫存</span>
+          </button>
+          <button type="button" data-dad-tab="orders" class="dad-tab-btn ${dadTab === 'orders' ? 'active' : ''}">
+            <span class="row" style="gap:4px;justify-content:center;">
+              <span>📦 訂單明細</span>
+              ${pending.length > 0 ? `<span class="dad-tab-badge tabular">${pending.length}</span>` : ''}
+            </span>
+          </button>
+          <button type="button" data-dad-tab="settings" class="dad-tab-btn ${dadTab === 'settings' ? 'active' : ''}">
+            <span>🏷 價格配送</span>
+          </button>
+        </nav>
+
+        <!-- 頂部 3 項即時速覽 -->
+        <section class="grid-3">
+          <button type="button" data-dad-tab="orders" class="card" style="padding:12px;text-align:left;width:100%;">
+            <div class="text-xs muted">待出貨訂單</div>
+            <div class="title-xl tabular" style="margin-top:3px;color:${pending.length > 0 ? 'var(--warning)' : 'var(--success)'};">${pending.length} <span class="text-xs muted">筆</span></div>
+          </button>
+          <div class="card" style="padding:12px;">
+            <div class="text-xs muted">${escapeHtml(todayLabel.split(' ')[0])} 已輸入</div>
+            <div class="title-xl tabular" style="margin-top:3px;color:var(--primary);">${totalTodaySaved} <span class="text-xs muted">箱/份</span></div>
+          </div>
+          <div class="card" style="padding:12px;">
+            <div class="text-xs muted">網站總庫存</div>
+            <div class="title-xl tabular" style="margin-top:3px;">${totalCurrentStock} <span class="text-xs muted">箱/份</span></div>
+          </div>
+        </section>
+
+        ${dadTab === 'orders' ? renderOrdersTab() : dadTab === 'settings' ? renderSettingsTab() : renderHarvestTab()}
       </div>
     `;
   }
@@ -1208,11 +1479,50 @@
       });
     });
     document.querySelectorAll('.ship-radio').forEach(r => {
-      r.addEventListener('change', e => { customerShipping = e.target.value; render(); });
+      r.addEventListener('change', e => {
+        customerShipping = e.target.value;
+        delete customerFormErrors.address;
+        render();
+      });
     });
     document.querySelectorAll('.pay-radio').forEach(r => {
-      r.addEventListener('change', e => { customerPayment = e.target.value; render(); });
+      r.addEventListener('change', e => {
+        customerPayment = e.target.value;
+        if (customerPayment !== 'transfer') delete customerFormErrors.last5;
+        render();
+      });
     });
+
+    // 即時保留所有表單輸入，且修改錯誤欄位時即時清除紅框（不重繪整頁、不收起手機鍵盤）
+    document.querySelectorAll('#order-form [data-form-key]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const key = inp.dataset.formKey;
+        customerForm[key] = inp.value;
+        if (customerFormErrors[key]) {
+          delete customerFormErrors[key];
+          inp.classList.remove('input-error');
+          inp.setAttribute('aria-invalid', 'false');
+          const wrap = inp.closest('[data-field-wrap]');
+          if (wrap) {
+            const lbl = wrap.querySelector('.field-label');
+            if (lbl) {
+              lbl.classList.remove('has-error');
+              const warnSpan = lbl.querySelector('span[aria-hidden="true"]');
+              if (warnSpan) warnSpan.remove();
+            }
+            const errEl = wrap.querySelector('.field-error');
+            if (errEl) errEl.remove();
+          }
+          if (Object.keys(customerFormErrors).length === 0) {
+            document.querySelector('#order-form .form-error-banner')?.remove();
+          }
+        }
+        if (customerFormServerError) {
+          customerFormServerError = '';
+        }
+      });
+    });
+
     const copyBank = document.getElementById('copy-bank');
     if (copyBank) {
       copyBank.addEventListener('click', () => {
@@ -1235,20 +1545,53 @@
         e.preventDefault();
         const c = calcCart();
         if (!c.items.length || busy) return;
+
+        // 同步當下 DOM 數值（涵蓋手機自動填入情境）
+        document.querySelectorAll('#order-form [data-form-key]').forEach(inp => {
+          customerForm[inp.dataset.formKey] = inp.value;
+        });
+
+        const check = validateCustomerForm(c);
+        if (!check.valid) {
+          customerFormErrors = check.errors;
+          customerFormServerError = '';
+          render();
+          if (check.firstFieldId) {
+            const targetEl = document.getElementById(check.firstFieldId);
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              targetEl.focus({ preventScroll: true });
+            }
+          }
+          showToast('請檢查紅框標示的欄位（已保留您填寫的資料）');
+          return;
+        }
+
+        customerFormErrors = {};
+        customerFormServerError = '';
         busy = true;
         render();
         try {
           const res = await apiPost('createOrder', {
             items: c.items.map(i => ({ productId: i.productId, qty: i.qty })),
-            customerName: document.getElementById('cust-name').value.trim(),
-            phone: document.getElementById('cust-phone').value.trim(),
-            address: document.getElementById('cust-address').value.trim(),
+            customerName: customerForm.name.trim(),
+            phone: customerForm.phone.trim(),
+            address: customerForm.address.trim(),
             shippingType: customerShipping,
             paymentMethod: customerPayment,
-            last5: (document.getElementById('cust-last5')?.value || '').trim(),
-            note: document.getElementById('cust-note').value.trim()
+            last5: customerPayment === 'transfer' ? customerForm.last5.trim() : '',
+            note: customerForm.note.trim()
           });
           cart = {};
+          customerForm = {
+            name: lineDisplayName || '',
+            phone: '',
+            address: '',
+            last5: '',
+            note: ''
+          };
+          customerFormErrors = {};
+          customerFormServerError = '';
           data = await apiGetBootstrap();
           document.getElementById('om-title').textContent = `訂單編號：${res.order.id}`;
           document.getElementById('om-summary').innerHTML = `
@@ -1259,7 +1602,13 @@
           document.getElementById('om-line-preview').textContent = res.order.linePreview;
           document.getElementById('order-modal').classList.remove('hidden');
         } catch (err) {
-          showToast(err.message || '下單失敗');
+          const msg = err.message || '下單失敗，請檢查欄位後再試';
+          customerFormServerError = msg;
+          if (/姓名/.test(msg)) customerFormErrors.name = msg;
+          if (/手機|電話/.test(msg)) customerFormErrors.phone = msg;
+          if (/地址|自取/.test(msg)) customerFormErrors.address = msg;
+          if (/後五碼/.test(msg)) customerFormErrors.last5 = msg;
+          showToast(msg);
         } finally {
           busy = false;
           render();
@@ -1270,6 +1619,25 @@
 
   function bindDadEvents() {
     document.getElementById('btn-refresh')?.addEventListener('click', () => refreshData(true));
+
+    document.querySelectorAll('[data-dad-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextTab = btn.dataset.dadTab;
+        if (!nextTab) return;
+        dadTab = nextTab;
+        dadConfirmDeduct = null;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('.dad-order-subtab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dadOrderSubTab = btn.dataset.orderSubtab || 'pending';
+        render();
+      });
+    });
+
     document.querySelectorAll('.dad-adj').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.adj;
@@ -1296,7 +1664,7 @@
         const res = await apiPost('adjustDailyHarvest', { targets: { ...dadTodayDraft } });
         data = await apiGetBootstrap();
         syncDadDraft(true);
-        showToast(res.notifiedCount > 0 ? `已儲存並通知 ${res.notifiedCount} 位排隊客人` : '已儲存今日採收量（10 分內可撤銷）');
+        showToast(res.notifiedCount > 0 ? `已儲存並通知 ${res.notifiedCount} 位排隊客人` : '已儲存今日產量（10 分內可撤銷）');
       } catch (err) {
         showToast(err.message || '儲存失敗');
       } finally {
@@ -1313,6 +1681,7 @@
           await apiPost('revertHarvestLog', { invLogId: btn.dataset.revert });
           data = await apiGetBootstrap();
           syncDadDraft(true);
+          dadConfirmDeduct = null;
           showToast('已撤銷誤按異動');
         } catch (err) {
           showToast(err.message || '撤銷失敗');
@@ -1322,10 +1691,47 @@
         }
       });
     });
-    document.getElementById('toggle-price')?.addEventListener('click', () => { showPricePanel = !showPricePanel; render(); });
-    document.getElementById('toggle-shipping')?.addEventListener('click', () => { showShippingPanel = !showShippingPanel; render(); });
+
     document.getElementById('toggle-history')?.addEventListener('click', () => { showHarvestHistory = !showHarvestHistory; render(); });
-    document.getElementById('toggle-deduct')?.addEventListener('click', () => { showDeductPanel = !showDeductPanel; render(); });
+
+    // 現場扣總庫存：兩段式防呆確認
+    document.querySelectorAll('.btn-ask-deduct').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const productId = btn.dataset.askDeduct;
+        const mode = btn.dataset.mode === 'zero' ? 'zero' : 'one';
+        if (dadConfirmDeduct && dadConfirmDeduct.productId === productId && dadConfirmDeduct.mode === mode) {
+          dadConfirmDeduct = null;
+        } else {
+          dadConfirmDeduct = { productId, mode };
+        }
+        render();
+      });
+    });
+    document.getElementById('btn-cancel-deduct')?.addEventListener('click', () => {
+      dadConfirmDeduct = null;
+      render();
+    });
+    document.querySelectorAll('.btn-confirm-deduct').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (busy) return;
+        const productId = btn.dataset.confirmDeduct;
+        const mode = btn.dataset.mode === 'zero' ? 'zero' : 'one';
+        busy = true;
+        render();
+        try {
+          await apiPost('deductStock', { productId, mode });
+          dadConfirmDeduct = null;
+          data = await apiGetBootstrap();
+          syncDadDraft(false);
+          showToast(mode === 'zero' ? '已將該品項總庫存歸零（不影響今日產量紀錄）' : '已從總庫存現場扣 1（不影響今日產量紀錄）');
+        } catch (err) {
+          showToast(err.message || '調整庫存失敗');
+        } finally {
+          busy = false;
+          render();
+        }
+      });
+    });
 
     document.querySelectorAll('.dad-price-adj').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1383,28 +1789,6 @@
       });
     });
 
-    document.querySelectorAll('.btn-deduct-one').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        if (busy) return;
-        busy = true; render();
-        try {
-          await apiPost('deductStock', { productId: btn.dataset.deductOne, mode: 'one' });
-          data = await apiGetBootstrap();
-          showToast('已現場扣 1');
-        } catch (err) { showToast(err.message); } finally { busy = false; render(); }
-      });
-    });
-    document.querySelectorAll('.btn-deduct-zero').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        if (busy) return;
-        busy = true; render();
-        try {
-          await apiPost('deductStock', { productId: btn.dataset.deductZero, mode: 'zero' });
-          data = await apiGetBootstrap();
-          showToast('已設為售完歸零');
-        } catch (err) { showToast(err.message); } finally { busy = false; render(); }
-      });
-    });
     document.querySelectorAll('.btn-copy-addr').forEach(btn => {
       btn.addEventListener('click', () => {
         navigator.clipboard?.writeText(btn.dataset.copyAddr).catch(() => {});
@@ -1435,7 +1819,6 @@
         } catch (err) { showToast(err.message); } finally { busy = false; render(); }
       });
     });
-    document.getElementById('toggle-completed')?.addEventListener('click', () => { showCompletedOrders = !showCompletedOrders; render(); });
   }
 
   function bindAdminEvents() {
