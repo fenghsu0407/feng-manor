@@ -791,12 +791,12 @@
               ${errCount > 0 ? `
                 <div class="form-error-banner" role="alert">
                   <span>⚠</span>
-                  <span>有 ${errCount} 個欄位填寫有誤，請修正紅框處後再送出（您已填寫的內容都已保留）。</span>
+                  <span>有 ${errCount} 個欄位填寫有誤，請修正紅框處後再送出。</span>
                 </div>
               ` : customerFormServerError ? `
                 <div class="form-error-banner" role="alert">
                   <span>⚠</span>
-                  <span>${escapeHtml(customerFormServerError)}（您剛才填寫的內容都已保留）</span>
+                  <span>${escapeHtml(customerFormServerError)}</span>
                 </div>
               ` : ''}
 
@@ -1563,7 +1563,7 @@
               targetEl.focus({ preventScroll: true });
             }
           }
-          showToast('請檢查紅框標示的欄位（已保留您填寫的資料）');
+          showToast('請檢查紅框標示的欄位');
           return;
         }
 
