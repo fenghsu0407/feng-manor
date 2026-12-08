@@ -896,9 +896,10 @@ body.mode-customer {
     radial-gradient(rgba(122, 97, 68, 0.055) 1px, transparent 0);
   background-size: 180px 180px, 18px 18px;
   color: var(--ink-brown);
+  overflow-x: clip;
 }
 
-/* 首屏海報主卡（手工再生紙質感＋雙層復古印刷細框＋實色硬陰影） */
+/* 首屏海報主卡（手工再生紙質感＋雙層復古印刷細框＋4px 實色硬陰影） */
 body.mode-customer .hero-poster {
   position: relative;
   background-color: var(--paper-card);
@@ -906,10 +907,10 @@ body.mode-customer .hero-poster {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.045'/%3E%3C/svg%3E");
   border: 2px solid var(--ink-brown);
   border-radius: 14px;
-  padding: 24px 20px 18px;
-  box-shadow: 5px 5px 0 rgba(58, 46, 40, 0.16);
+  padding: 26px 22px 20px;
+  box-shadow: 4px 4px 0px #3A2E28;
   overflow: visible;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 /* 內縮復古印刷虛線框 */
@@ -950,33 +951,33 @@ body.mode-customer .hero-washi-top {
   z-index: 4;
 }
 
-/* 右上角手繪百香果藤蔓與花朵 SVG（不遮字、支援微風搖曳） */
+/* 右上角手繪百香果藤蔓與花朵 SVG（不超出邊界、不遮字、微風搖曳） */
 body.mode-customer .hero-vine-tr {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 152px;
+  top: 2px;
+  right: 2px;
+  width: 138px;
   height: auto;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.94;
+  opacity: 0.9;
 }
 
 /* 左下角手繪捲鬚與百香果小插畫（僅寬螢幕顯示） */
 body.mode-customer .hero-vine-bl {
   position: absolute;
-  bottom: 48px;
-  left: 4px;
-  width: 88px;
+  bottom: 52px;
+  left: 6px;
+  width: 82px;
   height: auto;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.72;
+  opacity: 0.68;
 }
 
 @keyframes heroGentleSway {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(2.1deg); }
+  50% { transform: rotate(2deg); }
 }
 
 body.mode-customer .hero-vine-sway {
@@ -997,7 +998,7 @@ body.mode-customer .hero-stage-grid {
   gap: 16px;
 }
 
-@media (min-width: 740px) {
+@media (min-width: 760px) {
   body.mode-customer .hero-stage-grid {
     flex-direction: row;
     align-items: stretch;
@@ -1012,10 +1013,9 @@ body.mode-customer .hero-brand-col {
   gap: 16px;
   flex: 1;
   min-width: 0;
-  padding-right: 44px;
 }
 
-/* 復古郵票／拍立得風格徽章框＋斜貼小紙膠帶 */
+/* 復古拍立得風格徽章框＋斜貼小紙膠帶 */
 body.mode-customer .hero-emblem-wrap {
   position: relative;
   flex-shrink: 0;
@@ -1043,7 +1043,7 @@ body.mode-customer .hero-emblem-frame {
   background: #FFFDF8;
   border: 1.8px solid var(--ink-brown);
   border-radius: 6px;
-  box-shadow: 3px 3px 0 rgba(58, 46, 40, 0.16);
+  box-shadow: 3px 3px 0px #3A2E28;
   transform: rotate(-2deg);
   display: flex;
   align-items: center;
@@ -1060,50 +1060,94 @@ body.mode-customer .hero-emblem-frame svg {
   border-radius: 3px;
 }
 
-/* 復古橡皮章雙線標籤 */
-body.mode-customer .hero-rubber-stamp {
+/* 標題列：左主標＋右上角「東勢山城現採」橢圓雙線木頭印章（-6°） */
+body.mode-customer .hero-headline-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.mode-customer .hero-main-headline {
+  font-family: var(--font-title);
+  font-size: 1.56rem;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: 0.04em;
+  color: var(--ink-brown);
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 徽章 1：東勢山城現採 — 橢圓雙線木頭印章（復古葉綠 #3E5C46，微傾斜 -6°） */
+body.mode-customer .stamp-dongshi-oval {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border: 1.8px solid var(--passion-plum);
-  outline: 1px dashed rgba(107, 45, 92, 0.45);
-  outline-offset: -4px;
-  border-radius: 4px;
-  background: rgba(107, 45, 92, 0.06);
-  color: var(--passion-plum);
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--leaf-green);
+  background: rgba(62, 92, 70, 0.07);
+  color: var(--leaf-green);
   font-family: var(--font-title);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  transform: rotate(-1.4deg);
-}
-
-body.mode-customer .hero-poster .shop-title-main {
-  font-size: 1.72rem;
-  color: var(--ink-brown);
-  letter-spacing: 0.06em;
-  line-height: 1.24;
-}
-
-body.mode-customer .hero-poster .shop-title-sub {
-  font-size: 0.94rem;
-  color: var(--ink-muted);
-  margin-top: 4px;
-  letter-spacing: 0.04em;
-}
-
-body.mode-customer .hero-poster .brand-slogan {
-  color: var(--leaf-green);
-  font-size: 0.98rem;
-  line-height: 1.5;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  white-space: nowrap;
+  position: relative;
+  transform: rotate(-6deg);
   margin-top: 2px;
 }
 
-body.mode-customer .hero-story-line {
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-  line-height: 1.6;
+body.mode-customer .stamp-dongshi-oval::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--leaf-green);
+  pointer-events: none;
+}
+
+body.mode-customer .hero-sub-headline {
+  font-family: var(--font-title);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--leaf-green);
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+
+/* 品牌小故事＋徽章 2「自家果園直送」鋸齒郵票並排區 */
+body.mode-customer .hero-story-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--paper-bg);
+  border: 1.5px dashed var(--border-paper);
+  border-radius: 8px;
+}
+
+body.mode-customer .hero-story-copy {
+  font-size: 0.86rem;
+  color: var(--ink-brown);
+  line-height: 1.7;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 徽章 2：自家果園直送 — 鋸齒邊框復古郵票（百香果紫紅 #6B2D5C） */
+body.mode-customer .stamp-direct-postage {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  transform: rotate(3deg);
+  filter: drop-shadow(2px 2px 0px rgba(58, 46, 40, 0.22));
 }
 
 /* 右側「當日現採小票根」卡片 */
@@ -1112,8 +1156,8 @@ body.mode-customer .hero-ticket {
   background: var(--paper-kraft);
   border: 1.8px solid var(--ink-brown);
   border-radius: 10px;
-  padding: 13px 15px;
-  box-shadow: 3px 3px 0 rgba(58, 46, 40, 0.14);
+  padding: 14px 15px;
+  box-shadow: 4px 4px 0px #3A2E28;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1121,9 +1165,9 @@ body.mode-customer .hero-ticket {
   width: 100%;
 }
 
-@media (min-width: 740px) {
+@media (min-width: 760px) {
   body.mode-customer .hero-ticket {
-    width: 262px;
+    width: 256px;
     flex-shrink: 0;
   }
 }
@@ -1139,11 +1183,11 @@ body.mode-customer .hero-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 800;
-  border: 1.5px solid var(--ink-brown);
+  border: 1.6px solid var(--ink-brown);
 }
 
 body.mode-customer .hero-status-pill.in-stock {
@@ -1171,15 +1215,15 @@ body.mode-customer .hero-ticket-divider {
   margin: 0;
 }
 
-/* 木頭印章實體按壓感 CTA 按鈕 */
+/* 木頭印章實體按壓感 CTA 按鈕（點擊下移 2px、陰影內縮） */
 body.mode-customer .btn-woodstamp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   width: 100%;
-  min-height: 44px;
-  padding: 9px 14px;
+  min-height: 46px;
+  padding: 10px 14px;
   background: var(--passion-plum);
   color: #FFFDF7;
   border: 2px solid var(--ink-brown);
@@ -1188,8 +1232,8 @@ body.mode-customer .btn-woodstamp {
   font-size: 0.96rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  box-shadow: 3px 3px 0 var(--ink-brown);
-  transition: transform 0.09s ease, box-shadow 0.09s ease, background 0.14s ease;
+  box-shadow: 3px 3px 0px #3A2E28;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s ease;
 }
 
 body.mode-customer .btn-woodstamp:hover:not(:disabled) {
@@ -1198,7 +1242,7 @@ body.mode-customer .btn-woodstamp:hover:not(:disabled) {
 
 body.mode-customer .btn-woodstamp:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink-brown);
+  box-shadow: 1px 1px 0px #3A2E28;
 }
 
 /* 三張紙膠帶貼紙感核心承諾標 */
@@ -1215,9 +1259,9 @@ body.mode-customer .hero-sticker {
   gap: 4px;
   padding: 7px 6px;
   background: var(--paper-bg);
-  border: 1.5px solid var(--border-paper);
+  border: 1.5px solid var(--ink-brown);
   border-radius: 7px;
-  box-shadow: 2px 2px 0 rgba(58, 46, 40, 0.1);
+  box-shadow: 2px 2px 0px rgba(58, 46, 40, 0.22);
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--ink-brown);
@@ -1237,7 +1281,7 @@ body.mode-customer .hero-seasonal-strip {
   border-radius: 6px;
   font-size: 0.83rem;
   color: var(--ink-brown);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 /* 底部作物分類木章頁籤列 */
@@ -1258,22 +1302,22 @@ body.mode-customer .hero-filter-btn {
   color: var(--ink-brown);
   font-size: 0.86rem;
   font-weight: 800;
-  box-shadow: 2px 2px 0 rgba(58, 46, 40, 0.18);
+  box-shadow: 3px 3px 0px #3A2E28;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
 }
 
 body.mode-customer .hero-filter-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 0 0 0 rgba(58, 46, 40, 0.18);
+  box-shadow: 1px 1px 0px #3A2E28;
 }
 
 body.mode-customer .hero-filter-btn.is-active {
   background: var(--leaf-green);
   color: #FFFDF7;
-  box-shadow: 2px 2px 0 var(--ink-brown);
+  box-shadow: 3px 3px 0px #3A2E28;
 }
 
-/* 手機版窄螢幕（< 480px）嚴格防呆：縮減藤蔓、隱藏左下裝飾、零遮擋 */
+/* 手機版窄螢幕（< 480px 與 375px）嚴格防呆：無水平捲軸、縮減藤蔓、不遮字 */
 @media (max-width: 639px) {
   body.mode-customer .hero-vine-bl {
     display: none;
@@ -1282,37 +1326,57 @@ body.mode-customer .hero-filter-btn.is-active {
 
 @media (max-width: 480px) {
   body.mode-customer .hero-poster {
-    padding: 20px 14px 14px;
-    box-shadow: 4px 4px 0 rgba(58, 46, 40, 0.15);
+    padding: 20px 13px 15px;
+    box-shadow: 4px 4px 0px #3A2E28;
   }
   body.mode-customer .hero-washi-top {
-    width: 92px;
-    height: 19px;
+    width: 90px;
+    height: 18px;
     top: -10px;
   }
   body.mode-customer .hero-vine-tr {
-    width: 92px;
-    top: -2px;
-    right: -2px;
-    opacity: 0.78;
+    width: 74px;
+    top: 2px;
+    right: 2px;
+    opacity: 0.6;
   }
   body.mode-customer .hero-brand-col {
-    gap: 12px;
-    padding-right: 26px;
+    gap: 11px;
   }
   body.mode-customer .hero-emblem-frame {
-    width: 72px;
-    height: 78px;
+    width: 68px;
+    height: 74px;
     padding: 4px 4px 9px;
   }
-  body.mode-customer .hero-poster .shop-title-main {
-    font-size: 1.44rem;
+  body.mode-customer .hero-headline-wrap {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 6px;
   }
-  body.mode-customer .hero-poster .shop-title-sub {
-    font-size: 0.84rem;
+  body.mode-customer .stamp-dongshi-oval {
+    align-self: flex-end;
+    margin-right: 18px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
   }
-  body.mode-customer .hero-poster .brand-slogan {
-    font-size: 0.88rem;
+  body.mode-customer .hero-main-headline {
+    font-size: 1.24rem;
+    line-height: 1.4;
+  }
+  body.mode-customer .hero-sub-headline {
+    font-size: 0.85rem;
+  }
+  body.mode-customer .hero-story-row {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  body.mode-customer .hero-story-copy {
+    font-size: 0.82rem;
+    line-height: 1.62;
+  }
+  body.mode-customer .stamp-direct-postage {
+    width: 68px;
+    height: 68px;
   }
   body.mode-customer .hero-sticker {
     font-size: 0.73rem;
@@ -1323,4 +1387,5 @@ body.mode-customer .hero-filter-btn.is-active {
     font-size: 0.83rem;
   }
 }
+
 

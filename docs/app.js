@@ -633,6 +633,37 @@
     `;
   }
 
+  function renderDirectFarmStampSvg() {
+    return `
+      <svg class="stamp-direct-postage" viewBox="0 0 92 92" fill="none" role="img" aria-label="自家果園直送復古郵票">
+        <defs>
+          <mask id="fm-postage-mask">
+            <rect x="4" y="4" width="84" height="84" rx="2" fill="#fff"/>
+            <circle cx="14" cy="4" r="3.4" fill="#000"/><circle cx="26" cy="4" r="3.4" fill="#000"/><circle cx="38" cy="4" r="3.4" fill="#000"/><circle cx="50" cy="4" r="3.4" fill="#000"/><circle cx="62" cy="4" r="3.4" fill="#000"/><circle cx="74" cy="4" r="3.4" fill="#000"/>
+            <circle cx="14" cy="88" r="3.4" fill="#000"/><circle cx="26" cy="88" r="3.4" fill="#000"/><circle cx="38" cy="88" r="3.4" fill="#000"/><circle cx="50" cy="88" r="3.4" fill="#000"/><circle cx="62" cy="88" r="3.4" fill="#000"/><circle cx="74" cy="88" r="3.4" fill="#000"/>
+            <circle cx="4" cy="16" r="3.4" fill="#000"/><circle cx="4" cy="28" r="3.4" fill="#000"/><circle cx="4" cy="40" r="3.4" fill="#000"/><circle cx="4" cy="52" r="3.4" fill="#000"/><circle cx="4" cy="64" r="3.4" fill="#000"/><circle cx="4" cy="76" r="3.4" fill="#000"/>
+            <circle cx="88" cy="16" r="3.4" fill="#000"/><circle cx="88" cy="28" r="3.4" fill="#000"/><circle cx="88" cy="40" r="3.4" fill="#000"/><circle cx="88" cy="52" r="3.4" fill="#000"/><circle cx="88" cy="64" r="3.4" fill="#000"/><circle cx="88" cy="76" r="3.4" fill="#000"/>
+          </mask>
+        </defs>
+        <g mask="url(#fm-postage-mask)">
+          <rect x="4" y="4" width="84" height="84" fill="#FFFDF7"/>
+          <rect x="4" y="4" width="84" height="84" stroke="#6B2D5C" stroke-width="2.2"/>
+          <rect x="11" y="11" width="70" height="70" rx="2" fill="#FAF5EB" stroke="#6B2D5C" stroke-width="1.6"/>
+          <rect x="14.5" y="14.5" width="63" height="63" rx="1" stroke="#6B2D5C" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+          <!-- 小百香果與山稜點綴 -->
+          <circle cx="46" cy="26" r="6.5" fill="#6B2D5C"/>
+          <circle cx="46" cy="26" r="4.2" fill="#E8A838"/>
+          <circle cx="44.8" cy="25" r="0.8" fill="#3A2E28"/>
+          <circle cx="47.4" cy="25.4" r="0.8" fill="#3A2E28"/>
+          <circle cx="46" cy="27.6" r="0.8" fill="#3A2E28"/>
+          <text x="46" y="48" text-anchor="middle" fill="#6B2D5C" font-size="11.5" font-weight="800" letter-spacing="1.5">自家果園</text>
+          <text x="46" y="64" text-anchor="middle" fill="#6B2D5C" font-size="13" font-weight="900" letter-spacing="2.5">直送</text>
+          <text x="46" y="74" text-anchor="middle" fill="#3E5C46" font-size="6.8" font-weight="700" letter-spacing="1">DONGSHI</text>
+        </g>
+      </svg>
+    `;
+  }
+
   // ==================== 視角 1：公開訂購頁 ====================
   function renderCustomerView() {
     if (!customerForm.name && lineDisplayName) {
@@ -647,8 +678,9 @@
 
     const list = cropFilter === '全部' ? data.products : data.products.filter(p => p.crop === cropFilter);
     const shipSched = calcLocalShipSchedule(data.shop.cutoffHour, data.shop.cutoffMinute, customerShipping);
-    const slogan = data.shop.brandSlogan || '東勢半山腰・草生完熟，等果實自己長甜';
-    const story = data.shop.brandStory || '退休公務員峰爸自家果園｜種給家人吃，多出限量實惠分享';
+    const heroHeadline = '把東勢山城的陽光，裝進每一顆酸甜裡。';
+    const heroSubHeadline = '峰之莊園｜自家果園現採・百香果與四季豆直送餐桌';
+    const heroStory = '在台中東勢的山坡上，父親親手照料每一株百香果與四季豆。不催熟、不經盤商，只把剛摘下來的那份山風與新鮮，直接寄到你家。';
     const seasonalNotice = String(data.shop.seasonalNotice || '').trim();
     const customHeroImg = String(data.shop.heroImageUrl || '').trim();
     const errs = customerFormErrors || {};
@@ -663,23 +695,30 @@
           ${renderHeroVineBottomLeftSvg()}
 
           <div class="hero-stage-grid">
-            <div class="hero-brand-col">
-              <div class="hero-emblem-wrap">
-                <span class="hero-emblem-tape" aria-hidden="true"></span>
-                <div class="hero-emblem-frame">
-                  ${customHeroImg
-                    ? `<img src="${escapeHtml(customHeroImg)}" alt="峰之莊園主視覺" />`
-                    : renderHeroEmblemSvg()}
+            <div class="stack-sm" style="gap:12px;flex:1;min-width:0;">
+              <div class="hero-brand-col">
+                <div class="hero-emblem-wrap">
+                  <span class="hero-emblem-tape" aria-hidden="true"></span>
+                  <div class="hero-emblem-frame">
+                    ${customHeroImg
+                      ? `<img src="${escapeHtml(customHeroImg)}" alt="峰之莊園主視覺" />`
+                      : renderHeroEmblemSvg()}
+                  </div>
+                </div>
+
+                <div class="stack-sm" style="gap:7px;min-width:0;flex:1;">
+                  <div class="hero-headline-wrap">
+                    <h1 class="hero-main-headline">${escapeHtml(heroHeadline)}</h1>
+                    <span class="stamp-dongshi-oval">東勢山城現採</span>
+                  </div>
+                  <div class="hero-sub-headline">${escapeHtml(heroSubHeadline)}</div>
                 </div>
               </div>
 
-              <div class="stack-sm" style="gap:6px;min-width:0;flex:1;">
-                <div>
-                  <span class="hero-rubber-stamp">東勢現採・自產自銷</span>
-                </div>
-                <h1 class="shop-title">${renderShopTitleHtml(data.shop.name)}</h1>
-                <div class="brand-slogan">${escapeHtml(slogan)}</div>
-                <p class="hero-story-line">${escapeHtml(story)}</p>
+              <!-- 品牌小故事＋徽章 2「自家果園直送」鋸齒復古郵票 -->
+              <div class="hero-story-row">
+                <p class="hero-story-copy">${escapeHtml(heroStory)}</p>
+                ${renderDirectFarmStampSvg()}
               </div>
             </div>
 
