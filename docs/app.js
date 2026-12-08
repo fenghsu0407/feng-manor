@@ -166,7 +166,7 @@
         name: '峰之莊園《百香果、四季豆自產自銷》',
         lastHarvestUpdate: `${today.slice(5).replace('-', '/')} 07:30 已更新`,
         themeStyle: 'kraft',
-        titleFont: 'serif',
+        titleFont: 'kai',
         bodyFont: 'sans',
         brandSlogan: '東勢半山腰・草生完熟，等果實自己長甜',
         brandStory: '退休公務員峰爸自家果園｜種給家人吃，多出限量實惠分享',
@@ -629,19 +629,28 @@
     `;
   }
 
+  /* 客庄單線極簡「油桐花＋百香果花＋東勢山嵐等高線」角飾 */
   function renderHeroVineCornerSvg() {
     return `
-      <svg class="cust-vine-corner" viewBox="0 0 110 78" fill="none" aria-hidden="true">
+      <svg class="cust-vine-corner" viewBox="0 0 124 88" fill="none" aria-hidden="true">
+        <!-- 東勢山嵐等高線細紋 -->
+        <path d="M18 14 Q52 2 84 16 T124 10" stroke="#C8BFB2" stroke-width="1" stroke-dasharray="2.5 3" stroke-opacity="0.72"/>
+        <path d="M32 24 Q64 12 96 24 T124 20" stroke="#3C4438" stroke-width="0.9" stroke-opacity="0.22"/>
         <g class="cust-vine-sway">
-          <path d="M106 4 C86 14, 70 24, 46 28" stroke="#3C4438" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M84 15 C88 32, 94 46, 88 64" stroke="#3C4438" stroke-width="1.55" stroke-linecap="round"/>
-          <path d="M62 24 C56 36, 62 45, 70 43 C76 41, 74 34, 67 36" stroke="#3C4438" stroke-width="1.4" stroke-linecap="round"/>
-          <g transform="translate(64 6) rotate(12)">
-            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" fill="#DDD6DA" fill-opacity="0.72" transform="translate(2 1.5)"/>
-            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" stroke="#221F1D" stroke-width="1.3" stroke-linejoin="round"/>
+          <!-- 百香果藤蔓與捲鬚 -->
+          <path d="M120 4 C98 15, 80 26, 52 30" stroke="#3C4438" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M96 16 C100 34, 106 50, 99 70" stroke="#3C4438" stroke-width="1.45" stroke-linecap="round"/>
+          <path d="M72 25 C65 37, 71 46, 79 44 C85 42, 83 35, 76 37" stroke="#3C4438" stroke-width="1.35" stroke-linecap="round"/>
+          <!-- 單線極簡五瓣油桐花（客庄五月雪，低調融入 5 色系） -->
+          <g transform="translate(70 6) rotate(10)">
+            <path d="M15 13 C12 5, 16 1, 20 3 C23 5, 21 11, 17 14 C23 11, 29 12, 29 17 C29 21, 23 21, 18 17 C22 22, 22 28, 17 29 C13 29, 13 23, 15 18 C11 23, 5 24, 3 20 C2 16, 7 14, 13 16 C7 14, 4 9, 8 6 C11 4, 14 9, 15 13 Z" fill="#F3EFE8" fill-opacity="0.92" stroke="#3C4438" stroke-width="1.25" stroke-linejoin="round"/>
+            <circle cx="16" cy="16" r="2.8" fill="#C68B2C" stroke="#781F44" stroke-width="1"/>
+            <circle cx="15" cy="15.2" r="0.7" fill="#221F1D"/>
+            <circle cx="17.2" cy="16.4" r="0.7" fill="#221F1D"/>
           </g>
-          <circle cx="88" cy="52" r="9" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.3" stroke-dasharray="2.5 2"/>
-          <circle cx="88" cy="52" r="4" fill="#C68B2C" stroke="#781F44" stroke-width="1.2"/>
+          <!-- 百香果花苞點綴 -->
+          <circle cx="99" cy="56" r="8.5" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.25" stroke-dasharray="2.4 2"/>
+          <circle cx="99" cy="56" r="3.8" fill="#C68B2C" stroke="#781F44" stroke-width="1.15"/>
         </g>
       </svg>
     `;
@@ -792,11 +801,14 @@
                 <span class="cust-promise-item">${CUST_SVG.tag}<span>比市場實惠</span></span>
               </div>
 
-              <!-- 品牌小故事紙箋（完整保留＋左上膠帶＋右下勃艮第鋸齒郵票） -->
-              <div class="cust-story-note">
-                <span class="cust-story-tape-tl" aria-hidden="true"></span>
-                ${escapeHtml(heroStory)}
-                ${renderDirectFarmStampSvg()}
+              <!-- 品牌小故事紙箋（完整保留＋客庄織布細紋＋直式客庄小落款＋右下勃艮第鋸齒郵票） -->
+              <div class="cust-story-row">
+                <div class="cust-story-note">
+                  <span class="cust-story-tape-tl" aria-hidden="true"></span>
+                  ${escapeHtml(heroStory)}
+                  ${renderDirectFarmStampSvg()}
+                </div>
+                <span class="cust-vertical-colophon" aria-hidden="true">東勢客庄</span>
               </div>
 
               ${seasonalNotice ? `
@@ -1836,7 +1848,7 @@
   function applyAppearance() {
     if (!data || !data.shop) return;
     const theme = ['kraft', 'retro', 'mist'].includes(data.shop.themeStyle) ? data.shop.themeStyle : 'kraft';
-    const titleFont = FONT_GOOGLE_SPEC[data.shop.titleFont] ? data.shop.titleFont : 'serif';
+    const titleFont = FONT_GOOGLE_SPEC[data.shop.titleFont] ? data.shop.titleFont : 'kai';
     const bodyFont = FONT_GOOGLE_SPEC[data.shop.bodyFont] ? data.shop.bodyFont : 'sans';
 
     document.body.className = `theme-${theme} title-font-${titleFont} body-font-${bodyFont} mode-${activeMode}`;
@@ -1880,7 +1892,7 @@
     if (data && data.shop) {
       const tf = document.getElementById('demo-title-font');
       const bf = document.getElementById('demo-body-font');
-      if (tf) tf.value = data.shop.titleFont || 'serif';
+      if (tf) tf.value = data.shop.titleFont || 'kai';
       if (bf) bf.value = data.shop.bodyFont || 'sans';
     }
   }
