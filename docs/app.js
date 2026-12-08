@@ -532,6 +532,107 @@
     return { items, subtotal, totalQty, shippingFee, total: subtotal + shippingFee, hasChilled, rule };
   }
 
+  // ==================== 階段一：首屏手繪繪本風百香果 SVG 裝飾 ====================
+  function renderHeroVineTopRightSvg() {
+    return `
+      <svg class="hero-vine-tr" viewBox="0 0 180 135" fill="none" aria-hidden="true">
+        <g class="hero-vine-sway">
+          <!-- 主藤蔓手繪弧線 -->
+          <path d="M174 4 C146 14, 128 32, 102 40 C82 46, 62 34, 42 42" stroke="#3A2E28" stroke-width="2" stroke-linecap="round"/>
+          <path d="M138 22 C144 48, 154 68, 146 96" stroke="#3A2E28" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- 百香果招牌螺旋捲鬚 -->
+          <path d="M98 40 C86 52, 92 66, 102 64 C110 62, 108 52, 99 54 C92 56, 94 74, 82 78" stroke="#3E5C46" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M58 39 C48 26, 36 28, 38 36 C40 42, 48 40, 45 33" stroke="#3E5C46" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- 百香果三裂葉（微錯位套色印刷感） -->
+          <g transform="translate(106 10) rotate(12)">
+            <path d="M18 22 C6 18, 2 8, 10 4 C15 1, 20 8, 22 12 C24 4, 30 -1, 36 4 C42 9, 36 20, 29 22 C37 22, 43 28, 38 34 C33 40, 23 34, 21 28 C17 34, 9 37, 5 31 C1 26, 9 22, 18 22 Z" fill="#3E5C46" fill-opacity="0.26" transform="translate(2.5 2)"/>
+            <path d="M18 22 C6 18, 2 8, 10 4 C15 1, 20 8, 22 12 C24 4, 30 -1, 36 4 C42 9, 36 20, 29 22 C37 22, 43 28, 38 34 C33 40, 23 34, 21 28 C17 34, 9 37, 5 31 C1 26, 9 22, 18 22 Z" stroke="#3A2E28" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M21 24 L29 8 M21 24 L11 10 M21 24 L33 31" stroke="#3E5C46" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+          <!-- 右垂小葉 -->
+          <g transform="translate(148 56) rotate(-18)">
+            <path d="M4 12 C10 2, 22 2, 24 12 C18 18, 10 18, 4 12 Z" fill="#3E5C46" fill-opacity="0.24" transform="translate(2 1.5)"/>
+            <path d="M4 12 C10 2, 22 2, 24 12 C18 18, 10 18, 4 12 Z" stroke="#3A2E28" stroke-width="1.4" stroke-linejoin="round"/>
+          </g>
+          <!-- 手繪百香果花（淡米瓣＋紫紅副花冠＋金黃花蕊） -->
+          <g transform="translate(118 68)">
+            <ellipse cx="26" cy="24" rx="20" ry="18" fill="#FFFDF7" stroke="#3A2E28" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="26" cy="24" r="13" fill="#6B2D5C" fill-opacity="0.18"/>
+            <path d="M26 9 L26 39 M11 24 L41 24 M15 13 L37 35 M37 13 L15 35" stroke="#6B2D5C" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="26" cy="24" r="6" fill="#E8A838" stroke="#3A2E28" stroke-width="1.4"/>
+            <circle cx="26" cy="24" r="2.2" fill="#3E5C46"/>
+          </g>
+          <!-- 垂掛小百香果實 -->
+          <g transform="translate(60 40)">
+            <ellipse cx="14" cy="18" rx="11" ry="12.5" fill="#6B2D5C" fill-opacity="0.24" transform="translate(2 2)"/>
+            <ellipse cx="14" cy="18" rx="11" ry="12.5" stroke="#3A2E28" stroke-width="1.6"/>
+            <path d="M10 12 C11 10, 14 9, 16 10" stroke="#FFFDF7" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M14 5 C14 2, 16 0, 18 1" stroke="#3E5C46" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    `;
+  }
+
+  function renderHeroVineBottomLeftSvg() {
+    return `
+      <svg class="hero-vine-bl" viewBox="0 0 110 74" fill="none" aria-hidden="true">
+        <path d="M4 66 C20 58, 34 44, 58 46 C72 47, 82 54, 94 48" stroke="#3E5C46" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M62 46 C68 34, 80 34, 78 42 C76 47, 68 46, 70 40" stroke="#3E5C46" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- 手繪小剖面百香果 -->
+        <g transform="translate(12 18)">
+          <circle cx="20" cy="20" r="15" fill="#6B2D5C" fill-opacity="0.22" transform="translate(2 2)"/>
+          <circle cx="20" cy="20" r="15" stroke="#3A2E28" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="11.5" fill="#FFFDF7"/>
+          <circle cx="20" cy="20" r="9.5" fill="#E8A838" fill-opacity="0.65"/>
+          <circle cx="17" cy="17" r="1.4" fill="#3A2E28"/>
+          <circle cx="23" cy="18" r="1.4" fill="#3A2E28"/>
+          <circle cx="19" cy="23" r="1.4" fill="#3A2E28"/>
+          <circle cx="24" cy="23" r="1.3" fill="#3A2E28"/>
+          <circle cx="16" cy="22" r="1.2" fill="#3A2E28"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  function renderHeroEmblemSvg() {
+    return `
+      <svg viewBox="0 0 100 104" fill="none" role="img" aria-label="峰之莊園手繪百香果徽章">
+        <rect width="100" height="104" rx="4" fill="#FAF5EB"/>
+        <!-- 東勢半山腰手繪山稜（淡葉綠錯位套色） -->
+        <path d="M0 78 Q24 56 48 70 T100 64 L100 104 L0 104 Z" fill="#3E5C46" fill-opacity="0.22"/>
+        <path d="M0 84 Q30 68 62 78 T100 74" stroke="#3E5C46" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M4 75 Q26 57 48 70 T96 63" stroke="#3A2E28" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- 晨光小太陽點綴 -->
+        <circle cx="79" cy="20" r="7" fill="#E8A838" fill-opacity="0.35"/>
+        <circle cx="79" cy="20" r="4" fill="#E8A838"/>
+        <!-- 整顆熟成百香果（後方） -->
+        <g transform="translate(12 16)">
+          <ellipse cx="26" cy="30" rx="20" ry="22" fill="#6B2D5C" fill-opacity="0.82" transform="translate(2 2)"/>
+          <ellipse cx="26" cy="30" rx="20" ry="22" stroke="#3A2E28" stroke-width="2"/>
+          <path d="M18 19 C20 15, 26 14, 30 16" stroke="#FAF5EB" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <!-- 小枝梗與葉 -->
+          <path d="M26 8 C26 2, 32 0, 36 4" stroke="#3A2E28" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M25 8 C16 2, 10 6, 14 13 C18 15, 23 12, 25 8 Z" fill="#3E5C46" stroke="#3A2E28" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 剖開的百香果切面（前方：紫紅外皮＋米白內囊＋金黃果肉與黑籽） -->
+        <g transform="translate(40 36)">
+          <circle cx="24" cy="24" r="20" fill="#6B2D5C" stroke="#3A2E28" stroke-width="2"/>
+          <circle cx="24" cy="24" r="16" fill="#FFFDF7"/>
+          <circle cx="24" cy="24" r="13.2" fill="#E8A838" transform="translate(0.8 0.8)"/>
+          <ellipse cx="19" cy="20" rx="1.7" ry="2.2" transform="rotate(-18 19 20)" fill="#3A2E28"/>
+          <ellipse cx="27" cy="18" rx="1.6" ry="2.2" transform="rotate(20 27 18)" fill="#3A2E28"/>
+          <ellipse cx="24" cy="25" rx="1.7" ry="2.1" transform="rotate(8 24 25)" fill="#3A2E28"/>
+          <ellipse cx="18" cy="28" rx="1.6" ry="2.1" transform="rotate(32 18 28)" fill="#3A2E28"/>
+          <ellipse cx="29" cy="28" rx="1.6" ry="2.2" transform="rotate(-24 29 28)" fill="#3A2E28"/>
+          <ellipse cx="23" cy="32" rx="1.5" ry="2" transform="rotate(-8 23 32)" fill="#3A2E28"/>
+        </g>
+        <!-- 底部手寫小字感落款線 -->
+        <path d="M22 93 L78 93" stroke="#C8B79E" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
   // ==================== 視角 1：公開訂購頁 ====================
   function renderCustomerView() {
     if (!customerForm.name && lineDisplayName) {
@@ -549,71 +650,94 @@
     const slogan = data.shop.brandSlogan || '東勢半山腰・草生完熟，等果實自己長甜';
     const story = data.shop.brandStory || '退休公務員峰爸自家果園｜種給家人吃，多出限量實惠分享';
     const seasonalNotice = String(data.shop.seasonalNotice || '').trim();
-    const heroImg = data.shop.heroImageUrl || './assets/logo-seal.svg';
+    const customHeroImg = String(data.shop.heroImageUrl || '').trim();
     const errs = customerFormErrors || {};
     const errCount = Object.keys(errs).length;
 
     return `
       <div class="stack-lg">
-        <header class="card stack-md">
-          <div class="hero-header-grid">
-            <div class="brand-hero-flex">
-              <div class="brand-logo-box">
-                <img src="${escapeHtml(heroImg)}" alt="峰之莊園主視覺" />
+        <!-- 階段一 Prototype：復古紙感手作繪本風首屏主視覺 -->
+        <header class="hero-poster stack-md">
+          <div class="hero-washi-top" aria-hidden="true"></div>
+          ${renderHeroVineTopRightSvg()}
+          ${renderHeroVineBottomLeftSvg()}
+
+          <div class="hero-stage-grid">
+            <div class="hero-brand-col">
+              <div class="hero-emblem-wrap">
+                <span class="hero-emblem-tape" aria-hidden="true"></span>
+                <div class="hero-emblem-frame">
+                  ${customHeroImg
+                    ? `<img src="${escapeHtml(customHeroImg)}" alt="峰之莊園主視覺" />`
+                    : renderHeroEmblemSvg()}
+                </div>
               </div>
-              <div class="stack-sm" style="gap:5px;min-width:0;flex:1;">
+
+              <div class="stack-sm" style="gap:6px;min-width:0;flex:1;">
                 <div>
-                  <span class="stamp-seal">東勢半山腰・自產自銷</span>
+                  <span class="hero-rubber-stamp">東勢現採・自產自銷</span>
                 </div>
                 <h1 class="shop-title">${renderShopTitleHtml(data.shop.name)}</h1>
                 <div class="brand-slogan">${escapeHtml(slogan)}</div>
-                <p class="text-xs muted">${escapeHtml(story)}</p>
+                <p class="hero-story-line">${escapeHtml(story)}</p>
               </div>
             </div>
 
-            <div class="hero-status-box">
-              <div class="row-between" style="gap:6px;">
-                <span class="text-sm" style="font-weight:800;">
-                  ${totalStock > 0 ? `今日現貨 ${totalStock} 箱/份` : '本批完售・等下批長大'}
-                </span>
-                <span class="text-xs muted">${escapeHtml(data.shop.lastHarvestUpdate)}</span>
+            <!-- 當日現採小票根＋木頭印章按壓感 CTA -->
+            <div class="hero-ticket">
+              <div class="stack-sm" style="gap:6px;">
+                <div class="hero-ticket-top">
+                  <span class="hero-status-pill ${totalStock > 0 ? 'in-stock' : 'sold-out'} tabular">
+                    ${totalStock > 0 ? '<span class="hero-status-dot" aria-hidden="true"></span>' : ''}
+                    ${totalStock > 0 ? `今日現貨 ${totalStock} 箱/份` : '本批完售・等下批'}
+                  </span>
+                </div>
+                <div class="text-xs" style="color:var(--passion-plum);font-weight:800;">
+                  ${escapeHtml(data.shop.currentCourierBatch.label)}
+                </div>
+                <div class="text-xs muted">
+                  更新：${escapeHtml(data.shop.lastHarvestUpdate)}
+                </div>
               </div>
-              <div class="text-xs accent-text" style="font-weight:700;">
-                ${escapeHtml(data.shop.currentCourierBatch.label)}
-              </div>
+
+              <hr class="hero-ticket-divider" />
+
+              <button type="button" id="hero-jump-products" class="btn-woodstamp">
+                ${totalStock > 0 ? '👇 挑選今日現採鮮果' : '🔔 登記下批開採通知'}
+              </button>
             </div>
           </div>
 
-          <!-- 三項速食核心重點標 -->
-          <div class="promise-row">
-            <span class="promise-pill">🌿 草生無毒</span>
-            <span class="promise-pill">⛰ 半山腰限量</span>
-            <span class="promise-pill">🏷 比市價實惠</span>
+          <!-- 三項小農紙膠帶承諾標籤 -->
+          <div class="hero-sticker-row">
+            <span class="hero-sticker">🌿 草生無毒</span>
+            <span class="hero-sticker">⛰ 半山腰限量</span>
+            <span class="hero-sticker">🏷 比市價實惠</span>
           </div>
 
           ${seasonalNotice ? `
-            <div class="seasonal-note">
-              <strong>🌱 限量提示：</strong>${escapeHtml(seasonalNotice)}
+            <div class="hero-seasonal-strip">
+              <span><strong>🌱 限量手札：</strong>${escapeHtml(seasonalNotice)}</span>
             </div>
           ` : ''}
 
           <hr class="divider-dashed" />
 
-          <div class="row-between">
+          <div class="hero-filter-bar">
             <div class="row" style="gap:8px;">
               ${cropCategories.map(f => `
-                <button type="button" data-filter="${escapeHtml(f)}" class="crop-filter btn-sm ${cropFilter === f ? 'btn-primary' : ''}">
-                  ${f === '全部' ? '全部' : escapeHtml(f)}
+                <button type="button" data-filter="${escapeHtml(f)}" class="crop-filter hero-filter-btn ${cropFilter === f ? 'is-active' : ''}">
+                  ${f === '全部' ? '全部鮮果' : escapeHtml(f)}
                 </button>
               `).join('')}
             </div>
-            <span class="text-xs accent-text" style="font-weight:700;">
-              ● ${escapeHtml(data.shop.lastHarvestUpdate)}
+            <span class="text-xs" style="color:var(--leaf-green);font-weight:800;">
+              ● 東勢半山腰當日現採
             </span>
           </div>
         </header>
 
-        <div class="grid-main">
+        <div class="grid-main" id="products-section">
           <section class="stack-md">
             ${list.map(p => {
               const inCart = Math.min(cart[p.id] || 0, p.stock);
@@ -1459,6 +1583,9 @@
   }
 
   function bindCustomerEvents() {
+    document.getElementById('hero-jump-products')?.addEventListener('click', () => {
+      document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     document.querySelectorAll('.crop-filter').forEach(btn => {
       btn.addEventListener('click', () => { cropFilter = btn.dataset.filter; render(); });
     });
