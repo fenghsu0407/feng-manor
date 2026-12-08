@@ -166,7 +166,7 @@
         name: '峰之莊園《百香果、四季豆自產自銷》',
         lastHarvestUpdate: `${today.slice(5).replace('-', '/')} 07:30 已更新`,
         themeStyle: 'kraft',
-        titleFont: 'kai',
+        titleFont: 'serif',
         bodyFont: 'sans',
         brandSlogan: '東勢半山腰・草生完熟，等果實自己長甜',
         brandStory: '退休公務員峰爸自家果園｜種給家人吃，多出限量實惠分享',
@@ -1147,7 +1147,7 @@
               ` : ''}
 
               <button type="submit" class="btn-primary btn-dad btn-full" ${busy || c.totalQty === 0 ? 'disabled' : ''}>
-                ${busy ? '送出中...' : c.totalQty === 0 ? '請先選擇農產數量' : `送出訂單・${formatNT(c.total)}`}
+                ${busy ? '送出中...' : c.totalQty === 0 ? '請先選擇農產數量' : `送出訂單・<span class="tabular">${formatNT(c.total)}</span>`}
               </button>
             </form>
           </aside>
@@ -1848,7 +1848,7 @@
   function applyAppearance() {
     if (!data || !data.shop) return;
     const theme = ['kraft', 'retro', 'mist'].includes(data.shop.themeStyle) ? data.shop.themeStyle : 'kraft';
-    const titleFont = FONT_GOOGLE_SPEC[data.shop.titleFont] ? data.shop.titleFont : 'kai';
+    const titleFont = FONT_GOOGLE_SPEC[data.shop.titleFont] ? data.shop.titleFont : 'serif';
     const bodyFont = FONT_GOOGLE_SPEC[data.shop.bodyFont] ? data.shop.bodyFont : 'sans';
 
     document.body.className = `theme-${theme} title-font-${titleFont} body-font-${bodyFont} mode-${activeMode}`;
@@ -1892,7 +1892,7 @@
     if (data && data.shop) {
       const tf = document.getElementById('demo-title-font');
       const bf = document.getElementById('demo-body-font');
-      if (tf) tf.value = data.shop.titleFont || 'kai';
+      if (tf) tf.value = data.shop.titleFont || 'serif';
       if (bf) bf.value = data.shop.bodyFont || 'sans';
     }
   }
@@ -2132,7 +2132,7 @@
           document.getElementById('om-summary').innerHTML = `
             <div><strong>品項：</strong>${escapeHtml(res.order.itemsText)}</div>
             <div><strong>預計批次：</strong>${escapeHtml(res.order.shipBatchLabel)}</div>
-            <div><strong>總金額：</strong>${formatNT(res.order.total)}</div>
+            <div><strong>總金額：</strong><span class="tabular" style="font-weight:800;color:var(--bm-burgundy);">${formatNT(res.order.total)}</span></div>
           `;
           document.getElementById('om-line-preview').textContent = res.order.linePreview;
           document.getElementById('order-modal').classList.remove('hidden');

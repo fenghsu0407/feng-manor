@@ -112,7 +112,10 @@ html, body {
   .container { padding: 26px 20px 64px; }
 }
 
-.tabular { font-variant-numeric: tabular-nums; }
+.tabular {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
 
 .card {
   background: var(--card);
@@ -952,13 +955,13 @@ body.mode-customer {
   --warning: var(--bm-amber-deep);
   --warning-bg: var(--bm-amber-paper);
 
-  /* 台灣復古「海棠花＋壓花玻璃」暗紋燙壓底圖（約 6%～9% 極微弱浮雕透明度，細看驚喜不搶戲） */
+  /* 台灣復古「圓潤海棠花＋壓花玻璃」厚線浮雕暗紋底圖（四瓣圓弧海棠框＋內十字水滴新月＋四隅八瓣星花） */
   background-color: var(--bm-outer);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88' fill='none'%3E%3Crect x='0.5' y='0.5' width='87' height='87' stroke='%23F3EFE8' stroke-opacity='0.06' stroke-width='1'/%3E%3Cpath d='M44 0 L44 88 M0 44 L88 44' stroke='%23181416' stroke-opacity='0.09' stroke-width='0.9'/%3E%3Cpath d='M44 10 L78 44 L44 78 L10 44 Z' stroke='%23F3EFE8' stroke-opacity='0.055' stroke-width='0.9'/%3E%3Cpath d='M44 21 C49 28, 54 31, 56 36 C51 39, 49 41, 44 44 C39 41, 37 39, 32 36 C34 31, 39 28, 44 21 Z' stroke='%23F3EFE8' stroke-opacity='0.085' stroke-width='1'/%3E%3Cpath d='M44 67 C49 60, 54 57, 56 52 C51 49, 49 47, 44 44 C39 47, 37 49, 32 52 C34 57, 39 60, 44 67 Z' stroke='%23F3EFE8' stroke-opacity='0.085' stroke-width='1'/%3E%3Cpath d='M21 44 C28 39, 31 34, 36 32 C39 37, 41 39, 44 44 C41 49, 39 51, 36 56 C31 54, 28 49, 21 44 Z' stroke='%23F3EFE8' stroke-opacity='0.085' stroke-width='1'/%3E%3Cpath d='M67 44 C60 39, 57 34, 52 32 C49 37, 47 39, 44 44 C47 49, 49 51, 52 56 C57 54, 60 49, 67 44 Z' stroke='%23F3EFE8' stroke-opacity='0.085' stroke-width='1'/%3E%3Ccircle cx='44' cy='44' r='4.2' stroke='%23C68B2C' stroke-opacity='0.14' stroke-width='1'/%3E%3Ccircle cx='44' cy='44' r='1.3' fill='%23F3EFE8' fill-opacity='0.10'/%3E%3Cpath d='M0 10 L10 0 M78 0 L88 10 M0 78 L10 88 M78 88 L88 78' stroke='%23F3EFE8' stroke-opacity='0.065' stroke-width='0.9'/%3E%3Ccircle cx='0' cy='0' r='3' stroke='%23F3EFE8' stroke-opacity='0.06'/%3E%3Ccircle cx='88' cy='0' r='3' stroke='%23F3EFE8' stroke-opacity='0.06'/%3E%3Ccircle cx='0' cy='88' r='3' stroke='%23F3EFE8' stroke-opacity='0.06'/%3E%3Ccircle cx='88' cy='88' r='3' stroke='%23F3EFE8' stroke-opacity='0.06'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22120%22%20height=%22120%22%20viewBox=%220%200%20120%20120%22%20fill=%22none%22%3E%3Cg%20transform=%22translate(1.5%201.5)%22%20stroke=%22%23181416%22%20stroke-opacity=%220.20%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M32.9%2032.9A27.2%2027.2%200%201%201%2087.1%2032.9A27.2%2027.2%200%201%201%2087.1%2087.1A27.2%2027.2%200%201%201%2032.9%2087.1A27.2%2027.2%200%201%201%2032.9%2032.9Z%22%20stroke-width=%223.2%22/%3E%3Cpath%20d=%22M38.1%2038.1A23.0%2023.0%200%201%201%2081.9%2038.1A23.0%2023.0%200%201%201%2081.9%2081.9A23.0%2023.0%200%201%201%2038.1%2081.9A23.0%2023.0%200%201%201%2038.1%2038.1Z%22%20stroke-width=%222.1%22/%3E%3C/g%3E%3Cg%20stroke=%22%23F3EFE8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M32.9%2032.9A27.2%2027.2%200%201%201%2087.1%2032.9A27.2%2027.2%200%201%201%2087.1%2087.1A27.2%2027.2%200%201%201%2032.9%2087.1A27.2%2027.2%200%201%201%2032.9%2032.9Z%22%20stroke-opacity=%220.125%22%20stroke-width=%223.1%22/%3E%3Cpath%20d=%22M38.1%2038.1A23.0%2023.0%200%201%201%2081.9%2038.1A23.0%2023.0%200%201%201%2081.9%2081.9A23.0%2023.0%200%201%201%2038.1%2081.9A23.0%2023.0%200%201%201%2038.1%2038.1Z%22%20stroke-opacity=%220.10%22%20stroke-width=%222.1%22/%3E%3Cpath%20d=%22M38.1%2038.1A23.0%2023.0%200%201%201%2081.9%2038.1A23.0%2023.0%200%201%201%2081.9%2081.9A23.0%2023.0%200%201%201%2038.1%2081.9A23.0%2023.0%200%201%201%2038.1%2038.1Z%22%20stroke-opacity=%220.09%22%20stroke-width=%221.5%22%20stroke-dasharray=%221.8%204.2%22%20transform=%22translate(60%2060)%20scale(0.84)%20translate(-60%20-60)%22/%3E%3Ccircle%20cx=%2260%22%20cy=%2260%22%20r=%224.8%22%20stroke-opacity=%220.135%22%20stroke-width=%222.2%22/%3E%3Cpath%20d=%22M60%2053C54.5%2044%2054.5%2031%2060%2024.5C65.5%2031%2065.5%2044%2060%2053ZM60%2067C54.5%2076%2054.5%2089%2060%2095.5C65.5%2089%2065.5%2076%2060%2067ZM53%2060C44%2054.5%2031%2054.5%2024.5%2060C31%2065.5%2044%2065.5%2053%2060ZM67%2060C76%2054.5%2089%2054.5%2095.5%2060C89%2065.5%2076%2065.5%2067%2060Z%22%20stroke-opacity=%220.115%22%20stroke-width=%222.1%22/%3E%3Cpath%20d=%22M46%2053C45%2046.5%2046.5%2045%2053%2046M74%2053C75%2046.5%2073.5%2045%2067%2046M46%2067C45%2073.5%2046.5%2075%2053%2074M74%2067C75%2073.5%2073.5%2075%2067%2074%22%20stroke-opacity=%220.115%22%20stroke-width=%222.2%22/%3E%3Cpath%20d=%22M4.6%200.0Q15.8%20-4.0%2021.5%200.0Q15.8%204.0%204.6%200.0ZM3.3%203.3Q14.1%208.3%2015.2%2015.2Q8.3%2014.1%203.3%203.3ZM0.0%204.6Q4.0%2015.8%200.0%2021.5Q-4.0%2015.8%200.0%204.6ZM120.0%204.6Q124.0%2015.8%20120.0%2021.5Q116.0%2015.8%20120.0%204.6ZM116.7%203.3Q111.7%2014.1%20104.8%2015.2Q105.9%208.3%20116.7%203.3ZM115.4%200.0Q104.2%204.0%2098.5%200.0Q104.2%20-4.0%20115.4%200.0ZM4.6%20120.0Q15.8%20116.0%2021.5%20120.0Q15.8%20124.0%204.6%20120.0ZM3.3%20116.7Q8.3%20105.9%2015.2%20104.8Q14.1%20111.7%203.3%20116.7ZM0.0%20115.4Q-4.0%20104.2%200.0%2098.5Q4.0%20104.2%200.0%20115.4ZM115.4%20120.0Q104.2%20124.0%2098.5%20120.0Q104.2%20116.0%20115.4%20120.0ZM116.7%20116.7Q105.9%20111.7%20104.8%20104.8Q111.7%20105.9%20116.7%20116.7ZM120.0%20115.4Q116.0%20104.2%20120.0%2098.5Q124.0%20104.2%20120.0%20115.4Z%22%20stroke-opacity=%220.10%22%20stroke-width=%221.9%22/%3E%3Ccircle%20cx=%220%22%20cy=%220%22%20r=%224.8%22%20stroke-opacity=%220.115%22%20stroke-width=%221.9%22/%3E%3Ccircle%20cx=%22120%22%20cy=%220%22%20r=%224.8%22%20stroke-opacity=%220.115%22%20stroke-width=%221.9%22/%3E%3Ccircle%20cx=%220%22%20cy=%22120%22%20r=%224.8%22%20stroke-opacity=%220.115%22%20stroke-width=%221.9%22/%3E%3Ccircle%20cx=%22120%22%20cy=%22120%22%20r=%224.8%22%20stroke-opacity=%220.115%22%20stroke-width=%221.9%22/%3E%3Cpath%20d=%22M60%200L63%203L60%206L57%203ZM60%20114L63%20117L60%20120L57%20117ZM0%2060L3%2057L6%2060L3%2063ZM114%2060L117%2057L120%2060L117%2063Z%22%20fill=%22%23F3EFE8%22%20fill-opacity=%220.10%22%20stroke=%22none%22/%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E"),
     radial-gradient(ellipse at top center, rgba(243, 239, 232, 0.055), rgba(24, 20, 22, 0.24) 85%);
-  background-size: 88px 88px, 180px 180px, 100% 100%;
+  background-size: 120px 120px, 180px 180px, 100% 100%;
   color: var(--bm-charcoal);
   overflow-x: clip;
   -webkit-overflow-scrolling: touch;
@@ -1870,11 +1873,12 @@ body.mode-customer .sticker-bean-tape {
   white-space: nowrap;
 }
 
-/* 商品價格：高彩度勃艮第深紫文字＋暖琥珀金細底線（視覺焦點） */
+/* 商品價格：高彩度勃艮第深紫正黑體數字＋暖琥珀金細底線（視覺焦點） */
 body.mode-customer .cust-prod-price {
-  font-family: var(--font-title);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 1.24rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--bm-burgundy);
   border-bottom: 2px solid var(--bm-amber);
   padding-bottom: 1px;
