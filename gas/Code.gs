@@ -180,6 +180,14 @@ function doPost(e) {
         assertRole_(payload, 'dad');
         result = handleUpdateShippingSettings_(payload);
         break;
+      case 'addLimitedProduct':
+        assertRole_(payload, 'dad');
+        result = handleAddLimitedProduct_(payload);
+        break;
+      case 'archiveLimitedProduct':
+        assertRole_(payload, 'dad');
+        result = handleArchiveLimitedProduct_(payload);
+        break;
       case 'updateOrderStatus':
         assertRole_(payload, 'dad');
         result = handleUpdateOrderStatus_(payload);
@@ -834,6 +842,96 @@ function handleUpdateShippingSettings_(payload) {
     setConfigValue_('SHIPPING_NOTICE', s.shippingNotice.trim());
   }
   return { ok: true };
+}
+
+/**
+ * 爸爸端（1A）：順手採臨時限量蔬果快速上架（只需菜名、數量、單位與快速價，詳細文案由管理者在試算表補上）
+ */
+function handleAddLimitedProduct_(payload) {
+  const cfg = getConfigMap_();
+  const name = String(payload.name || '').trim();
+  const unit = String(payload.unit || '份').trim() || '份';
+  const qty = Math.floor(Number(payload.qty || 0));
+  const price = Math.floor(Number(payload.price || 0));
+
+  if (!name) throw new Error('請輸入限量蔬果名稱');
+  if (!qty || qty < 1) throw new Error('數量須大於等於 1');
+  if (!price || price < 10) throw new Error('價格須大於等於 10 元');
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const prodSheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
+  const headers = prodSheet.getDataRange().getValues()[0];
+  const pCol = indexMap_(headers);
+  const nowStr = nowIso_();
+  const todayKey = getDateKey_(0);
+  const timeOnly = Utilities.formatDate(new Date(), TIMEZONE, 'HH:mm');
+  const productId = 'lim-' + Date.now();
+
+  const row = new Array(headers.length).fill('');
+  const setCell = (key, val) => {
+    if (typeof pCol[key] === 'number') row[pCol[key]] = val;
+  };
+  setCell('product_id', productId);
+  setCell('crop', '限量蔬果');
+  setCell('name', name);
+  setCell('spec', '');
+  setCell('unit', unit);
+  setCell('price', price);
+  setCell('stock', qty);
+  setCell('temp_type', 'chilled');
+  setCell('note', '峰爸今早順手採・超少量釋出');
+  setCell('active', 'TRUE');
+  setCell('updated_at', nowStr);
+
+  prodSheet.appendRow(row);
+
+  const dhSheet = ss.getSheetByName(SHEET_NAMES.DAILY_HARVEST);
+  dhSheet.appendRow([todayKey, productId, qty, nowStr]);
+
+  const invSheet = ss.getSheetByName(SHEET_NAMES.INVENTORY_LOGS);
+  const summary = `限量上架：${name} +${qty} ${unit}（NT$${price}）`;
+  invSheet.appendRow([
+    'HL-' + Date.now(), todayKey, timeOnly, Date.now(), 'limited_add', summary,
+    JSON.stringify([{ productId, name, delta: qty, unit }]), 'FALSE'
+  ]);
+
+  setConfigValue_('LAST_HARVEST_UPDATE', `${todayKey.slice(5).replace('-', '/')} ${timeOnly} 限量上架`);
+
+  // 若已綁定管理者 LINE User ID，主動通知管理者可至試算表 products 分頁補照片與商品介紹
+  const adminUids = (cfg.ADMIN_LINE_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (adminUids.length > 0) {
+    const msg = `【${cfg.SHOP_NAME || '峰之莊園'}｜限量蔬果上架提醒】\n峰爸剛在限量蔬果區上架「${name}」${qty} ${unit}（NT$${price}），有空可至試算表 products 分頁補照片與商品介紹！`;
+    adminUids.forEach(uid => {
+      sendLinePush_(cfg, uid, 'limited_add', name, msg);
+    });
+  }
+
+  return { ok: true, productId: productId, name: name };
+}
+
+/**
+ * 爸爸端：下架不再販售的臨時限量蔬果（僅限 crop === '限量蔬果'，防止誤下架主力品項）
+ */
+function handleArchiveLimitedProduct_(payload) {
+  const productId = String(payload.productId || '').trim();
+  if (!productId) throw new Error('缺少商品編號');
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const prodSheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
+  const prodData = prodSheet.getDataRange().getValues();
+  const pCol = indexMap_(prodData[0]);
+
+  for (let r = 1; r < prodData.length; r++) {
+    if (String(prodData[r][pCol.product_id]) === productId) {
+      if (String(prodData[r][pCol.crop]) !== '限量蔬果') {
+        throw new Error('僅限下架「限量蔬果」品項，主力品項請用現場歸零');
+      }
+      prodSheet.getRange(r + 1, pCol.active + 1).setValue('FALSE');
+      prodSheet.getRange(r + 1, pCol.updated_at + 1).setValue(nowIso_());
+      return { ok: true };
+    }
+  }
+  throw new Error('找不到該限量蔬果品項');
 }
 
 function handleUpdateOrderStatus_(payload) {

@@ -36,6 +36,10 @@
   let dadOrderSubTab = 'pending';  // 'pending' | 'shipped'
   let dadConfirmDeduct = null;     // { productId, mode: 'one' | 'zero' }
   let showHarvestHistory = false;
+  let showLimitedAddPanel = false;
+  let dadLimitedDraft = { name: '', qty: 3, unit: '把', price: 80 };
+  let dadConfirmArchive = null;    // productId
+  let catStripScrollLeft = 0;
 
   // ==================== 日期與工具 ====================
   function getDateKey(offsetDays = 0) {
@@ -446,6 +450,51 @@
       return { ok: true };
     }
 
+    if (action === 'addLimitedProduct') {
+      const name = String(payload.name || '').trim();
+      const unit = String(payload.unit || '份').trim() || '份';
+      const qty = Math.floor(Number(payload.qty || 0));
+      const price = Math.floor(Number(payload.price || 0));
+      if (!name) throw new Error('請輸入限量蔬果名稱');
+      if (!qty || qty < 1) throw new Error('數量須大於等於 1');
+      if (!price || price < 10) throw new Error('價格須大於等於 10 元');
+
+      const pid = 'lim-' + Date.now();
+      store.products.push({
+        id: pid,
+        crop: '限量蔬果',
+        name,
+        spec: '',
+        unit,
+        price,
+        stock: qty,
+        temp: 'chilled',
+        note: '峰爸今早順手採・超少量釋出',
+        imageUrl: '',
+        tagline: '',
+        description: '',
+        storageTip: ''
+      });
+      if (!store.dailyHarvest[today]) store.dailyHarvest[today] = {};
+      store.dailyHarvest[today][pid] = qty;
+      store.harvestLogs.unshift({
+        id: `HL-${Date.now()}`, date: today, time: nowHM, timestamp: Date.now(), mode: 'limited_add',
+        summary: `限量上架：${name} +${qty} ${unit}（NT$${price}）`,
+        deltas: [{ productId: pid, name, delta: qty, unit }], reverted: false
+      });
+      store.shop.lastHarvestUpdate = `${today.slice(5).replace('-', '/')} ${nowHM} 限量上架`;
+      saveDemoStore(store);
+      return { ok: true, productId: pid, name };
+    }
+
+    if (action === 'archiveLimitedProduct') {
+      const idx = store.products.findIndex(p => p.id === payload.productId && p.crop === '限量蔬果');
+      if (idx === -1) throw new Error('找不到該限量蔬果品項');
+      store.products.splice(idx, 1);
+      saveDemoStore(store);
+      return { ok: true };
+    }
+
     if (action === 'updateOrderStatus') {
       const o = store.orders.find(x => x.id === payload.orderId);
       if (o) {
@@ -532,139 +581,126 @@
     return { items, subtotal, totalQty, shippingFee, total: subtotal + shippingFee, hasChilled, rule };
   }
 
-  // ==================== 階段一：首屏手繪繪本風百香果 SVG 裝飾 ====================
-  function renderHeroVineTopRightSvg() {
+  // ==================== 精品文創手繪 SVG（2B 極簡印章 LOGO＋全站線稿圖示） ====================
+  const CUST_SVG = {
+    all: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10 L19 10 L17.5 19 C17.3 19.8 16.6 20.5 15.8 20.5 L8.2 20.5 C7.4 20.5 6.7 19.8 6.5 19 Z"/><path d="M9 10 L11.5 4.5"/><path d="M15 10 L12.5 4.5"/><path d="M3.5 10 L20.5 10"/></svg>`,
+    passionTab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#DED4DC" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="5.5" fill="#D99B38"/><circle cx="10.4" cy="10.8" r="1" fill="#23201E"/><circle cx="13.5" cy="11.2" r="1" fill="#23201E"/><circle cx="12" cy="13.8" r="1" fill="#23201E"/></svg>`,
+    beanTab: `<svg width="16" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17 C6 9, 12 5, 19 5 C17 12, 11 17, 4 17 Z" fill="#D99B38" fill-opacity="0.32" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 19 C11 13, 15 10, 21 10 C19 15, 14 19, 8 19 Z" fill="#DED4DC" fill-opacity="0.58" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10.5" cy="11" r="0.9" fill="currentColor"/><circle cx="14" cy="9" r="0.9" fill="currentColor"/></svg>`,
+    limitedTab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20 L12 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 12 C8 12, 5.5 9.5, 5.5 6 C9 6, 12 8.5, 12 12 Z" fill="#D99B38" fill-opacity="0.45" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10 C12 6.5, 15 4, 18.5 4 C18.5 7.5, 15.5 10, 12 10 Z" fill="#DED4DC" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 16 L19.8 18 L21.8 18.5 L19.8 19.3 L19 21.2 L18.2 19.3 L16.2 18.5 L18.2 18 Z" fill="#D99B38"/></svg>`,
+    leaf: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 C5 10, 11 5, 20 5 C19 14, 14 19, 5 19 Z" fill="#D99B38" fill-opacity="0.34" stroke="#3E473A" stroke-width="2" stroke-linejoin="round"/><path d="M5 19 C9 15, 13 11, 17 8" stroke="#3E473A" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    mountain: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 19 L9.5 8 L14 15 L16.8 11 L21 19 Z" fill="#DED4DC" stroke="#3E473A" stroke-width="2" stroke-linejoin="round"/><circle cx="17.5" cy="6.5" r="2.2" fill="#D99B38" stroke="#23201E" stroke-width="1.3"/></svg>`,
+    tag: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 L12 4 L20 4 L20 12 L12 20 Z" fill="#D99B38" fill-opacity="0.32" stroke="#3E473A" stroke-width="2" stroke-linejoin="round"/><circle cx="16.2" cy="7.8" r="1.4" fill="#6D2340"/></svg>`,
+    sprout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21 L12 10" stroke="#3E473A" stroke-width="2" stroke-linecap="round"/><path d="M12 12 C8 12, 5 9, 5 5 C9 5, 12 8, 12 12 Z" fill="#D99B38" fill-opacity="0.4" stroke="#23201E" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10 C12 6, 15 3, 19 3 C19 7, 16 10, 12 10 Z" fill="#DED4DC" stroke="#23201E" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+    truck: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8F5610" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="1.5"/><path d="M14 9 L18.5 9 L21.5 12.5 L21.5 16 L14 16 Z"/><circle cx="7" cy="18" r="2" fill="#F5EFE6"/><circle cx="17.5" cy="18" r="2" fill="#F5EFE6"/></svg>`,
+    basket: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10 L19 10 L17.5 19 C17.3 19.8 16.6 20.5 15.8 20.5 L8.2 20.5 C7.4 20.5 6.7 19.8 6.5 19 Z"/><path d="M9 10 L11.5 4.5"/><path d="M15 10 L12.5 4.5"/><path d="M3.5 10 L20.5 10"/><path d="M10 14 L10 17"/><path d="M14 14 L14 17"/></svg>`,
+    bell: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8 A6 6 0 0 0 6 8 C6 14 4 16 4 16 L20 16 C20 16 18 14 18 8"/><path d="M10.3 20 A2 2 0 0 0 13.7 20"/></svg>`,
+    passionMini: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#EAE1D4" stroke="#23201E" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#D99B38"/><circle cx="10.4" cy="10.8" r="1" fill="#23201E"/><circle cx="13.5" cy="11.2" r="1" fill="#23201E"/><circle cx="12" cy="13.8" r="1" fill="#23201E"/></svg>`,
+    warn: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9B2C24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L21.5 19.5 L2.5 19.5 Z" fill="#F5EAD5"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.8" fill="#9B2C24"/></svg>`,
+    pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D2340" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 C12 21 5 14 5 9.5 A7 7 0 0 1 19 9.5 C19 14 12 21 12 21 Z" fill="#D99B38" fill-opacity="0.3"/><circle cx="12" cy="9.5" r="2.2" fill="#6D2340"/></svg>`,
+    info: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8F5610" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#F5EAD5"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.8" fill="#8F5610"/></svg>`
+  };
+
+  /* 2B 極簡日系小農印章 LOGO SVG：一筆山峰稜線 ＋ 有機百香果單果外框 */
+  function renderMinimalLogoSvg() {
     return `
-      <svg class="hero-vine-tr" viewBox="0 0 180 135" fill="none" aria-hidden="true">
-        <g class="hero-vine-sway">
-          <!-- 主藤蔓手繪弧線 -->
-          <path d="M174 4 C146 14, 128 32, 102 40 C82 46, 62 34, 42 42" stroke="#3A2E28" stroke-width="2" stroke-linecap="round"/>
-          <path d="M138 22 C144 48, 154 68, 146 96" stroke="#3A2E28" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- 百香果招牌螺旋捲鬚 -->
-          <path d="M98 40 C86 52, 92 66, 102 64 C110 62, 108 52, 99 54 C92 56, 94 74, 82 78" stroke="#3E5C46" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M58 39 C48 26, 36 28, 38 36 C40 42, 48 40, 45 33" stroke="#3E5C46" stroke-width="1.4" stroke-linecap="round"/>
-          <!-- 百香果三裂葉（微錯位套色印刷感） -->
-          <g transform="translate(106 10) rotate(12)">
-            <path d="M18 22 C6 18, 2 8, 10 4 C15 1, 20 8, 22 12 C24 4, 30 -1, 36 4 C42 9, 36 20, 29 22 C37 22, 43 28, 38 34 C33 40, 23 34, 21 28 C17 34, 9 37, 5 31 C1 26, 9 22, 18 22 Z" fill="#3E5C46" fill-opacity="0.26" transform="translate(2.5 2)"/>
-            <path d="M18 22 C6 18, 2 8, 10 4 C15 1, 20 8, 22 12 C24 4, 30 -1, 36 4 C42 9, 36 20, 29 22 C37 22, 43 28, 38 34 C33 40, 23 34, 21 28 C17 34, 9 37, 5 31 C1 26, 9 22, 18 22 Z" stroke="#3A2E28" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M21 24 L29 8 M21 24 L11 10 M21 24 L33 31" stroke="#3E5C46" stroke-width="1.1" stroke-linecap="round"/>
-          </g>
-          <!-- 右垂小葉 -->
-          <g transform="translate(148 56) rotate(-18)">
-            <path d="M4 12 C10 2, 22 2, 24 12 C18 18, 10 18, 4 12 Z" fill="#3E5C46" fill-opacity="0.24" transform="translate(2 1.5)"/>
-            <path d="M4 12 C10 2, 22 2, 24 12 C18 18, 10 18, 4 12 Z" stroke="#3A2E28" stroke-width="1.4" stroke-linejoin="round"/>
-          </g>
-          <!-- 手繪百香果花（淡米瓣＋紫紅副花冠＋金黃花蕊） -->
-          <g transform="translate(118 68)">
-            <ellipse cx="26" cy="24" rx="20" ry="18" fill="#FFFDF7" stroke="#3A2E28" stroke-width="1.5" stroke-dasharray="3 2"/>
-            <circle cx="26" cy="24" r="13" fill="#6B2D5C" fill-opacity="0.18"/>
-            <path d="M26 9 L26 39 M11 24 L41 24 M15 13 L37 35 M37 13 L15 35" stroke="#6B2D5C" stroke-width="1.4" stroke-linecap="round"/>
-            <circle cx="26" cy="24" r="6" fill="#E8A838" stroke="#3A2E28" stroke-width="1.4"/>
-            <circle cx="26" cy="24" r="2.2" fill="#3E5C46"/>
-          </g>
-          <!-- 垂掛小百香果實 -->
-          <g transform="translate(60 40)">
-            <ellipse cx="14" cy="18" rx="11" ry="12.5" fill="#6B2D5C" fill-opacity="0.24" transform="translate(2 2)"/>
-            <ellipse cx="14" cy="18" rx="11" ry="12.5" stroke="#3A2E28" stroke-width="1.6"/>
-            <path d="M10 12 C11 10, 14 9, 16 10" stroke="#FFFDF7" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M14 5 C14 2, 16 0, 18 1" stroke="#3E5C46" stroke-width="1.5" stroke-linecap="round"/>
-          </g>
+      <svg viewBox="0 0 120 112" fill="none" role="img" aria-label="峰之莊園極簡印章 LOGO">
+        <rect width="120" height="112" fill="#F5EFE6"/>
+        <!-- 暖琥珀晨光小日輪 -->
+        <circle cx="91" cy="26" r="10" fill="#D99B38" fill-opacity="0.24"/>
+        <circle cx="91" cy="26" r="5" fill="#D99B38" stroke="#23201E" stroke-width="1.3"/>
+        <!-- 單筆舒展東勢半山腰稜線 -->
+        <path d="M8 78 Q34 36 58 64 Q80 42 112 72" fill="#DED4DC" fill-opacity="0.52"/>
+        <path d="M8 78 Q34 36 58 64 Q80 42 112 72" stroke="#3E473A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 90 Q60 80 106 88" stroke="#C6BBAE" stroke-width="1.3" stroke-dasharray="3 3" stroke-linecap="round"/>
+        <!-- 單顆有機手繪百香果（勃艮第深紫實色套色＋炭黑線＋極簡葉片與籽粒點綴） -->
+        <g transform="translate(36 28)">
+          <path d="M24 12 C38 11, 47 22, 46 37 C45 50, 35 58, 23 58 C10 58, 2 49, 3 34 C4 20, 13 13, 24 12 Z" fill="#6D2340" fill-opacity="0.16" transform="translate(2.5 2.5)"/>
+          <path d="M24 12 C38 11, 47 22, 46 37 C45 50, 35 58, 23 58 C10 58, 2 49, 3 34 C4 20, 13 13, 24 12 Z" fill="#F5EFE6" stroke="#23201E" stroke-width="2.1" stroke-linejoin="round"/>
+          <!-- 果蒂捲鬚與極簡葉片 -->
+          <path d="M24 12 C24 6, 30 3, 35 6" stroke="#3E473A" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M23 12 C14 7, 9 11, 13 16 C16 18, 21 15, 23 12 Z" fill="#3E473A" stroke="#23201E" stroke-width="1.3" stroke-linejoin="round"/>
+          <!-- 內含留白切面感：暖琥珀中心與三顆籽粒 -->
+          <circle cx="24" cy="36" r="11.5" fill="#D99B38" fill-opacity="0.88" stroke="#6D2340" stroke-width="1.5"/>
+          <circle cx="21" cy="34" r="1.4" fill="#23201E"/>
+          <circle cx="27" cy="34.5" r="1.4" fill="#23201E"/>
+          <circle cx="24" cy="40" r="1.4" fill="#23201E"/>
         </g>
       </svg>
     `;
   }
 
-  function renderHeroVineBottomLeftSvg() {
+  function renderHeroVineCornerSvg() {
     return `
-      <svg class="hero-vine-bl" viewBox="0 0 110 74" fill="none" aria-hidden="true">
-        <path d="M4 66 C20 58, 34 44, 58 46 C72 47, 82 54, 94 48" stroke="#3E5C46" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M62 46 C68 34, 80 34, 78 42 C76 47, 68 46, 70 40" stroke="#3E5C46" stroke-width="1.3" stroke-linecap="round"/>
-        <!-- 手繪小剖面百香果 -->
-        <g transform="translate(12 18)">
-          <circle cx="20" cy="20" r="15" fill="#6B2D5C" fill-opacity="0.22" transform="translate(2 2)"/>
-          <circle cx="20" cy="20" r="15" stroke="#3A2E28" stroke-width="1.5"/>
-          <circle cx="20" cy="20" r="11.5" fill="#FFFDF7"/>
-          <circle cx="20" cy="20" r="9.5" fill="#E8A838" fill-opacity="0.65"/>
-          <circle cx="17" cy="17" r="1.4" fill="#3A2E28"/>
-          <circle cx="23" cy="18" r="1.4" fill="#3A2E28"/>
-          <circle cx="19" cy="23" r="1.4" fill="#3A2E28"/>
-          <circle cx="24" cy="23" r="1.3" fill="#3A2E28"/>
-          <circle cx="16" cy="22" r="1.2" fill="#3A2E28"/>
+      <svg class="cust-vine-corner" viewBox="0 0 110 78" fill="none" aria-hidden="true">
+        <g class="cust-vine-sway">
+          <path d="M106 4 C86 14, 70 24, 46 28" stroke="#3E473A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M84 15 C88 32, 94 46, 88 64" stroke="#3E473A" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M62 24 C56 36, 62 45, 70 43 C76 41, 74 34, 67 36" stroke="#3E473A" stroke-width="1.5" stroke-linecap="round"/>
+          <g transform="translate(64 6) rotate(12)">
+            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" fill="#DED4DC" fill-opacity="0.72" transform="translate(2 1.5)"/>
+            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" stroke="#23201E" stroke-width="1.4" stroke-linejoin="round"/>
+          </g>
+          <circle cx="88" cy="52" r="9" fill="#F5EFE6" stroke="#23201E" stroke-width="1.4" stroke-dasharray="2.5 2"/>
+          <circle cx="88" cy="52" r="4" fill="#D99B38" stroke="#6D2340" stroke-width="1.2"/>
         </g>
-      </svg>
-    `;
-  }
-
-  function renderHeroEmblemSvg() {
-    return `
-      <svg viewBox="0 0 100 104" fill="none" role="img" aria-label="峰之莊園手繪百香果徽章">
-        <rect width="100" height="104" rx="4" fill="#FAF5EB"/>
-        <!-- 東勢半山腰手繪山稜（淡葉綠錯位套色） -->
-        <path d="M0 78 Q24 56 48 70 T100 64 L100 104 L0 104 Z" fill="#3E5C46" fill-opacity="0.22"/>
-        <path d="M0 84 Q30 68 62 78 T100 74" stroke="#3E5C46" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M4 75 Q26 57 48 70 T96 63" stroke="#3A2E28" stroke-width="1.4" stroke-linecap="round"/>
-        <!-- 晨光小太陽點綴 -->
-        <circle cx="79" cy="20" r="7" fill="#E8A838" fill-opacity="0.35"/>
-        <circle cx="79" cy="20" r="4" fill="#E8A838"/>
-        <!-- 整顆熟成百香果（後方） -->
-        <g transform="translate(12 16)">
-          <ellipse cx="26" cy="30" rx="20" ry="22" fill="#6B2D5C" fill-opacity="0.82" transform="translate(2 2)"/>
-          <ellipse cx="26" cy="30" rx="20" ry="22" stroke="#3A2E28" stroke-width="2"/>
-          <path d="M18 19 C20 15, 26 14, 30 16" stroke="#FAF5EB" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-          <!-- 小枝梗與葉 -->
-          <path d="M26 8 C26 2, 32 0, 36 4" stroke="#3A2E28" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M25 8 C16 2, 10 6, 14 13 C18 15, 23 12, 25 8 Z" fill="#3E5C46" stroke="#3A2E28" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 剖開的百香果切面（前方：紫紅外皮＋米白內囊＋金黃果肉與黑籽） -->
-        <g transform="translate(40 36)">
-          <circle cx="24" cy="24" r="20" fill="#6B2D5C" stroke="#3A2E28" stroke-width="2"/>
-          <circle cx="24" cy="24" r="16" fill="#FFFDF7"/>
-          <circle cx="24" cy="24" r="13.2" fill="#E8A838" transform="translate(0.8 0.8)"/>
-          <ellipse cx="19" cy="20" rx="1.7" ry="2.2" transform="rotate(-18 19 20)" fill="#3A2E28"/>
-          <ellipse cx="27" cy="18" rx="1.6" ry="2.2" transform="rotate(20 27 18)" fill="#3A2E28"/>
-          <ellipse cx="24" cy="25" rx="1.7" ry="2.1" transform="rotate(8 24 25)" fill="#3A2E28"/>
-          <ellipse cx="18" cy="28" rx="1.6" ry="2.1" transform="rotate(32 18 28)" fill="#3A2E28"/>
-          <ellipse cx="29" cy="28" rx="1.6" ry="2.2" transform="rotate(-24 29 28)" fill="#3A2E28"/>
-          <ellipse cx="23" cy="32" rx="1.5" ry="2" transform="rotate(-8 23 32)" fill="#3A2E28"/>
-        </g>
-        <!-- 底部手寫小字感落款線 -->
-        <path d="M22 93 L78 93" stroke="#C8B79E" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round"/>
       </svg>
     `;
   }
 
   function renderDirectFarmStampSvg() {
     return `
-      <svg class="stamp-direct-postage" viewBox="0 0 92 92" fill="none" role="img" aria-label="自家果園直送復古郵票">
+      <svg class="stamp-direct-postage" viewBox="0 0 72 72" fill="none" role="img" aria-label="自家果園直送復古郵票">
         <defs>
-          <mask id="fm-postage-mask">
-            <rect x="4" y="4" width="84" height="84" rx="2" fill="#fff"/>
-            <circle cx="14" cy="4" r="3.4" fill="#000"/><circle cx="26" cy="4" r="3.4" fill="#000"/><circle cx="38" cy="4" r="3.4" fill="#000"/><circle cx="50" cy="4" r="3.4" fill="#000"/><circle cx="62" cy="4" r="3.4" fill="#000"/><circle cx="74" cy="4" r="3.4" fill="#000"/>
-            <circle cx="14" cy="88" r="3.4" fill="#000"/><circle cx="26" cy="88" r="3.4" fill="#000"/><circle cx="38" cy="88" r="3.4" fill="#000"/><circle cx="50" cy="88" r="3.4" fill="#000"/><circle cx="62" cy="88" r="3.4" fill="#000"/><circle cx="74" cy="88" r="3.4" fill="#000"/>
-            <circle cx="4" cy="16" r="3.4" fill="#000"/><circle cx="4" cy="28" r="3.4" fill="#000"/><circle cx="4" cy="40" r="3.4" fill="#000"/><circle cx="4" cy="52" r="3.4" fill="#000"/><circle cx="4" cy="64" r="3.4" fill="#000"/><circle cx="4" cy="76" r="3.4" fill="#000"/>
-            <circle cx="88" cy="16" r="3.4" fill="#000"/><circle cx="88" cy="28" r="3.4" fill="#000"/><circle cx="88" cy="40" r="3.4" fill="#000"/><circle cx="88" cy="52" r="3.4" fill="#000"/><circle cx="88" cy="64" r="3.4" fill="#000"/><circle cx="88" cy="76" r="3.4" fill="#000"/>
+          <mask id="cust-postage-mask">
+            <rect x="3" y="3" width="66" height="66" rx="2" fill="#fff"/>
+            <circle cx="14" cy="3" r="2.8" fill="#000"/><circle cx="28" cy="3" r="2.8" fill="#000"/><circle cx="44" cy="3" r="2.8" fill="#000"/><circle cx="58" cy="3" r="2.8" fill="#000"/>
+            <circle cx="14" cy="69" r="2.8" fill="#000"/><circle cx="28" cy="69" r="2.8" fill="#000"/><circle cx="44" cy="69" r="2.8" fill="#000"/><circle cx="58" cy="69" r="2.8" fill="#000"/>
+            <circle cx="3" cy="14" r="2.8" fill="#000"/><circle cx="3" cy="28" r="2.8" fill="#000"/><circle cx="3" cy="44" r="2.8" fill="#000"/><circle cx="3" cy="58" r="2.8" fill="#000"/>
+            <circle cx="69" cy="14" r="2.8" fill="#000"/><circle cx="69" cy="28" r="2.8" fill="#000"/><circle cx="69" cy="44" r="2.8" fill="#000"/><circle cx="69" cy="58" r="2.8" fill="#000"/>
           </mask>
         </defs>
-        <g mask="url(#fm-postage-mask)">
-          <rect x="4" y="4" width="84" height="84" fill="#FFFDF7"/>
-          <rect x="4" y="4" width="84" height="84" stroke="#6B2D5C" stroke-width="2.2"/>
-          <rect x="11" y="11" width="70" height="70" rx="2" fill="#FAF5EB" stroke="#6B2D5C" stroke-width="1.6"/>
-          <rect x="14.5" y="14.5" width="63" height="63" rx="1" stroke="#6B2D5C" stroke-width="0.9" stroke-dasharray="2.5 2"/>
-          <!-- 小百香果與山稜點綴 -->
-          <circle cx="46" cy="26" r="6.5" fill="#6B2D5C"/>
-          <circle cx="46" cy="26" r="4.2" fill="#E8A838"/>
-          <circle cx="44.8" cy="25" r="0.8" fill="#3A2E28"/>
-          <circle cx="47.4" cy="25.4" r="0.8" fill="#3A2E28"/>
-          <circle cx="46" cy="27.6" r="0.8" fill="#3A2E28"/>
-          <text x="46" y="48" text-anchor="middle" fill="#6B2D5C" font-size="11.5" font-weight="800" letter-spacing="1.5">自家果園</text>
-          <text x="46" y="64" text-anchor="middle" fill="#6B2D5C" font-size="13" font-weight="900" letter-spacing="2.5">直送</text>
-          <text x="46" y="74" text-anchor="middle" fill="#3E5C46" font-size="6.8" font-weight="700" letter-spacing="1">DONGSHI</text>
+        <g mask="url(#cust-postage-mask)">
+          <rect x="3" y="3" width="66" height="66" fill="#F5EFE6"/>
+          <rect x="3" y="3" width="66" height="66" stroke="#6D2340" stroke-width="2"/>
+          <rect x="9" y="9" width="54" height="54" fill="#EAE1D4" stroke="#6D2340" stroke-width="1.3"/>
+          <circle cx="36" cy="21" r="5" fill="#6D2340"/>
+          <circle cx="36" cy="21" r="3.4" fill="#D99B38"/>
+          <text x="36" y="39" text-anchor="middle" fill="#23201E" font-size="12" font-weight="800">果園</text>
+          <text x="36" y="55" text-anchor="middle" fill="#6D2340" font-size="12.5" font-weight="900">直送</text>
         </g>
       </svg>
     `;
   }
 
-  // ==================== 視角 1：公開訂購頁 ====================
+  function renderProductPlaceholderSvg(crop) {
+    if (crop === '四季豆') {
+      return `
+        <svg viewBox="0 0 100 74" fill="none" aria-hidden="true">
+          <rect width="100" height="74" fill="#EAE1D4"/>
+          <path d="M16 56 C24 30, 44 16, 74 14 C64 38, 44 54, 16 56 Z" fill="#3E473A" fill-opacity="0.22" stroke="#23201E" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M28 60 C38 38, 56 26, 84 24 C74 46, 56 58, 28 60 Z" fill="#D99B38" fill-opacity="0.28" stroke="#23201E" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="42" cy="33" r="3" fill="#F5EFE6" stroke="#23201E" stroke-width="1.2"/>
+          <circle cx="53" cy="26" r="3" fill="#F5EFE6" stroke="#23201E" stroke-width="1.2"/>
+          <circle cx="64" cy="21" r="2.8" fill="#F5EFE6" stroke="#23201E" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 100 74" fill="none" aria-hidden="true">
+        <rect width="100" height="74" fill="#EAE1D4"/>
+        <ellipse cx="38" cy="36" rx="18" ry="20" fill="#6D2340" stroke="#23201E" stroke-width="1.8"/>
+        <path d="M30 25 C32 22, 37 21, 41 22" stroke="#F5EFE6" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="63" cy="41" r="18" fill="#6D2340" stroke="#23201E" stroke-width="1.8"/>
+        <circle cx="63" cy="41" r="14" fill="#F5EFE6"/>
+        <circle cx="63" cy="41" r="11.2" fill="#D99B38"/>
+        <circle cx="59" cy="38" r="1.4" fill="#23201E"/><circle cx="66" cy="37" r="1.4" fill="#23201E"/>
+        <circle cx="63" cy="43" r="1.4" fill="#23201E"/><circle cx="59" cy="46" r="1.3" fill="#23201E"/>
+        <circle cx="67" cy="46" r="1.3" fill="#23201E"/>
+      </svg>
+    `;
+  }
+
+  // ==================== 視角 1：公開訂購頁（精品文創黃金比例全頁套用） ====================
   function renderCustomerView() {
     if (!customerForm.name && lineDisplayName) {
       customerForm.name = lineDisplayName;
@@ -672,11 +708,23 @@
 
     const c = calcCart();
     const totalStock = data.products.reduce((s, p) => s + p.stock, 0);
-    // 動態依 Google Sheets products.crop 自動產生分類按鈕（隨時加新蔬果免改程式）
-    const cropCategories = ['全部', ...Array.from(new Set(data.products.map(p => p.crop).filter(Boolean)))];
-    if (!cropCategories.includes(cropFilter)) cropFilter = '全部';
+    const extraCrops = Array.from(new Set(
+      data.products.map(p => p.crop).filter(cr => cr && cr !== '百香果' && cr !== '四季豆' && cr !== '限量蔬果')
+    ));
+    const cropTabs = ['全部', '百香果', '四季豆', ...extraCrops, '限量蔬果'];
+    if (!cropTabs.includes(cropFilter)) cropFilter = '全部';
 
-    const list = cropFilter === '全部' ? data.products : data.products.filter(p => p.crop === cropFilter);
+    const limitedProducts = data.products.filter(p => p.crop === '限量蔬果');
+    const limitedInStockCount = limitedProducts.reduce((s, p) => s + Number(p.stock || 0), 0);
+    const regularProducts = data.products.filter(p => p.crop !== '限量蔬果');
+
+    const showLimitedSection = (cropFilter === '全部' || cropFilter === '限量蔬果') && limitedProducts.length > 0;
+    const visibleRegular = cropFilter === '限量蔬果'
+      ? []
+      : cropFilter === '全部'
+        ? regularProducts
+        : regularProducts.filter(p => p.crop === cropFilter);
+
     const shipSched = calcLocalShipSchedule(data.shop.cutoffHour, data.shop.cutoffMinute, customerShipping);
     const heroHeadline = '把東勢山城的陽光，裝進每一顆酸甜裡。';
     const heroSubHeadline = '峰之莊園｜自家果園現採・百香果與四季豆直送餐桌';
@@ -686,99 +734,202 @@
     const errs = customerFormErrors || {};
     const errCount = Object.keys(errs).length;
 
-    return `
-      <div class="stack-lg">
-        <!-- 階段一 Prototype：復古紙感手作繪本風首屏主視覺 -->
-        <header class="hero-poster stack-md">
-          <div class="hero-washi-top" aria-hidden="true"></div>
-          ${renderHeroVineTopRightSvg()}
-          ${renderHeroVineBottomLeftSvg()}
+    const getCatIcon = (key) => {
+      if (key === '全部') return CUST_SVG.all;
+      if (key === '百香果') return CUST_SVG.passionTab;
+      if (key === '四季豆') return CUST_SVG.beanTab;
+      if (key === '限量蔬果') return CUST_SVG.limitedTab;
+      return CUST_SVG.leaf;
+    };
 
-          <div class="hero-stage-grid">
-            <div class="stack-sm" style="gap:12px;flex:1;min-width:0;">
-              <div class="hero-brand-col">
-                <div class="hero-emblem-wrap">
-                  <span class="hero-emblem-tape" aria-hidden="true"></span>
-                  <div class="hero-emblem-frame">
-                    ${customHeroImg
-                      ? `<img src="${escapeHtml(customHeroImg)}" alt="峰之莊園主視覺" />`
-                      : renderHeroEmblemSvg()}
+    return `
+      <div class="stack-md">
+        <!-- 階段一：精品文創黃金比例首屏海報 -->
+        <header class="cust-hero-card">
+          <div class="cust-washi-top" aria-hidden="true"></div>
+          ${renderHeroVineCornerSvg()}
+
+          <div class="cust-hero-golden">
+            <div class="stack-sm" style="gap:10px;min-width:0;">
+              <!-- 上半黃金比例 38.2% : 61.8% -->
+              <div class="cust-hero-upper">
+                <div class="cust-logo-stack-wrap">
+                  <div class="cust-logo-stack">
+                    <div class="cust-logo-back" aria-hidden="true"></div>
+                    <div class="cust-logo-mid" aria-hidden="true"></div>
+                    <span class="cust-logo-tape" aria-hidden="true"></span>
+                    <div class="cust-logo-front">
+                      <div class="cust-logo-svg-box">
+                        ${customHeroImg
+                          ? `<img src="${escapeHtml(customHeroImg)}" alt="峰之莊園品牌標誌" />`
+                          : renderMinimalLogoSvg()}
+                      </div>
+                      <div class="cust-logo-caption">東勢・峰之莊園</div>
+                    </div>
+                    <svg class="cust-logo-tendril" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                      <path d="M4 7 C13 9, 19 16, 15 22 C12 25, 8 21, 11 18 C14 15, 22 20, 26 27" stroke="#3E473A" stroke-width="1.6" stroke-linecap="round"/>
+                      <circle cx="25" cy="25" r="4" fill="#D99B38" stroke="#23201E" stroke-width="1.3"/>
+                    </svg>
                   </div>
                 </div>
 
-                <div class="stack-sm" style="gap:7px;min-width:0;flex:1;">
-                  <div class="hero-headline-wrap">
-                    <h1 class="hero-main-headline">${escapeHtml(heroHeadline)}</h1>
+                <div style="min-width:0;">
+                  <div class="cust-brand-row">
+                    <span class="cust-brand-title">峰之莊園</span>
                     <span class="stamp-dongshi-oval">東勢山城現採</span>
                   </div>
-                  <div class="hero-sub-headline">${escapeHtml(heroSubHeadline)}</div>
+                  <h1 class="cust-hero-headline">${escapeHtml(heroHeadline)}</h1>
+                  <div class="cust-hero-sub">${escapeHtml(heroSubHeadline)}</div>
                 </div>
               </div>
 
-              <!-- 品牌小故事＋徽章 2「自家果園直送」鋸齒復古郵票 -->
-              <div class="hero-story-row">
-                <p class="hero-story-copy">${escapeHtml(heroStory)}</p>
+              <!-- 3 項核心承諾（無框純說明微幅列） -->
+              <div class="cust-promise-inline">
+                <span class="cust-promise-item">${CUST_SVG.leaf}<span>草生無毒</span></span>
+                <span style="color:var(--bm-dashed);" aria-hidden="true">·</span>
+                <span class="cust-promise-item">${CUST_SVG.mountain}<span>半山腰限量</span></span>
+                <span style="color:var(--bm-dashed);" aria-hidden="true">·</span>
+                <span class="cust-promise-item">${CUST_SVG.tag}<span>比市場實惠</span></span>
+              </div>
+
+              <!-- 品牌小故事紙箋（完整保留＋左上膠帶＋右下勃艮第鋸齒郵票） -->
+              <div class="cust-story-note">
+                <span class="cust-story-tape-tl" aria-hidden="true"></span>
+                ${escapeHtml(heroStory)}
                 ${renderDirectFarmStampSvg()}
               </div>
-            </div>
 
-            <!-- 當日現採小票根＋木頭印章按壓感 CTA -->
-            <div class="hero-ticket">
-              <div class="stack-sm" style="gap:6px;">
-                <div class="hero-ticket-top">
-                  <span class="hero-status-pill ${totalStock > 0 ? 'in-stock' : 'sold-out'} tabular">
-                    ${totalStock > 0 ? '<span class="hero-status-dot" aria-hidden="true"></span>' : ''}
-                    ${totalStock > 0 ? `今日現貨 ${totalStock} 箱/份` : '本批完售・等下批'}
+              ${seasonalNotice ? `
+                <div class="row" style="gap:6px;font-size:12px;color:var(--bm-amber-deep);font-weight:700;padding:2px 2px 0;">
+                  ${CUST_SVG.sprout}
+                  <span>${escapeHtml(seasonalNotice)}</span>
+                </div>
+              ` : ''}
+
+              <!-- 手機版單行精簡現貨與截單條 -->
+              <div class="cust-mobile-status">
+                <span class="cust-stock-pill ${totalStock > 0 ? 'in-stock' : 'sold-out'} tabular">
+                  ${CUST_SVG.passionMini}
+                  <span>${totalStock > 0 ? `今日現貨 ${totalStock} 件` : '本批已完售'}</span>
+                </span>
+                ${totalStock > 0 ? `
+                  <span class="row" style="gap:5px;color:var(--bm-amber-deep);font-weight:800;">
+                    ${CUST_SVG.truck}
+                    <span>${escapeHtml(data.shop.currentCourierBatch.label)}</span>
                   </span>
-                </div>
-                <div class="text-xs" style="color:var(--passion-plum);font-weight:800;">
-                  ${escapeHtml(data.shop.currentCourierBatch.label)}
-                </div>
-                <div class="text-xs muted">
-                  更新：${escapeHtml(data.shop.lastHarvestUpdate)}
-                </div>
+                ` : `
+                  <button type="button" id="hero-jump-products-mobile" class="btn-woodstamp-sm">
+                    ${CUST_SVG.bell}
+                    <span>登記下批通知</span>
+                  </button>
+                `}
               </div>
-
-              <hr class="hero-ticket-divider" />
-
-              <button type="button" id="hero-jump-products" class="btn-woodstamp">
-                ${totalStock > 0 ? '👇 挑選今日現採鮮果' : '🔔 登記下批開採通知'}
-              </button>
             </div>
-          </div>
 
-          <!-- 三項小農紙膠帶承諾標籤 -->
-          <div class="hero-sticker-row">
-            <span class="hero-sticker">🌿 草生無毒</span>
-            <span class="hero-sticker">⛰ 半山腰限量</span>
-            <span class="hero-sticker">🏷 比市價實惠</span>
-          </div>
-
-          ${seasonalNotice ? `
-            <div class="hero-seasonal-strip">
-              <span><strong>🌱 限量手札：</strong>${escapeHtml(seasonalNotice)}</span>
-            </div>
-          ` : ''}
-
-          <hr class="divider-dashed" />
-
-          <div class="hero-filter-bar">
-            <div class="row" style="gap:8px;">
-              ${cropCategories.map(f => `
-                <button type="button" data-filter="${escapeHtml(f)}" class="crop-filter hero-filter-btn ${cropFilter === f ? 'is-active' : ''}">
-                  ${f === '全部' ? '全部鮮果' : escapeHtml(f)}
+            <!-- 桌機寬版右欄（38.2%）：雙層疊放今日現採票根 -->
+            <div class="cust-desktop-ticket-wrap">
+              <div class="cust-ticket-back" aria-hidden="true"></div>
+              <div class="cust-ticket-front">
+                <div class="stack-sm" style="gap:8px;">
+                  <span class="cust-stock-pill ${totalStock > 0 ? 'in-stock' : 'sold-out'} tabular">
+                    ${CUST_SVG.passionMini}
+                    <span>${totalStock > 0 ? `今日現貨 ${totalStock} 箱/份` : '本批已完售'}</span>
+                  </span>
+                  <div class="row text-xs" style="gap:5px;color:var(--bm-amber-deep);font-weight:800;">
+                    ${CUST_SVG.truck}
+                    <span>${escapeHtml(data.shop.currentCourierBatch.label)}</span>
+                  </div>
+                  <div class="text-xs" style="color:var(--bm-muted);">
+                    更新：${escapeHtml(data.shop.lastHarvestUpdate)}
+                  </div>
+                </div>
+                <hr class="divider-dashed" />
+                <button type="button" id="hero-jump-products" class="btn-woodstamp" style="min-height:46px;padding:10px 14px;width:100%;">
+                  ${totalStock > 0 ? CUST_SVG.basket : CUST_SVG.bell}
+                  <span>${totalStock > 0 ? '挑選今日現採鮮果' : '登記下批開採通知'}</span>
                 </button>
-              `).join('')}
+              </div>
             </div>
-            <span class="text-xs" style="color:var(--leaf-green);font-weight:800;">
-              ● 東勢半山腰當日現採
-            </span>
           </div>
         </header>
 
+        <!-- 絲滑橫移分類按鈕列（每顆皆附手繪 SVG） -->
+        <div class="cust-cat-strip-wrap">
+          <nav id="cust-cat-strip" class="cust-cat-strip" aria-label="鮮果與限量蔬果分類">
+            ${cropTabs.map(f => {
+              const label = f === '全部' ? '全部鮮果' : f;
+              const showLimitedBadge = f === '限量蔬果' && limitedInStockCount > 0;
+              return `
+                <button type="button" data-filter="${escapeHtml(f)}" class="crop-filter cust-cat-tab ${cropFilter === f ? 'is-active' : ''}">
+                  ${getCatIcon(f)}
+                  <span>${escapeHtml(label)}</span>
+                  ${showLimitedBadge ? `<span class="cust-cat-badge tabular">${limitedInStockCount}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </nav>
+        </div>
+
+        <!-- 主雙欄：左商品區（限量蔬果＋拍立得疊圖品項）＋ 右果園訂單簿 -->
         <div class="grid-main" id="products-section">
           <section class="stack-md">
-            ${list.map(p => {
+            ${showLimitedSection ? `
+              <section class="cust-limited-board stack-sm" aria-label="限量蔬果區">
+                <div class="cust-limited-tape" aria-hidden="true"></div>
+                <div class="row-between">
+                  <div class="row" style="gap:6px;font-weight:800;font-size:0.95rem;">
+                    ${CUST_SVG.limitedTab}
+                    <span>峰爸今早順手採・限量蔬果區</span>
+                  </div>
+                  <span class="text-xs" style="color:var(--bm-amber-deep);font-weight:800;">超少量釋出</span>
+                </div>
+
+                <div class="stack-sm" style="gap:8px;">
+                  ${limitedProducts.map(p => {
+                    const inCart = Math.min(cart[p.id] || 0, p.stock);
+                    const soldOut = p.stock <= 0;
+                    const extraText = [p.tagline, p.spec, p.description].filter(Boolean).join('・');
+                    return `
+                      <div class="cust-limited-item">
+                        <div style="min-width:0;flex:1;">
+                          <div class="row" style="gap:6px;">
+                            <strong class="text-sm">${escapeHtml(p.name)}</strong>
+                            <span class="cust-state-stamp ${soldOut ? 'closed' : 'open'} tabular" style="transform:none;">
+                              ${soldOut ? '已搶光' : `僅剩 ${p.stock} ${p.unit}`}
+                            </span>
+                          </div>
+                          ${extraText ? `<div class="text-xs" style="color:var(--bm-muted);margin-top:3px;">${escapeHtml(extraText)}</div>` : ''}
+                        </div>
+                        <div class="row" style="gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+                          <span class="cust-prod-price tabular" style="font-size:1rem;">${formatNT(p.price)}</span>
+                          ${soldOut ? `
+                            <button type="button" data-wl="${p.id}" class="open-wl btn-woodstamp-sm">${CUST_SVG.bell}<span>排隊</span></button>
+                          ` : `
+                            <div class="row" style="gap:5px;flex-wrap:nowrap;">
+                              <button type="button" data-dec="${p.id}" class="cart-dec cust-qty-btn" style="width:34px;height:34px;" ${inCart <= 0 ? 'disabled' : ''}>−</button>
+                              <span class="tabular" style="min-width:20px;text-align:center;font-weight:800;">${inCart}</span>
+                              <button type="button" data-inc="${p.id}" class="cart-inc cust-qty-btn primary" style="width:34px;height:34px;" ${inCart >= p.stock ? 'disabled' : ''}>＋</button>
+                            </div>
+                          `}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            ${cropFilter === '限量蔬果' && limitedProducts.length === 0 ? `
+              <div class="cust-limited-board stack-sm" style="text-align:center;padding:24px 16px;">
+                <div class="cust-limited-tape" aria-hidden="true"></div>
+                <div class="row" style="justify-content:center;gap:6px;font-weight:800;">
+                  ${CUST_SVG.limitedTab}
+                  <span>今天暫無順手採限量蔬菜，可以先看看上方的百香果與四季豆喔！</span>
+                </div>
+              </div>
+            ` : ''}
+
+            ${visibleRegular.map(p => {
               const inCart = Math.min(cart[p.id] || 0, p.stock);
               const soldOut = p.stock <= 0;
               const wlCnt = (data.waitlistCounts && data.waitlistCounts[p.id]) || 0;
@@ -786,32 +937,45 @@
                 .split(/\r?\n|\|/)
                 .map(s => s.trim())
                 .filter(Boolean);
+              const isBean = String(p.crop || '').includes('豆');
+              const cornerBadgeHtml = isBean
+                ? `<span class="sticker-bean-tape">脆嫩鮮摘四季豆</span>`
+                : `<span class="sticker-passion-wave">完熟酸甜果香</span>`;
 
               return `
-                <article class="card stack-sm">
-                  <div class="product-head ${p.imageUrl ? 'has-photo' : ''}">
-                    ${p.imageUrl ? `
-                      <div class="product-photo-frame">
-                        <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" />
+                <article class="cust-product-card stack-sm">
+                  <div class="cust-prod-head">
+                    <!-- 雙層拍立得疊圖＋跨框膠帶＋破框徽章 -->
+                    <div class="cust-prod-photo-stack">
+                      <div class="cust-prod-photo-back" aria-hidden="true"></div>
+                      <span class="cust-prod-tape" aria-hidden="true"></span>
+                      <div class="cust-prod-polaroid">
+                        <div class="cust-prod-img-frame">
+                          ${p.imageUrl
+                            ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
+                            : renderProductPlaceholderSvg(p.crop)}
+                        </div>
+                        <div class="cust-prod-caption">${escapeHtml(p.crop)}・現採</div>
                       </div>
-                    ` : ''}
+                      ${cornerBadgeHtml}
+                    </div>
+
                     <div class="stack-sm" style="gap:5px;flex:1;min-width:0;">
                       <div class="product-top-row">
                         <div class="row" style="gap:6px;min-width:0;">
-                          <span class="badge">${escapeHtml(p.crop)}</span>
                           <span class="badge">${p.temp === 'chilled' ? '冷藏／自取' : '常溫可寄'}</span>
-                          ${soldOut
-                            ? `<span class="badge badge-danger">本批完售</span>`
-                            : `<span class="badge badge-success tabular">剩 ${p.stock} ${p.unit}</span>`}
+                          <span class="cust-state-stamp ${soldOut ? 'closed' : 'open'} tabular">
+                            ${soldOut ? '本批完售' : `開採剩 ${p.stock} ${p.unit}`}
+                          </span>
                         </div>
                         <div class="product-price-col">
-                          <div class="title-lg tabular">${formatNT(p.price)}</div>
+                          <div class="cust-prod-price tabular">${formatNT(p.price)}</div>
                           <div class="text-xs muted">/ ${p.unit}</div>
                         </div>
                       </div>
 
                       <h2 class="title-md">${escapeHtml(p.name)}</h2>
-                      ${p.tagline ? `<div class="product-tagline">${escapeHtml(p.tagline)}</div>` : ''}
+                      ${p.tagline ? `<div class="product-tagline" style="color:var(--bm-moss);">${escapeHtml(p.tagline)}</div>` : ''}
                       <div class="text-xs muted">${escapeHtml(p.spec)}${p.note ? ` ・ ${escapeHtml(p.note)}` : ''}</div>
                     </div>
                   </div>
@@ -832,13 +996,13 @@
                   <div class="product-buy-bar">
                     ${soldOut ? `
                       <span class="text-xs muted">${wlCnt > 0 ? `${wlCnt} 人排隊等下批` : '售完等下批長大'}</span>
-                      <button type="button" data-wl="${p.id}" class="open-wl btn-soft btn-md" style="flex-shrink:0;">登記開採通知</button>
+                      <button type="button" data-wl="${p.id}" class="open-wl btn-woodstamp-sm">${CUST_SVG.bell}<span>登記開採通知</span></button>
                     ` : `
                       <span class="text-xs muted">${inCart > 0 ? `已選 ${inCart} ${p.unit}（${formatNT(inCart * p.price)}）` : '點右側選購'}</span>
                       <div class="row" style="gap:8px;flex-wrap:nowrap;flex-shrink:0;">
-                        <button type="button" data-dec="${p.id}" class="cart-dec btn-md" style="width:44px;padding:0;" ${inCart <= 0 ? 'disabled' : ''}>−</button>
+                        <button type="button" data-dec="${p.id}" class="cart-dec cust-qty-btn" ${inCart <= 0 ? 'disabled' : ''}>−</button>
                         <span class="tabular" style="min-width:26px;text-align:center;font-weight:800;">${inCart}</span>
-                        <button type="button" data-inc="${p.id}" class="cart-inc btn-primary btn-md" style="width:44px;padding:0;" ${inCart >= p.stock ? 'disabled' : ''}>＋</button>
+                        <button type="button" data-inc="${p.id}" class="cart-inc cust-qty-btn primary" ${inCart >= p.stock ? 'disabled' : ''}>＋</button>
                       </div>
                     `}
                   </div>
@@ -847,9 +1011,13 @@
             }).join('')}
           </section>
 
-          <aside class="card sticky-aside stack-md">
-            <div class="row-between">
-              <h2 class="title-md">訂購單與付款</h2>
+          <!-- 階段二：果園手寫出貨訂單簿 -->
+          <aside class="cust-order-ledger sticky-aside stack-md">
+            <div class="cust-ledger-header">
+              <div class="row" style="gap:7px;">
+                ${CUST_SVG.passionMini}
+                <h2 class="title-md">訂購單與付款</h2>
+              </div>
               <span class="text-xs muted tabular">已選 ${c.totalQty} 件</span>
             </div>
 
@@ -866,9 +1034,9 @@
                 <hr class="divider" />
                 <div class="row-between text-xs muted"><span>運費</span><span class="tabular">${c.shippingFee === 0 ? '免運' : formatNT(c.shippingFee)}</span></div>
                 ${c.rule.freeThreshold > 0 && c.shippingFee > 0 ? `
-                  <div class="text-xs" style="color:var(--warning);font-weight:700;">再加購 ${formatNT(c.rule.freeThreshold - c.subtotal)} 即免運</div>
+                  <div class="text-xs" style="color:var(--bm-amber-deep);font-weight:700;">再加購 ${formatNT(c.rule.freeThreshold - c.subtotal)} 即免運</div>
                 ` : ''}
-                <div class="row-between title-md"><span>總計</span><span class="tabular">${formatNT(c.total)}</span></div>
+                <div class="row-between title-md"><span>總計</span><span class="tabular" style="color:var(--bm-burgundy);">${formatNT(c.total)}</span></div>
               </div>
             `}
 
@@ -885,7 +1053,10 @@
                   </label>
                 `).join('')}
                 ${c.hasChilled && customerShipping === 'ambient' ? `
-                  <div class="text-xs" style="color:var(--warning);font-weight:700;">提醒：四季豆建議選冷藏宅配或現場自取。</div>
+                  <div class="row text-xs" style="gap:5px;color:var(--bm-amber-deep);font-weight:700;">
+                    ${CUST_SVG.info}
+                    <span>提醒：四季豆建議選冷藏宅配或現場自取。</span>
+                  </div>
                 ` : ''}
                 ${data.shop.shippingNotice ? `
                   <div class="text-xs muted">${escapeHtml(data.shop.shippingNotice)}</div>
@@ -895,26 +1066,26 @@
               <div class="grid-2">
                 <div data-field-wrap="name">
                   <label class="field-label ${errs.name ? 'has-error' : ''}" for="cust-name">
-                    ${errs.name ? '<span aria-hidden="true">⚠</span>' : ''}收件人姓名 *
+                    ${errs.name ? CUST_SVG.warn : ''}收件人姓名 *
                   </label>
                   <input id="cust-name" data-form-key="name" type="text" value="${escapeHtml(customerForm.name)}" placeholder="林小明" class="${errs.name ? 'input-error' : ''}" aria-invalid="${errs.name ? 'true' : 'false'}" autocomplete="name" />
-                  ${errs.name ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.name)}</span></div>` : ''}
+                  ${errs.name ? `<div class="field-error" role="alert"><span class="field-error-icon">${CUST_SVG.warn}</span><span>${escapeHtml(errs.name)}</span></div>` : ''}
                 </div>
                 <div data-field-wrap="phone">
                   <label class="field-label ${errs.phone ? 'has-error' : ''}" for="cust-phone">
-                    ${errs.phone ? '<span aria-hidden="true">⚠</span>' : ''}聯絡手機 *
+                    ${errs.phone ? CUST_SVG.warn : ''}聯絡手機 *
                   </label>
                   <input id="cust-phone" data-form-key="phone" type="tel" value="${escapeHtml(customerForm.phone)}" placeholder="0912-345-678" class="${errs.phone ? 'input-error' : ''}" aria-invalid="${errs.phone ? 'true' : 'false'}" autocomplete="tel" />
-                  ${errs.phone ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.phone)}</span></div>` : ''}
+                  ${errs.phone ? `<div class="field-error" role="alert"><span class="field-error-icon">${CUST_SVG.warn}</span><span>${escapeHtml(errs.phone)}</span></div>` : ''}
                 </div>
               </div>
 
               <div data-field-wrap="address">
                 <label class="field-label ${errs.address ? 'has-error' : ''}" for="cust-address">
-                  ${errs.address ? '<span aria-hidden="true">⚠</span>' : ''}${customerShipping === 'pickup' ? '自取時間／鄰近親送地點 *' : '宅配收件地址 *'}
+                  ${errs.address ? CUST_SVG.warn : ''}${customerShipping === 'pickup' ? '自取時間／鄰近親送地點 *' : '宅配收件地址 *'}
                 </label>
                 <input id="cust-address" data-form-key="address" type="text" value="${escapeHtml(customerForm.address)}" placeholder="${customerShipping === 'pickup' ? '例如：今日下午 4 點果園自取' : '請輸入完整縣市、區、路與門牌'}" class="${errs.address ? 'input-error' : ''}" aria-invalid="${errs.address ? 'true' : 'false'}" autocomplete="street-address" />
-                ${errs.address ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.address)}</span></div>` : ''}
+                ${errs.address ? `<div class="field-error" role="alert"><span class="field-error-icon">${CUST_SVG.warn}</span><span>${escapeHtml(errs.address)}</span></div>` : ''}
               </div>
 
               <div class="stack-sm" style="gap:6px;">
@@ -937,10 +1108,10 @@
                     </div>
                     <div data-field-wrap="last5">
                       <label class="field-label ${errs.last5 ? 'has-error' : ''}" for="cust-last5">
-                        ${errs.last5 ? '<span aria-hidden="true">⚠</span>' : ''}轉帳帳號後五碼（選填，可加速對帳）
+                        ${errs.last5 ? CUST_SVG.warn : ''}轉帳帳號後五碼（選填，可加速對帳）
                       </label>
                       <input id="cust-last5" data-form-key="last5" type="tel" inputmode="numeric" maxlength="5" value="${escapeHtml(customerForm.last5)}" placeholder="例如：12345" class="${errs.last5 ? 'input-error' : ''}" aria-invalid="${errs.last5 ? 'true' : 'false'}" />
-                      ${errs.last5 ? `<div class="field-error" role="alert"><span class="field-error-icon">⚠</span><span>${escapeHtml(errs.last5)}</span></div>` : ''}
+                      ${errs.last5 ? `<div class="field-error" role="alert"><span class="field-error-icon">${CUST_SVG.warn}</span><span>${escapeHtml(errs.last5)}</span></div>` : ''}
                     </div>
                   </div>
                 ` : ''}
@@ -953,12 +1124,12 @@
 
               ${errCount > 0 ? `
                 <div class="form-error-banner" role="alert">
-                  <span>⚠</span>
+                  ${CUST_SVG.warn}
                   <span>有 ${errCount} 個欄位填寫有誤，請修正紅框處後再送出。</span>
                 </div>
               ` : customerFormServerError ? `
                 <div class="form-error-banner" role="alert">
-                  <span>⚠</span>
+                  ${CUST_SVG.warn}
                   <span>${escapeHtml(customerFormServerError)}</span>
                 </div>
               ` : ''}
@@ -970,9 +1141,12 @@
           </aside>
         </div>
 
-        <footer class="card row-between text-xs muted">
-          <span><strong style="color:var(--text);">安心保證：</strong>${escapeHtml(data.shop.honestNote || '露天草生微風疤不影響甜度・碰傷拍照傳 LINE 補寄')}</span>
-          <span class="accent-text" style="font-weight:700;">📍 台中東勢・峰之莊園</span>
+        <footer class="cust-footer row-between text-xs">
+          <span><strong>安心保證：</strong>${escapeHtml(data.shop.honestNote || '露天草生微風疤不影響甜度・碰傷拍照傳 LINE 補寄')}</span>
+          <span class="row" style="gap:4px;color:var(--bm-burgundy);font-weight:800;">
+            ${CUST_SVG.pin}
+            <span>台中東勢・峰之莊園</span>
+          </span>
         </footer>
       </div>
     `;
@@ -1033,6 +1207,7 @@
       });
     });
     const pendingSummaryList = Object.values(pendingItemTotals);
+    const limitedProducts = (data.products || []).filter(p => p.crop === '限量蔬果');
 
     const renderHarvestTab = () => `
       <!-- 今日已輸入總覽（一眼看清今天已經輸入了多少） -->
@@ -1206,6 +1381,109 @@
             </div>
           ` : ''}
         </div>
+      </section>
+
+      <!-- ③ 順手採・臨時限量蔬果上架（填菜名／數量／單位／價格立即開賣，詳細介紹之後試算表補齊） -->
+      <section class="card stack-md">
+        <div class="row-between" style="align-items:flex-start;">
+          <div class="stack-sm" style="gap:4px;">
+            <h2 class="title-lg">③ 順手採・臨時限量蔬果上架</h2>
+            <p class="text-xs muted">填菜名、數量與單位就會立刻上架到公開頁「限量蔬果」區；照片與介紹可之後從 Google 試算表補填。</p>
+          </div>
+          <button type="button" id="toggle-limited-add" class="btn-md ${showLimitedAddPanel ? '' : 'btn-primary'}" style="flex-shrink:0;">
+            ${showLimitedAddPanel ? '收合表單' : '＋ 臨時加菜'}
+          </button>
+        </div>
+
+        ${showLimitedAddPanel ? `
+          <div class="surface-soft stack-md">
+            <div>
+              <label class="field-label" for="lim-name">蔬果名稱 *</label>
+              <input id="lim-name" type="text" placeholder="例如：高山高麗菜、山苦瓜、紅心芭樂" value="${escapeHtml(dadLimitedDraft.name || '')}" />
+            </div>
+
+            <div>
+              <span class="field-label">採收上架數量（與單位）</span>
+              <div class="dad-ctrl-grid" style="grid-template-columns:46px minmax(44px,1fr) 1fr 1fr 1fr;">
+                <button type="button" data-lim-qty="-1" class="dad-lim-qty btn-square-dad" ${(dadLimitedDraft.qty || 1) <= 1 ? 'disabled' : ''}>−</button>
+                <div class="qty-big tabular" style="color:var(--primary);">${dadLimitedDraft.qty || 1}</div>
+                <button type="button" data-lim-qty="1" class="dad-lim-qty btn-primary btn-square-dad">+1</button>
+                <button type="button" data-lim-qty="2" class="dad-lim-qty btn-soft btn-dad">+2</button>
+                <button type="button" data-lim-qty="3" class="dad-lim-qty btn-soft btn-dad">+3</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="field-label">販售單位</span>
+              <div class="dad-chip-group">
+                ${['把', '顆', '袋', '斤', '份'].map(u => `
+                  <button type="button" data-lim-unit="${u}" class="dad-lim-unit dad-chip-btn ${dadLimitedDraft.unit === u ? 'active' : ''}">${u}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="row-between" style="margin-bottom:6px;">
+                <span class="field-label" style="margin-bottom:0;">參考單價</span>
+                <strong class="title-md tabular" style="color:var(--primary);">NT$ ${Number(dadLimitedDraft.price || 80)} / ${escapeHtml(dadLimitedDraft.unit || '把')}</strong>
+              </div>
+              <div class="dad-chip-group">
+                ${[50, 80, 100, 150].map(pr => `
+                  <button type="button" data-lim-price-set="${pr}" class="dad-lim-price dad-chip-btn ${Number(dadLimitedDraft.price) === pr ? 'active' : ''}">$${pr}</button>
+                `).join('')}
+                <button type="button" data-lim-price-delta="-10" class="dad-lim-price dad-chip-btn">−$10</button>
+                <button type="button" data-lim-price-delta="10" class="dad-lim-price dad-chip-btn">+$10</button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-add-limited" class="btn-primary btn-dad btn-full" ${busy ? 'disabled' : ''}>
+              ${busy ? '上架處理中...' : '✔ 立即上架到「限量蔬果」區'}
+            </button>
+          </div>
+        ` : ''}
+
+        ${limitedProducts.length > 0 ? `
+          <div class="stack-sm">
+            <div class="text-xs muted" style="font-weight:700;">目前已上架的限量蔬果（${limitedProducts.length} 項）</div>
+            ${limitedProducts.map(lp => {
+              const hasAdminDetail = Boolean(lp.imageUrl || lp.description || lp.spec);
+              const isConfirmingArch = dadConfirmArchive === lp.id;
+              return `
+                <div class="surface-soft stack-sm" style="gap:8px;">
+                  <div class="row-between" style="align-items:flex-start;">
+                    <div class="stack-sm" style="gap:3px;">
+                      <div class="row" style="gap:6px;">
+                        <strong class="text-sm">${escapeHtml(lp.name)}</strong>
+                        <span class="badge ${hasAdminDetail ? 'badge-success' : 'badge-warning'}">${hasAdminDetail ? '已補齊介紹' : '待試算表補圖文'}</span>
+                      </div>
+                      <div class="row text-xs muted tabular" style="gap:10px;">
+                        <span>單價：<strong style="color:var(--text);">${formatNT(lp.price)}</strong> / ${escapeHtml(lp.unit)}</span>
+                        <span>剩餘庫存：<strong style="color:var(--primary);">${lp.stock}</strong> ${escapeHtml(lp.unit)}</span>
+                      </div>
+                    </div>
+                    <button type="button" data-ask-archive="${lp.id}" class="btn-ask-archive btn-danger btn-sm" style="flex-shrink:0;" ${busy ? 'disabled' : ''}>下架</button>
+                  </div>
+
+                  ${isConfirmingArch ? `
+                    <div class="dad-confirm-bar">
+                      <div class="text-sm" style="font-weight:800;color:var(--danger);">
+                        ⚠ 確定將「${escapeHtml(lp.name)}」從網站下架？（試算表資料會保留，不會刪除歷史訂單）
+                      </div>
+                      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;">
+                        <button type="button" id="btn-cancel-archive" class="btn-md">取消</button>
+                        <button type="button" data-confirm-archive="${lp.id}" class="btn-confirm-archive btn-danger btn-md" ${busy ? 'disabled' : ''}>
+                          ${busy ? '下架中...' : '✔ 確定下架'}
+                        </button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="surface-soft text-xs muted">目前沒有臨時上架的限量蔬果；有零星採收時可點右上角「＋ 臨時加菜」。</div>
+        `}
       </section>
     `;
 
@@ -1622,11 +1900,93 @@
   }
 
   function bindCustomerEvents() {
+    const openWaitlistFor = (prod) => {
+      if (!prod) return;
+      document.getElementById('wl-prod-id').value = prod.id;
+      document.getElementById('wl-prod-label').textContent = prod.name;
+      const qtyInp = document.getElementById('wl-qty');
+      if (qtyInp) qtyInp.value = '1';
+      document.querySelectorAll('.wl-qty-ticket').forEach(b => {
+        b.classList.toggle('is-selected', b.dataset.wlQty === '1');
+      });
+      document.getElementById('waitlist-modal').classList.remove('hidden');
+    };
+
     document.getElementById('hero-jump-products')?.addEventListener('click', () => {
       document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    document.getElementById('hero-jump-products-mobile')?.addEventListener('click', () => {
+      const targetProd = (data.products || []).find(p => p.stock <= 0) || (data.products || [])[0];
+      if (targetProd) {
+        openWaitlistFor(targetProd);
+      } else {
+        document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    const catStrip = document.getElementById('cust-cat-strip');
+    let stripDragSuppressClick = false;
+    if (catStrip) {
+      catStrip.scrollLeft = catStripScrollLeft;
+      catStrip.addEventListener('scroll', () => {
+        catStripScrollLeft = catStrip.scrollLeft;
+      }, { passive: true });
+
+      let dragging = false;
+      let startX = 0;
+      let startLeft = 0;
+      let moved = false;
+      catStrip.addEventListener('pointerdown', e => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        if (e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        stripDragSuppressClick = false;
+        startX = e.clientX;
+        startLeft = catStrip.scrollLeft;
+      });
+      catStrip.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) {
+          moved = true;
+          stripDragSuppressClick = true;
+        }
+        if (moved) {
+          catStrip.scrollLeft = startLeft - dx;
+          catStripScrollLeft = catStrip.scrollLeft;
+        }
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          setTimeout(() => { stripDragSuppressClick = false; }, 60);
+        }
+      };
+      catStrip.addEventListener('pointerup', endDrag);
+      catStrip.addEventListener('pointercancel', endDrag);
+      catStrip.addEventListener('pointerleave', endDrag);
+    }
+
     document.querySelectorAll('.crop-filter').forEach(btn => {
-      btn.addEventListener('click', () => { cropFilter = btn.dataset.filter; render(); });
+      btn.addEventListener('click', () => {
+        if (stripDragSuppressClick) return;
+        if (catStrip) catStripScrollLeft = catStrip.scrollLeft;
+        cropFilter = btn.dataset.filter;
+        render();
+        requestAnimationFrame(() => {
+          const nextStrip = document.getElementById('cust-cat-strip');
+          const activeTab = nextStrip?.querySelector('.cust-cat-tab.is-active');
+          if (activeTab) {
+            activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            setTimeout(() => {
+              const latestStrip = document.getElementById('cust-cat-strip');
+              if (latestStrip) catStripScrollLeft = latestStrip.scrollLeft;
+            }, 220);
+          }
+        });
+      });
     });
     document.querySelectorAll('.cart-inc').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1699,10 +2059,7 @@
     document.querySelectorAll('.open-wl').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = data.products.find(x => x.id === btn.dataset.wl);
-        if (!p) return;
-        document.getElementById('wl-prod-id').value = p.id;
-        document.getElementById('wl-prod-label').textContent = p.name;
-        document.getElementById('waitlist-modal').classList.remove('hidden');
+        openWaitlistFor(p);
       });
     });
     const form = document.getElementById('order-form');
@@ -1792,6 +2149,7 @@
         if (!nextTab) return;
         dadTab = nextTab;
         dadConfirmDeduct = null;
+        dadConfirmArchive = null;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -1985,6 +2343,110 @@
         } catch (err) { showToast(err.message); } finally { busy = false; render(); }
       });
     });
+
+    // ③ 臨時限量蔬果上架與下架（爸爸端）
+    document.getElementById('toggle-limited-add')?.addEventListener('click', () => {
+      showLimitedAddPanel = !showLimitedAddPanel;
+      render();
+    });
+    document.getElementById('lim-name')?.addEventListener('input', e => {
+      dadLimitedDraft.name = e.target.value;
+    });
+    document.querySelectorAll('.dad-lim-qty').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.limQty || 0);
+        dadLimitedDraft.qty = Math.max(1, Number(dadLimitedDraft.qty || 1) + delta);
+        render();
+      });
+    });
+    document.querySelectorAll('.dad-lim-unit').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dadLimitedDraft.unit = btn.dataset.limUnit || '把';
+        render();
+      });
+    });
+    document.querySelectorAll('.dad-lim-price').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.limPriceSet !== undefined) {
+          dadLimitedDraft.price = Math.max(10, Number(btn.dataset.limPriceSet || 80));
+        } else if (btn.dataset.limPriceDelta !== undefined) {
+          dadLimitedDraft.price = Math.max(10, Number(dadLimitedDraft.price || 80) + Number(btn.dataset.limPriceDelta || 0));
+        }
+        render();
+      });
+    });
+    document.getElementById('btn-add-limited')?.addEventListener('click', async () => {
+      if (busy) return;
+      const nameInp = document.getElementById('lim-name');
+      if (nameInp) dadLimitedDraft.name = nameInp.value;
+      const name = (dadLimitedDraft.name || '').trim();
+      if (!name) {
+        showToast('請先輸入蔬果名稱');
+        nameInp?.focus();
+        return;
+      }
+      busy = true;
+      render();
+      try {
+        await apiPost('addLimitedProduct', {
+          name,
+          qty: Math.max(1, Number(dadLimitedDraft.qty || 1)),
+          unit: dadLimitedDraft.unit || '把',
+          price: Math.max(10, Number(dadLimitedDraft.price || 80))
+        });
+        dadLimitedDraft = { name: '', qty: 3, unit: '把', price: 80 };
+        showLimitedAddPanel = false;
+        data = await apiGetBootstrap();
+        syncDadDraft(false);
+        showToast(`已上架「${name}」到公開頁限量蔬果區`);
+      } catch (err) {
+        const msg = err.message || '上架失敗';
+        if (/未知的動作/.test(msg)) {
+          showToast('請先到 Google Apps Script 管理部署作業更新新版 Code.gs');
+        } else {
+          showToast(msg);
+        }
+      } finally {
+        busy = false;
+        render();
+      }
+    });
+    document.querySelectorAll('.btn-ask-archive').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.askArchive;
+        dadConfirmArchive = dadConfirmArchive === pid ? null : pid;
+        render();
+      });
+    });
+    document.getElementById('btn-cancel-archive')?.addEventListener('click', () => {
+      dadConfirmArchive = null;
+      render();
+    });
+    document.querySelectorAll('.btn-confirm-archive').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (busy) return;
+        const productId = btn.dataset.confirmArchive;
+        busy = true;
+        render();
+        try {
+          await apiPost('archiveLimitedProduct', { productId });
+          dadConfirmArchive = null;
+          data = await apiGetBootstrap();
+          syncDadDraft(false);
+          showToast('已將該限量蔬果從公開頁下架');
+        } catch (err) {
+          const msg = err.message || '下架失敗';
+          if (/未知的動作/.test(msg)) {
+            showToast('請先到 Google Apps Script 管理部署作業更新新版 Code.gs');
+          } else {
+            showToast(msg);
+          }
+        } finally {
+          busy = false;
+          render();
+        }
+      });
+    });
   }
 
   function bindAdminEvents() {
@@ -2014,6 +2476,22 @@
   document.getElementById('om-close').addEventListener('click', () => {
     document.getElementById('order-modal').classList.add('hidden');
   });
+  document.getElementById('om-copy-line')?.addEventListener('click', () => {
+    const txt = document.getElementById('om-line-preview')?.textContent || '';
+    if (!txt) return;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    showToast('已複製 LINE 確認訊息');
+  });
+  document.querySelectorAll('.wl-qty-ticket').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = String(btn.dataset.wlQty || '1');
+      const qtyInp = document.getElementById('wl-qty');
+      if (qtyInp) qtyInp.value = q;
+      document.querySelectorAll('.wl-qty-ticket').forEach(b => {
+        b.classList.toggle('is-selected', b === btn);
+      });
+    });
+  });
   document.getElementById('wl-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (busy) return;
@@ -2026,6 +2504,10 @@
         qty: Number(document.getElementById('wl-qty').value)
       });
       document.getElementById('wl-form').reset();
+      document.getElementById('wl-qty').value = '1';
+      document.querySelectorAll('.wl-qty-ticket').forEach(b => {
+        b.classList.toggle('is-selected', b.dataset.wlQty === '1');
+      });
       document.getElementById('waitlist-modal').classList.add('hidden');
       data = await apiGetBootstrap();
       showToast('已登記下一批開採通知');
