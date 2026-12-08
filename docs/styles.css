@@ -890,6 +890,8 @@ input.input-error:focus, select.input-error:focus {
 
 /* ==========================================================================
    全公開頁（階段一＋階段二）：精品文創 5 色系黃金比例設計系統
+   色系：勃艮第深紫、暖琥珀黃、燕麥奶白、墨綠褐、炭黑
+   比例：61.8% 灰階低彩底布與燕麥紙面 ／ 23.6% 炭黑與墨綠褐結構 ／ 14.6% 勃艮第深紫與暖琥珀焦點
    ※ 100% 鎖定 body.mode-customer，絕不影響爸爸端（mode-dad）與管理者端（mode-admin）
    ※ 嚴禁毛玻璃（backdrop-filter）、霓虹漸層與高彩螢光
    ========================================================================== */
@@ -898,49 +900,58 @@ html {
 }
 
 body.mode-customer {
-  /* 61.8% 灰階低彩背景＋燕麥奶白紙面 */
-  --bm-outer: #675B62;
-  --bm-card: #F5EFE6;
-  --bm-sub: #EAE1D4;
-  --bm-chip: #F0E8DC;
-  --bm-lavender: #DED4DC;
-  --bm-tape: rgba(232, 221, 206, 0.92);
-  --bm-tape-alt: rgba(218, 204, 187, 0.92);
+  /* 61.8% 主基底層：灰階低彩煙紫底布（S:5% L:26%）＋ 燕麥奶白細紋紙面 */
+  --bm-outer: #463F44;
+  --bm-outer-deep: #3B3539;
+  --bm-card: #F3EFE8;
+  --bm-sub: #EAE3D8;
+  --bm-chip: #F1ECE3;
+  --bm-lavender: #DDD6DA;
+  --bm-tape: rgba(232, 223, 210, 0.88);
+  --bm-tape-alt: rgba(217, 206, 191, 0.88);
 
-  /* 23.6% 炭黑＋墨綠褐結構字線 */
-  --bm-charcoal: #23201E;
-  --bm-moss: #3E473A;
-  --bm-muted: #5C584F;
-  --bm-dashed: #C6BBAE;
+  /* 23.6% 結構與自然層：炭黑墨字 ＋ 墨綠褐植栽結構 ＋ 細紙邊線 */
+  --bm-charcoal: #221F1D;
+  --bm-moss: #3C4438;
+  --bm-muted: #5C564F;
+  --bm-hairline: rgba(34, 31, 29, 0.22);
+  --bm-hairline-strong: rgba(34, 31, 29, 0.42);
+  --bm-dashed: #C8BFB2;
 
-  /* 14.6% 勃艮第深紫＋暖琥珀黃視覺焦點 */
-  --bm-burgundy: #6D2340;
-  --bm-burgundy-dark: #52182F;
-  --bm-amber: #D99B38;
-  --bm-amber-deep: #8F5610;
-  --bm-amber-paper: #F5EAD5;
+  /* 14.6% 視覺焦點層：較高彩度、低中明度的勃艮第深紫 ＋ 暖琥珀金（零螢光） */
+  --bm-burgundy: #781F44;
+  --bm-burgundy-dark: #5E1735;
+  --bm-amber: #C68B2C;
+  --bm-amber-deep: #874F10;
+  --bm-amber-paper: #F4E9D6;
+  --bm-paper-pure: #FAF6F0;
+
+  /* 精品紙面階層陰影（溫潤建築紙影，不浮誇、無毛玻璃） */
+  --bm-elev-card: 0 14px 32px -16px rgba(16, 12, 14, 0.56), 0 2px 0 rgba(34, 31, 29, 0.16);
+  --bm-elev-polaroid: 0 8px 18px -10px rgba(22, 18, 16, 0.36), 0 1px 0 rgba(34, 31, 29, 0.14);
+  --bm-elev-stamp: 2px 2px 0px rgba(34, 31, 29, 0.72);
 
   /* 對應全域語意變數（確保 toast 等彈出層統一配色） */
   --bg: var(--bm-sub);
   --card: var(--bm-card);
   --card-soft: var(--bm-sub);
-  --border: var(--bm-charcoal);
+  --border: var(--bm-hairline);
   --dashed-color: var(--bm-dashed);
   --text: var(--bm-charcoal);
   --muted: var(--bm-muted);
   --primary: var(--bm-burgundy);
   --primary-hover: var(--bm-burgundy-dark);
-  --primary-fg: #FBF8F3;
+  --primary-fg: var(--bm-paper-pure);
   --accent-warm: var(--bm-amber-deep);
-  --danger: #9B2C24;
+  --danger: #942824;
   --warning: var(--bm-amber-deep);
   --warning-bg: var(--bm-amber-paper);
 
   background-color: var(--bm-outer);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(35, 32, 30, 0.08) 1px, transparent 0);
-  background-size: 180px 180px, 18px 18px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at top center, rgba(243, 239, 232, 0.055), rgba(34, 31, 29, 0.22) 85%);
+  background-size: 200px 200px, 100% 100%;
   color: var(--bm-charcoal);
   overflow-x: clip;
   -webkit-overflow-scrolling: touch;
@@ -948,12 +959,12 @@ body.mode-customer {
 
 body.mode-customer .container {
   max-width: 1020px;
-  padding: 18px 12px 52px;
+  padding: 18px 12px 54px;
 }
 
 @media (min-width: 640px) {
   body.mode-customer .container {
-    padding: 28px 22px 68px;
+    padding: 30px 22px 72px;
   }
 }
 
@@ -962,28 +973,27 @@ body.mode-customer .cust-hero-card {
   position: relative;
   background-color: var(--bm-card);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.038'/%3E%3C/svg%3E");
-  border: 2px solid var(--bm-charcoal);
-  border-radius: 14px;
-  padding: 18px 14px 14px;
-  box-shadow: 4px 4px 0px var(--bm-charcoal);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.032'/%3E%3C/svg%3E");
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-radius: 12px;
+  padding: 20px 15px 15px;
+  box-shadow: var(--bm-elev-card);
   margin-top: 8px;
   overflow: visible;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-hero-card {
-    padding: 24px 24px 20px;
-    box-shadow: 5px 5px 0px var(--bm-charcoal);
+    padding: 26px 26px 22px;
   }
 }
 
 body.mode-customer .cust-hero-card::after {
   content: "";
   position: absolute;
-  inset: 5px;
-  border: 1px dashed var(--bm-dashed);
-  border-radius: 9px;
+  inset: 6px;
+  border: 1px solid rgba(200, 191, 178, 0.72);
+  border-radius: 8px;
   pointer-events: none;
   z-index: 0;
 }
@@ -995,11 +1005,11 @@ body.mode-customer .cust-hero-card > * {
 
 body.mode-customer .cust-washi-top {
   position: absolute;
-  top: -10px;
+  top: -9px;
   left: 50%;
-  transform: translateX(-50%) rotate(-1.5deg);
-  width: 96px;
-  height: 18px;
+  transform: translateX(-50%) rotate(-1.2deg);
+  width: 92px;
+  height: 17px;
   background: repeating-linear-gradient(
     -45deg,
     var(--bm-tape),
@@ -1007,46 +1017,46 @@ body.mode-customer .cust-washi-top {
     var(--bm-tape-alt) 6px,
     var(--bm-tape-alt) 12px
   );
-  border-left: 1.5px dotted rgba(35, 32, 30, 0.34);
-  border-right: 1.5px dotted rgba(35, 32, 30, 0.34);
-  box-shadow: 0 2px 0 rgba(35, 32, 30, 0.14);
+  border-left: 1px dotted rgba(34, 31, 29, 0.28);
+  border-right: 1px dotted rgba(34, 31, 29, 0.28);
+  box-shadow: 0 2px 4px rgba(22, 18, 16, 0.14);
   pointer-events: none;
   z-index: 4;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-washi-top {
-    width: 118px;
-    height: 21px;
-    top: -11px;
+    width: 112px;
+    height: 19px;
+    top: -10px;
   }
 }
 
 body.mode-customer .cust-vine-corner {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 72px;
+  top: 4px;
+  right: 4px;
+  width: 70px;
   height: auto;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.78;
+  opacity: 0.72;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-vine-corner {
-    width: 114px;
+    width: 110px;
   }
 }
 
 @keyframes custGentleSway {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(2deg); }
+  50% { transform: rotate(1.8deg); }
 }
 
 body.mode-customer .cust-vine-sway {
   transform-origin: 92px 8px;
-  animation: custGentleSway 7s ease-in-out infinite;
+  animation: custGentleSway 7.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1062,7 +1072,7 @@ body.mode-customer .cust-hero-golden {
 @media (min-width: 760px) {
   body.mode-customer .cust-hero-golden {
     grid-template-columns: 1.618fr 1fr;
-    gap: 22px;
+    gap: 24px;
     align-items: stretch;
   }
 }
@@ -1070,7 +1080,7 @@ body.mode-customer .cust-hero-golden {
 body.mode-customer .cust-hero-upper {
   display: grid;
   grid-template-columns: 38.2% minmax(0, 1fr);
-  gap: 11px;
+  gap: 12px;
   align-items: center;
 }
 
@@ -1107,13 +1117,13 @@ body.mode-customer .cust-logo-back {
   inset: 2px -2px 2px 2px;
   background-color: var(--bm-lavender);
   background-image:
-    linear-gradient(rgba(35, 32, 30, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35, 32, 30, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(34, 31, 29, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 31, 29, 0.055) 1px, transparent 1px);
   background-size: 10px 10px;
-  border: 1.4px solid var(--bm-charcoal);
-  border-radius: 6px;
-  transform: rotate(-6deg);
-  box-shadow: 2px 2px 0px rgba(35, 32, 30, 0.16);
+  border: 1px solid rgba(34, 31, 29, 0.28);
+  border-radius: 5px;
+  transform: rotate(-5.2deg);
+  box-shadow: 0 4px 10px -6px rgba(22, 18, 16, 0.28);
   z-index: 1;
 }
 
@@ -1121,9 +1131,9 @@ body.mode-customer .cust-logo-mid {
   position: absolute;
   inset: 1px 1px -1px -1px;
   background: var(--bm-sub);
-  border: 1.4px dashed var(--bm-moss);
-  border-radius: 6px;
-  transform: rotate(3.5deg);
+  border: 1px dashed rgba(60, 68, 56, 0.56);
+  border-radius: 5px;
+  transform: rotate(3deg);
   z-index: 2;
 }
 
@@ -1132,11 +1142,11 @@ body.mode-customer .cust-logo-front {
   width: 100%;
   height: 100%;
   padding: 5px 5px 4px;
-  background: #FBF8F3;
-  border: 1.8px solid var(--bm-charcoal);
-  border-radius: 6px;
-  transform: rotate(-1.5deg);
-  box-shadow: 3px 3px 0px var(--bm-charcoal);
+  background: var(--bm-paper-pure);
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-radius: 5px;
+  transform: rotate(-1.2deg);
+  box-shadow: var(--bm-elev-polaroid);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1147,7 +1157,7 @@ body.mode-customer .cust-logo-front {
 body.mode-customer .cust-logo-svg-box {
   flex: 1;
   min-height: 0;
-  border: 1px solid #DDD2C3;
+  border: 1px solid #DFD6C8;
   border-radius: 3px;
   overflow: hidden;
   background: var(--bm-card);
@@ -1170,7 +1180,7 @@ body.mode-customer .cust-logo-caption {
   font-weight: 800;
   color: var(--bm-charcoal);
   text-align: center;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   line-height: 1.25;
   padding-top: 3px;
   white-space: nowrap;
@@ -1182,22 +1192,22 @@ body.mode-customer .cust-logo-tape {
   position: absolute;
   top: -6px;
   left: 50%;
-  transform: translateX(-50%) rotate(-5deg);
-  width: 40px;
-  height: 12px;
+  transform: translateX(-50%) rotate(-4deg);
+  width: 38px;
+  height: 11px;
   background: var(--bm-tape);
-  border-left: 1.5px dotted rgba(35, 32, 30, 0.34);
-  border-right: 1.5px dotted rgba(35, 32, 30, 0.34);
+  border-left: 1px dotted rgba(34, 31, 29, 0.28);
+  border-right: 1px dotted rgba(34, 31, 29, 0.28);
   z-index: 5;
   pointer-events: none;
 }
 
 body.mode-customer .cust-logo-tendril {
   position: absolute;
-  bottom: -8px;
-  right: -9px;
-  width: 28px;
-  height: 28px;
+  bottom: -7px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
   z-index: 6;
   pointer-events: none;
 }
@@ -1212,20 +1222,20 @@ body.mode-customer .cust-brand-row {
 
 body.mode-customer .cust-brand-title {
   font-family: var(--font-title);
-  font-size: 1.18rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--bm-charcoal);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   line-height: 1.25;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-brand-title {
-    font-size: 1.52rem;
+    font-size: 1.56rem;
   }
 }
 
-/* 徽章 1：東勢山城現採（墨綠褐雙線橢圓木印章，-6°） */
+/* 徽章 1：東勢山城現採（墨綠褐細雙線橢圓藏書印章） */
 body.mode-customer .stamp-dongshi-oval {
   display: inline-flex;
   align-items: center;
@@ -1233,42 +1243,43 @@ body.mode-customer .stamp-dongshi-oval {
   gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1.8px solid var(--bm-moss);
-  background: rgba(62, 71, 58, 0.08);
+  border: 1.35px solid var(--bm-moss);
+  background: rgba(60, 68, 56, 0.065);
   color: var(--bm-moss);
   font-family: var(--font-title);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   line-height: 1.15;
   white-space: nowrap;
   position: relative;
-  transform: rotate(-6deg);
+  transform: rotate(-4deg);
   flex-shrink: 0;
 }
 
 body.mode-customer .stamp-dongshi-oval::after {
   content: "";
   position: absolute;
-  inset: 2.5px;
+  inset: 2px;
   border-radius: 999px;
-  border: 1px solid var(--bm-moss);
+  border: 0.8px solid rgba(60, 68, 56, 0.65);
   pointer-events: none;
 }
 
 body.mode-customer .cust-hero-headline {
   font-family: var(--font-title);
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 800;
   color: var(--bm-charcoal);
-  line-height: 1.4;
+  line-height: 1.44;
+  letter-spacing: 0.02em;
   margin: 4px 0 3px;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-hero-headline {
-    font-size: 1.24rem;
-    margin: 6px 0 5px;
+    font-size: 1.26rem;
+    margin: 7px 0 5px;
   }
 }
 
@@ -1276,12 +1287,13 @@ body.mode-customer .cust-hero-sub {
   font-size: 12px;
   color: var(--bm-moss);
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.48;
+  letter-spacing: 0.02em;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-hero-sub {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 }
 
@@ -1290,37 +1302,39 @@ body.mode-customer .cust-promise-inline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 4px 9px;
   font-size: 12px;
   color: var(--bm-moss);
   font-weight: 700;
   line-height: 1.45;
+  letter-spacing: 0.02em;
 }
 
 body.mode-customer .cust-promise-item {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   white-space: nowrap;
 }
 
-/* 品牌小故事紙箋（完整保留＋右上壓角徽章 2 勃艮第鋸齒郵票） */
+/* 品牌小故事紙箋（焙烤燕麥低彩底＋勃艮第鋸齒郵票落款） */
 body.mode-customer .cust-story-note {
   position: relative;
   background: var(--bm-sub);
-  border: 1.2px dashed var(--bm-dashed);
-  border-radius: 8px;
-  padding: 9px 58px 9px 11px;
+  border: 1px solid rgba(200, 191, 178, 0.95);
+  border-left: 2.5px solid var(--bm-moss);
+  border-radius: 6px;
+  padding: 10px 60px 10px 12px;
   font-size: 12px;
   color: var(--bm-charcoal);
-  line-height: 1.6;
+  line-height: 1.66;
 }
 
 @media (min-width: 760px) {
   body.mode-customer .cust-story-note {
-    padding: 11px 70px 11px 14px;
+    padding: 12px 72px 12px 15px;
     font-size: 0.85rem;
-    line-height: 1.7;
+    line-height: 1.75;
   }
 }
 
@@ -1329,11 +1343,11 @@ body.mode-customer .cust-story-tape-tl {
   top: -6px;
   left: 14px;
   width: 34px;
-  height: 11px;
-  transform: rotate(-7deg);
+  height: 10px;
+  transform: rotate(-5deg);
   background: var(--bm-tape);
-  border-left: 1px dotted rgba(35, 32, 30, 0.34);
-  border-right: 1px dotted rgba(35, 32, 30, 0.34);
+  border-left: 1px dotted rgba(34, 31, 29, 0.28);
+  border-right: 1px dotted rgba(34, 31, 29, 0.28);
   pointer-events: none;
 }
 
@@ -1343,8 +1357,8 @@ body.mode-customer .stamp-direct-postage {
   bottom: -7px;
   width: 54px;
   height: 54px;
-  transform: rotate(4deg);
-  filter: drop-shadow(1.5px 1.5px 0px rgba(35, 32, 30, 0.22));
+  transform: rotate(3.5deg);
+  filter: drop-shadow(0 2px 3px rgba(22, 18, 16, 0.18));
   pointer-events: none;
 }
 
@@ -1364,7 +1378,7 @@ body.mode-customer .cust-mobile-status {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding-top: 8px;
+  padding-top: 9px;
   border-top: 1px dashed var(--bm-dashed);
   font-size: 12px;
 }
@@ -1388,10 +1402,9 @@ body.mode-customer .cust-ticket-back {
   position: absolute;
   inset: 4px 2px 2px 4px;
   background: var(--bm-lavender);
-  border: 1.6px solid var(--bm-charcoal);
-  border-radius: 10px;
-  transform: rotate(-2.4deg);
-  box-shadow: 2px 2px 0px rgba(35, 32, 30, 0.16);
+  border: 1px solid rgba(34, 31, 29, 0.24);
+  border-radius: 9px;
+  transform: rotate(-2deg);
   z-index: 1;
 }
 
@@ -1399,11 +1412,11 @@ body.mode-customer .cust-ticket-front {
   position: relative;
   height: 100%;
   background: var(--bm-sub);
-  border: 1.8px solid var(--bm-charcoal);
-  border-radius: 10px;
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-radius: 9px;
   padding: 16px 15px;
-  box-shadow: 3.5px 3.5px 0px var(--bm-charcoal);
-  transform: rotate(0.8deg);
+  box-shadow: var(--bm-elev-polaroid);
+  transform: rotate(0.6deg);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1411,29 +1424,33 @@ body.mode-customer .cust-ticket-front {
   z-index: 2;
 }
 
+/* 狀態膠囊：克制精品感（開採中＝墨綠褐配暖琥珀細框，完售＝勃艮第深紫） */
 body.mode-customer .cust-stock-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 999px;
-  border: 1.6px solid var(--bm-charcoal);
+  border: 1px solid rgba(34, 31, 29, 0.22);
   font-weight: 800;
   font-size: 12px;
+  letter-spacing: 0.03em;
   width: fit-content;
 }
 
 body.mode-customer .cust-stock-pill.in-stock {
-  background: var(--bm-amber);
-  color: var(--bm-charcoal);
+  background: var(--bm-moss);
+  color: var(--bm-paper-pure);
+  border-color: var(--bm-moss);
 }
 
 body.mode-customer .cust-stock-pill.sold-out {
   background: var(--bm-burgundy);
-  color: #FBF8F3;
+  color: var(--bm-paper-pure);
+  border-color: var(--bm-burgundy-dark);
 }
 
-/* 木頭印章按壓感主按鈕（勃艮第深紫＋2px 實體蓋章按壓） */
+/* 視覺焦點主按鈕：較高彩度勃艮第深紫 ＋ 細緻木印按壓回饋 */
 body.mode-customer .btn-woodstamp,
 body.mode-customer #order-form button[type="submit"],
 body.mode-customer #wl-form button[type="submit"],
@@ -1443,13 +1460,13 @@ body.mode-customer #om-close {
   justify-content: center;
   gap: 6px;
   background: var(--bm-burgundy);
-  color: #FBF8F3;
-  border: 2px solid var(--bm-charcoal);
-  border-radius: 9px;
+  color: var(--bm-paper-pure);
+  border: 1.25px solid var(--bm-burgundy-dark);
+  border-radius: 8px;
   font-family: var(--font-title);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: 3px 3px 0px var(--bm-charcoal);
+  letter-spacing: 0.06em;
+  box-shadow: var(--bm-elev-stamp);
   transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s ease;
 }
 
@@ -1464,28 +1481,33 @@ body.mode-customer .btn-woodstamp:active:not(:disabled),
 body.mode-customer #order-form button[type="submit"]:active:not(:disabled),
 body.mode-customer #wl-form button[type="submit"]:active:not(:disabled),
 body.mode-customer #om-close:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px var(--bm-charcoal);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0.5px 0.5px 0px rgba(34, 31, 29, 0.72);
 }
 
 body.mode-customer .btn-woodstamp-sm {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 7px;
-  border: 1.6px solid var(--bm-charcoal);
+  border: 1.25px solid var(--bm-burgundy-dark);
   background: var(--bm-burgundy);
-  color: #FBF8F3;
+  color: var(--bm-paper-pure);
   font-size: 12px;
   font-weight: 800;
-  box-shadow: 2px 2px 0px var(--bm-charcoal);
+  letter-spacing: 0.03em;
+  box-shadow: 1.5px 1.5px 0px rgba(34, 31, 29, 0.65);
   white-space: nowrap;
 }
 
+body.mode-customer .btn-woodstamp-sm:hover:not(:disabled) {
+  background: var(--bm-burgundy-dark);
+}
+
 body.mode-customer .btn-woodstamp-sm:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 var(--bm-charcoal);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0 0 0 rgba(34, 31, 29, 0.65);
 }
 
 /* ==================== 絲滑橫移分類列 ==================== */
@@ -1501,8 +1523,8 @@ body.mode-customer .cust-cat-strip-wrap {
     top: 0;
     right: 0;
     bottom: 4px;
-    width: 24px;
-    background: linear-gradient(90deg, rgba(103, 91, 98, 0), rgba(103, 91, 98, 0.92));
+    width: 26px;
+    background: linear-gradient(90deg, rgba(70, 63, 68, 0), rgba(70, 63, 68, 0.95));
     pointer-events: none;
     z-index: 3;
   }
@@ -1520,7 +1542,7 @@ body.mode-customer .cust-cat-strip {
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
-  padding: 4px 20px 6px 2px;
+  padding: 4px 22px 6px 2px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   cursor: grab;
@@ -1539,29 +1561,31 @@ body.mode-customer .cust-cat-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
-  border-radius: 9px;
-  border: 1.8px solid var(--bm-charcoal);
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 239, 232, 0.24);
   background: var(--bm-chip);
   color: var(--bm-charcoal);
   font-size: 13px;
   font-weight: 800;
+  letter-spacing: 0.03em;
   white-space: nowrap;
   flex-shrink: 0;
   scroll-snap-align: center;
-  box-shadow: 2.5px 2.5px 0px var(--bm-charcoal);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s ease;
+  box-shadow: 0 4px 12px -6px rgba(16, 12, 14, 0.48), 0 1.5px 0 rgba(34, 31, 29, 0.25);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s ease, color 0.14s ease;
 }
 
 body.mode-customer .cust-cat-tab:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0.5px 0.5px 0px var(--bm-charcoal);
+  transform: translate(1px, 1px);
 }
 
+/* 選中分類：高焦點勃艮第深紫＋暖琥珀金邊線 */
 body.mode-customer .cust-cat-tab.is-active {
-  background: var(--bm-charcoal);
-  color: #FBF8F3;
-  box-shadow: 2.5px 2.5px 0px var(--bm-amber);
+  background: var(--bm-burgundy);
+  color: var(--bm-paper-pure);
+  border-color: var(--bm-amber);
+  box-shadow: 0 6px 16px -6px rgba(16, 12, 14, 0.6), 0 2px 0 var(--bm-amber);
 }
 
 body.mode-customer .cust-cat-badge {
@@ -1571,31 +1595,31 @@ body.mode-customer .cust-cat-badge {
   color: var(--bm-charcoal);
   font-size: 12px;
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.38;
 }
 
 /* ==================== 階段二：限量蔬果便條專區 ==================== */
 body.mode-customer .cust-limited-board {
   position: relative;
   background: var(--bm-amber-paper);
-  border: 2px solid var(--bm-charcoal);
-  border-left: 5px solid var(--bm-amber-deep);
+  border: 1.25px solid rgba(135, 79, 16, 0.34);
+  border-left: 4px solid var(--bm-amber);
   border-radius: 10px;
-  padding: 13px 12px 11px;
-  box-shadow: 4px 4px 0px var(--bm-charcoal);
-  transform: rotate(-0.35deg);
+  padding: 14px 13px 12px;
+  box-shadow: var(--bm-elev-card);
+  transform: rotate(-0.18deg);
 }
 
 body.mode-customer .cust-limited-tape {
   position: absolute;
   top: -8px;
   right: 18px;
-  width: 58px;
-  height: 14px;
-  transform: rotate(3deg);
+  width: 56px;
+  height: 13px;
+  transform: rotate(2.4deg);
   background: var(--bm-tape);
-  border-left: 1.5px dotted rgba(35, 32, 30, 0.34);
-  border-right: 1.5px dotted rgba(35, 32, 30, 0.34);
+  border-left: 1px dotted rgba(34, 31, 29, 0.28);
+  border-right: 1px dotted rgba(34, 31, 29, 0.28);
   pointer-events: none;
 }
 
@@ -1605,38 +1629,38 @@ body.mode-customer .cust-limited-item {
   justify-content: space-between;
   gap: 10px;
   background: var(--bm-card);
-  border: 1.5px solid var(--bm-charcoal);
+  border: 1px solid var(--bm-hairline);
   border-radius: 8px;
-  padding: 9px 11px;
-  box-shadow: 2px 2px 0px rgba(35, 32, 30, 0.18);
+  padding: 10px 12px;
+  box-shadow: 0 2px 6px -4px rgba(22, 18, 16, 0.22);
 }
 
-/* ==================== 階段二：商品卡片（拍立得堆疊＋明信片質感） ==================== */
+/* ==================== 階段二：商品卡片（精品拍立得堆疊＋細紙版式） ==================== */
 body.mode-customer .cust-product-card {
   position: relative;
   background: var(--bm-card);
-  border: 2px solid var(--bm-charcoal);
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 4px 4px 0px var(--bm-charcoal);
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-radius: 11px;
+  padding: 15px;
+  box-shadow: var(--bm-elev-card);
 }
 
 body.mode-customer .cust-prod-head {
   display: flex;
   align-items: flex-start;
-  gap: 13px;
+  gap: 14px;
 }
 
 body.mode-customer .cust-prod-photo-stack {
   position: relative;
-  width: 102px;
+  width: 104px;
   flex-shrink: 0;
   padding-top: 6px;
 }
 
 @media (min-width: 560px) {
   body.mode-customer .cust-prod-photo-stack {
-    width: 128px;
+    width: 130px;
   }
 }
 
@@ -1647,19 +1671,19 @@ body.mode-customer .cust-prod-photo-back {
   right: 2px;
   bottom: 2px;
   background: var(--bm-lavender);
-  border: 1.4px solid var(--bm-charcoal);
-  border-radius: 5px;
-  transform: rotate(-4deg);
+  border: 1px solid rgba(34, 31, 29, 0.22);
+  border-radius: 4px;
+  transform: rotate(-3.5deg);
 }
 
 body.mode-customer .cust-prod-polaroid {
   position: relative;
-  background: #FBF8F3;
-  border: 1.7px solid var(--bm-charcoal);
-  border-radius: 5px;
+  background: var(--bm-paper-pure);
+  border: 1.2px solid rgba(34, 31, 29, 0.34);
+  border-radius: 4px;
   padding: 4px 4px 7px;
-  transform: rotate(1.5deg);
-  box-shadow: 2.5px 2.5px 0px var(--bm-charcoal);
+  transform: rotate(1.2deg);
+  box-shadow: var(--bm-elev-polaroid);
   z-index: 2;
 }
 
@@ -1667,12 +1691,12 @@ body.mode-customer .cust-prod-tape {
   position: absolute;
   top: -2px;
   left: 50%;
-  transform: translateX(-50%) rotate(-3deg);
-  width: 40px;
-  height: 11px;
+  transform: translateX(-50%) rotate(-2.5deg);
+  width: 38px;
+  height: 10px;
   background: var(--bm-tape);
-  border-left: 1px dotted rgba(35, 32, 30, 0.34);
-  border-right: 1px dotted rgba(35, 32, 30, 0.34);
+  border-left: 1px dotted rgba(34, 31, 29, 0.28);
+  border-right: 1px dotted rgba(34, 31, 29, 0.28);
   z-index: 4;
   pointer-events: none;
 }
@@ -1680,9 +1704,9 @@ body.mode-customer .cust-prod-tape {
 body.mode-customer .cust-prod-img-frame {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 3px;
+  border-radius: 2px;
   overflow: hidden;
-  border: 1px solid #DDD2C3;
+  border: 1px solid #DFD6C8;
   background: var(--bm-sub);
   display: flex;
   align-items: center;
@@ -1702,113 +1726,127 @@ body.mode-customer .cust-prod-caption {
   text-align: center;
   color: var(--bm-moss);
   font-weight: 700;
+  letter-spacing: 0.04em;
   margin-top: 3px;
   line-height: 1.25;
 }
 
-/* 徽章 3：完熟酸甜果香（圓形手繪波浪感暖琥珀貼紙） */
+/* 徽章 3：完熟酸甜果香（文創燙金紙感貼紙，低調優雅不刺眼） */
 body.mode-customer .sticker-passion-wave {
   position: absolute;
-  bottom: -7px;
-  right: -7px;
-  padding: 3px 7px;
+  bottom: -6px;
+  right: -6px;
+  padding: 2.5px 8px;
   border-radius: 999px;
-  border: 1.6px solid var(--bm-charcoal);
-  outline: 1.5px dotted var(--bm-charcoal);
-  outline-offset: -3.5px;
-  background: var(--bm-amber);
-  color: var(--bm-charcoal);
+  border: 1px solid var(--bm-amber);
+  background: var(--bm-amber-paper);
+  color: var(--bm-burgundy);
+  font-family: var(--font-title);
   font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.03em;
   z-index: 5;
-  transform: rotate(-6deg);
-  box-shadow: 1.5px 1.5px 0px var(--bm-charcoal);
+  transform: rotate(-3.5deg);
+  box-shadow: 0 3px 8px -4px rgba(22, 18, 16, 0.34);
   white-space: nowrap;
 }
 
-/* 徽章 4：脆嫩鮮摘四季豆（長條和紙膠帶標籤） */
+/* 徽章 4：脆嫩鮮摘四季豆（墨綠褐和紙封條標籤） */
 body.mode-customer .sticker-bean-tape {
   position: absolute;
   bottom: -6px;
-  right: -7px;
-  padding: 2px 8px;
+  right: -6px;
+  padding: 2.5px 8px;
   border-radius: 3px;
-  border: 1.5px solid var(--bm-charcoal);
+  border: 1px solid rgba(60, 68, 56, 0.45);
   background: var(--bm-sub);
-  color: var(--bm-charcoal);
+  color: var(--bm-moss);
   font-family: var(--font-title);
   font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.03em;
   z-index: 5;
-  transform: rotate(-3deg);
-  box-shadow: 1.5px 1.5px 0px var(--bm-charcoal);
+  transform: rotate(-2.2deg);
+  box-shadow: 0 3px 8px -4px rgba(22, 18, 16, 0.32);
   white-space: nowrap;
 }
 
+/* 商品價格：高彩度勃艮第深紫文字＋暖琥珀金細底線（視覺焦點） */
 body.mode-customer .cust-prod-price {
   font-family: var(--font-title);
-  font-size: 1.2rem;
+  font-size: 1.24rem;
   font-weight: 800;
   color: var(--bm-burgundy);
-  border-bottom: 2.5px solid var(--bm-amber);
+  border-bottom: 2px solid var(--bm-amber);
   padding-bottom: 1px;
   line-height: 1.15;
 }
 
+/* 商品庫存小標籤：開採中為淺琥珀底＋深琥珀字，完售為勃艮第深紫 */
 body.mode-customer .cust-state-stamp {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 5px;
-  border: 1.5px solid var(--bm-charcoal);
+  border-radius: 4px;
+  border: 1px solid var(--bm-hairline);
   font-size: 12px;
   font-weight: 800;
-  transform: rotate(-2deg);
+  letter-spacing: 0.02em;
 }
 
 body.mode-customer .cust-state-stamp.open {
-  background: var(--bm-amber);
-  color: var(--bm-charcoal);
+  background: var(--bm-amber-paper);
+  color: var(--bm-amber-deep);
+  border-color: rgba(198, 139, 44, 0.65);
 }
 
 body.mode-customer .cust-state-stamp.closed {
   background: var(--bm-burgundy);
-  color: #FBF8F3;
+  color: var(--bm-paper-pure);
+  border-color: var(--bm-burgundy-dark);
+}
+
+body.mode-customer .cust-product-card .badge {
+  background: var(--bm-sub);
+  color: var(--bm-moss);
+  border: 1px solid var(--bm-dashed);
 }
 
 body.mode-customer .cust-qty-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 39px;
+  height: 39px;
   padding: 0;
-  border-radius: 8px;
-  border: 1.8px solid var(--bm-charcoal);
-  background: var(--bm-chip);
+  border-radius: 7px;
+  border: 1.25px solid var(--bm-hairline-strong);
+  background: var(--bm-paper-pure);
   color: var(--bm-charcoal);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 800;
-  box-shadow: 2.5px 2.5px 0px var(--bm-charcoal);
+  box-shadow: 1.5px 1.5px 0px rgba(34, 31, 29, 0.28);
 }
 
 body.mode-customer .cust-qty-btn.primary {
   background: var(--bm-burgundy);
-  color: #FBF8F3;
+  color: var(--bm-paper-pure);
+  border-color: var(--bm-burgundy-dark);
+  box-shadow: 1.5px 1.5px 0px rgba(34, 31, 29, 0.65);
 }
 
 body.mode-customer .cust-qty-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 0.5px 0.5px 0px var(--bm-charcoal);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0 0 0 rgba(34, 31, 29, 0.4);
 }
 
 body.mode-customer .cust-qty-btn:disabled {
-  opacity: 0.36;
+  opacity: 0.34;
   cursor: not-allowed;
 }
 
 body.mode-customer .cust-product-card .product-bullets li::before {
-  color: var(--bm-burgundy);
+  color: var(--bm-amber);
 }
 
 body.mode-customer .cust-product-card .storage-note {
@@ -1821,14 +1859,15 @@ body.mode-customer .cust-product-card .storage-note strong {
   color: var(--bm-moss);
 }
 
-/* ==================== 階段二：訂購表單（果園手寫出貨訂單簿） ==================== */
+/* ==================== 階段二：訂購表單（精品果園出貨訂單簿） ==================== */
 body.mode-customer .cust-order-ledger {
   position: relative;
   background: var(--bm-card);
-  border: 2px solid var(--bm-charcoal);
-  border-radius: 13px;
-  padding: 18px 15px;
-  box-shadow: 4px 4px 0px var(--bm-charcoal);
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-top: 3px solid var(--bm-burgundy);
+  border-radius: 11px;
+  padding: 18px 16px;
+  box-shadow: var(--bm-elev-card);
 }
 
 body.mode-customer .cust-ledger-header {
@@ -1837,32 +1876,32 @@ body.mode-customer .cust-ledger-header {
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1.5px dashed var(--bm-dashed);
+  border-bottom: 1px dashed var(--bm-dashed);
 }
 
 body.mode-customer .cust-order-ledger .surface-soft {
   background: var(--bm-sub);
-  border: 1.5px solid var(--bm-charcoal);
-  border-radius: 9px;
+  border: 1px solid var(--bm-dashed);
+  border-radius: 8px;
 }
 
 body.mode-customer .cust-order-ledger .option-box {
-  background: var(--bm-sub);
-  border: 1.5px solid var(--bm-charcoal);
+  background: var(--bm-paper-pure);
+  border: 1px solid var(--bm-dashed);
   border-radius: 8px;
 }
 
 body.mode-customer .cust-order-ledger .option-box.active {
   background: var(--bm-amber-paper);
   border-color: var(--bm-burgundy);
-  box-shadow: 2px 2px 0px var(--bm-burgundy);
+  box-shadow: 0 2px 0 rgba(120, 31, 68, 0.22);
 }
 
 body.mode-customer input[type="text"],
 body.mode-customer input[type="tel"],
 body.mode-customer select {
-  background: #FBF8F3;
-  border: 1.6px solid var(--bm-charcoal);
+  background: var(--bm-paper-pure);
+  border: 1.2px solid rgba(34, 31, 29, 0.34);
   color: var(--bm-charcoal);
   font-size: 16px;
 }
@@ -1870,48 +1909,47 @@ body.mode-customer select {
 body.mode-customer input[type="text"]:focus,
 body.mode-customer input[type="tel"]:focus,
 body.mode-customer select:focus {
-  outline: 2px solid var(--bm-burgundy);
+  outline: 2px solid rgba(120, 31, 68, 0.28);
   border-color: var(--bm-burgundy);
   background: #FFFFFF;
 }
 
 body.mode-customer #copy-bank,
 body.mode-customer #om-copy-line {
-  border: 1.5px solid var(--bm-charcoal);
-  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline-strong);
+  background: var(--bm-paper-pure);
   color: var(--bm-charcoal);
-  box-shadow: 2px 2px 0px var(--bm-charcoal);
+  box-shadow: 1.5px 1.5px 0px rgba(34, 31, 29, 0.28);
 }
 
 body.mode-customer #copy-bank:active,
 body.mode-customer #om-copy-line:active {
-  transform: translate(1.5px, 1.5px);
-  box-shadow: 0.5px 0.5px 0px var(--bm-charcoal);
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 rgba(34, 31, 29, 0.28);
 }
 
 /* ==================== 階段二：補貨小信封彈窗＆紙本撕邊收據 ==================== */
 body.mode-customer .modal-backdrop {
-  background: rgba(35, 32, 30, 0.56);
-  /* 嚴禁 backdrop-filter 毛玻璃 */
+  background: rgba(24, 20, 22, 0.62);
 }
 
 body.mode-customer .envelope-card {
   position: relative;
   background: var(--bm-card);
-  border: 2px solid var(--bm-charcoal);
-  border-radius: 12px;
-  box-shadow: 5px 5px 0px var(--bm-charcoal);
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-radius: 11px;
+  box-shadow: 0 20px 44px -16px rgba(14, 10, 12, 0.65);
   padding: 24px 18px 18px;
   overflow: visible;
 }
 
 body.mode-customer .envelope-tape {
   position: absolute;
-  top: -10px;
+  top: -9px;
   left: 50%;
-  transform: translateX(-50%) rotate(-3deg);
-  width: 96px;
-  height: 19px;
+  transform: translateX(-50%) rotate(-2.5deg);
+  width: 92px;
+  height: 17px;
   background: repeating-linear-gradient(
     -45deg,
     var(--bm-tape),
@@ -1919,8 +1957,8 @@ body.mode-customer .envelope-tape {
     var(--bm-tape-alt) 6px,
     var(--bm-tape-alt) 12px
   );
-  border-left: 1.5px dotted rgba(35, 32, 30, 0.34);
-  border-right: 1.5px dotted rgba(35, 32, 30, 0.34);
+  border-left: 1px dotted rgba(34, 31, 29, 0.28);
+  border-right: 1px dotted rgba(34, 31, 29, 0.28);
   pointer-events: none;
 }
 
@@ -1928,11 +1966,12 @@ body.mode-customer .envelope-kicker {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
-  border: 1px dashed var(--bm-moss);
+  border: 1px solid rgba(60, 68, 56, 0.45);
   background: var(--bm-sub);
   color: var(--bm-moss);
   font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 body.mode-customer .wl-ticket-group {
@@ -1944,34 +1983,36 @@ body.mode-customer .wl-ticket-group {
 body.mode-customer .wl-qty-ticket {
   min-height: 42px;
   padding: 6px 4px;
-  border-radius: 8px;
-  border: 1.6px solid var(--bm-charcoal);
-  background: var(--bm-sub);
+  border-radius: 7px;
+  border: 1px solid var(--bm-hairline-strong);
+  background: var(--bm-paper-pure);
   color: var(--bm-charcoal);
   font-size: 12px;
   font-weight: 800;
-  box-shadow: 2px 2px 0px var(--bm-charcoal);
+  box-shadow: 1.5px 1.5px 0px rgba(34, 31, 29, 0.24);
 }
 
 body.mode-customer .wl-qty-ticket:active {
-  transform: translate(1.5px, 1.5px);
-  box-shadow: 0.5px 0.5px 0px var(--bm-charcoal);
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 rgba(34, 31, 29, 0.24);
 }
 
 body.mode-customer .wl-qty-ticket.is-selected {
   background: var(--bm-burgundy);
-  color: #FBF8F3;
+  color: var(--bm-paper-pure);
+  border-color: var(--bm-burgundy-dark);
+  box-shadow: 1.5px 1.5px 0px rgba(34, 31, 29, 0.56);
 }
 
 body.mode-customer .receipt-card {
   position: relative;
   background: var(--bm-card);
-  border-left: 2px solid var(--bm-charcoal);
-  border-right: 2px solid var(--bm-charcoal);
-  border-top: 3px dashed var(--bm-charcoal);
-  border-bottom: 3px dashed var(--bm-charcoal);
+  border-left: 1.25px solid var(--bm-hairline-strong);
+  border-right: 1.25px solid var(--bm-hairline-strong);
+  border-top: 2.5px dashed var(--bm-moss);
+  border-bottom: 2.5px dashed var(--bm-moss);
   border-radius: 6px;
-  box-shadow: 5px 5px 0px var(--bm-charcoal);
+  box-shadow: 0 20px 44px -16px rgba(14, 10, 12, 0.65);
   padding: 20px 18px;
 }
 
@@ -1983,12 +2024,12 @@ body.mode-customer .receipt-head {
 }
 
 body.mode-customer .receipt-status-badge {
-  background: var(--bm-amber);
-  color: var(--bm-charcoal);
-  border: 1.5px solid var(--bm-charcoal);
+  background: var(--bm-moss);
+  color: var(--bm-paper-pure);
+  border: 1px solid var(--bm-moss);
 }
 
-/* 徽章 5：小農自產自銷 — 方形勃艮第深紫落款章 */
+/* 徽章 5：小農自產自銷 — 方形勃艮第深紫落款印章 */
 body.mode-customer .stamp-receipt-seal {
   display: inline-flex;
   align-items: center;
@@ -1997,39 +2038,38 @@ body.mode-customer .stamp-receipt-seal {
   width: 56px;
   height: 56px;
   padding: 4px;
-  border: 2px solid var(--bm-burgundy);
-  outline: 1px dashed var(--bm-burgundy);
+  border: 1.75px solid var(--bm-burgundy);
+  outline: 1px dashed rgba(120, 31, 68, 0.72);
   outline-offset: -4px;
   border-radius: 4px;
-  background: rgba(109, 35, 64, 0.08);
+  background: rgba(120, 31, 68, 0.065);
   color: var(--bm-burgundy);
   font-family: var(--font-title);
   font-size: 12px;
   font-weight: 900;
   line-height: 1.15;
-  transform: rotate(-6deg);
+  transform: rotate(-5deg);
   flex-shrink: 0;
 }
 
 body.mode-customer #om-summary {
   background: var(--bm-sub);
-  border: 1.5px dashed var(--bm-dashed);
+  border: 1px dashed var(--bm-dashed);
 }
 
 body.mode-customer #om-line-preview {
   background: var(--bm-amber-paper);
-  border: 1.5px solid var(--bm-charcoal);
+  border: 1px solid rgba(135, 79, 16, 0.34);
   color: var(--bm-charcoal);
-  box-shadow: 2px 2px 0px rgba(35, 32, 30, 0.16);
 }
 
 /* 頁尾厚紙條 */
 body.mode-customer .cust-footer {
   background: var(--bm-card);
-  border: 2px solid var(--bm-charcoal);
-  border-radius: 12px;
+  border: 1.25px solid var(--bm-hairline-strong);
+  border-radius: 11px;
   padding: 14px 16px;
-  box-shadow: 4px 4px 0px var(--bm-charcoal);
+  box-shadow: var(--bm-elev-card);
   color: var(--bm-charcoal);
 }
 

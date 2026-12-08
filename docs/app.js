@@ -583,47 +583,47 @@
 
   // ==================== 精品文創手繪 SVG（2B 極簡印章 LOGO＋全站線稿圖示） ====================
   const CUST_SVG = {
-    all: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10 L19 10 L17.5 19 C17.3 19.8 16.6 20.5 15.8 20.5 L8.2 20.5 C7.4 20.5 6.7 19.8 6.5 19 Z"/><path d="M9 10 L11.5 4.5"/><path d="M15 10 L12.5 4.5"/><path d="M3.5 10 L20.5 10"/></svg>`,
-    passionTab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#DED4DC" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="5.5" fill="#D99B38"/><circle cx="10.4" cy="10.8" r="1" fill="#23201E"/><circle cx="13.5" cy="11.2" r="1" fill="#23201E"/><circle cx="12" cy="13.8" r="1" fill="#23201E"/></svg>`,
-    beanTab: `<svg width="16" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17 C6 9, 12 5, 19 5 C17 12, 11 17, 4 17 Z" fill="#D99B38" fill-opacity="0.32" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 19 C11 13, 15 10, 21 10 C19 15, 14 19, 8 19 Z" fill="#DED4DC" fill-opacity="0.58" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10.5" cy="11" r="0.9" fill="currentColor"/><circle cx="14" cy="9" r="0.9" fill="currentColor"/></svg>`,
-    limitedTab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20 L12 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 12 C8 12, 5.5 9.5, 5.5 6 C9 6, 12 8.5, 12 12 Z" fill="#D99B38" fill-opacity="0.45" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10 C12 6.5, 15 4, 18.5 4 C18.5 7.5, 15.5 10, 12 10 Z" fill="#DED4DC" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 16 L19.8 18 L21.8 18.5 L19.8 19.3 L19 21.2 L18.2 19.3 L16.2 18.5 L18.2 18 Z" fill="#D99B38"/></svg>`,
-    leaf: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 C5 10, 11 5, 20 5 C19 14, 14 19, 5 19 Z" fill="#D99B38" fill-opacity="0.34" stroke="#3E473A" stroke-width="2" stroke-linejoin="round"/><path d="M5 19 C9 15, 13 11, 17 8" stroke="#3E473A" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    mountain: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 19 L9.5 8 L14 15 L16.8 11 L21 19 Z" fill="#DED4DC" stroke="#3E473A" stroke-width="2" stroke-linejoin="round"/><circle cx="17.5" cy="6.5" r="2.2" fill="#D99B38" stroke="#23201E" stroke-width="1.3"/></svg>`,
-    tag: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 L12 4 L20 4 L20 12 L12 20 Z" fill="#D99B38" fill-opacity="0.32" stroke="#3E473A" stroke-width="2" stroke-linejoin="round"/><circle cx="16.2" cy="7.8" r="1.4" fill="#6D2340"/></svg>`,
-    sprout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21 L12 10" stroke="#3E473A" stroke-width="2" stroke-linecap="round"/><path d="M12 12 C8 12, 5 9, 5 5 C9 5, 12 8, 12 12 Z" fill="#D99B38" fill-opacity="0.4" stroke="#23201E" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10 C12 6, 15 3, 19 3 C19 7, 16 10, 12 10 Z" fill="#DED4DC" stroke="#23201E" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
-    truck: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8F5610" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="1.5"/><path d="M14 9 L18.5 9 L21.5 12.5 L21.5 16 L14 16 Z"/><circle cx="7" cy="18" r="2" fill="#F5EFE6"/><circle cx="17.5" cy="18" r="2" fill="#F5EFE6"/></svg>`,
-    basket: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10 L19 10 L17.5 19 C17.3 19.8 16.6 20.5 15.8 20.5 L8.2 20.5 C7.4 20.5 6.7 19.8 6.5 19 Z"/><path d="M9 10 L11.5 4.5"/><path d="M15 10 L12.5 4.5"/><path d="M3.5 10 L20.5 10"/><path d="M10 14 L10 17"/><path d="M14 14 L14 17"/></svg>`,
-    bell: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8 A6 6 0 0 0 6 8 C6 14 4 16 4 16 L20 16 C20 16 18 14 18 8"/><path d="M10.3 20 A2 2 0 0 0 13.7 20"/></svg>`,
-    passionMini: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#EAE1D4" stroke="#23201E" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#D99B38"/><circle cx="10.4" cy="10.8" r="1" fill="#23201E"/><circle cx="13.5" cy="11.2" r="1" fill="#23201E"/><circle cx="12" cy="13.8" r="1" fill="#23201E"/></svg>`,
-    warn: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9B2C24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L21.5 19.5 L2.5 19.5 Z" fill="#F5EAD5"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.8" fill="#9B2C24"/></svg>`,
-    pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D2340" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 C12 21 5 14 5 9.5 A7 7 0 0 1 19 9.5 C19 14 12 21 12 21 Z" fill="#D99B38" fill-opacity="0.3"/><circle cx="12" cy="9.5" r="2.2" fill="#6D2340"/></svg>`,
-    info: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8F5610" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#F5EAD5"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.8" fill="#8F5610"/></svg>`
+    all: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10 L19 10 L17.5 19 C17.3 19.8 16.6 20.5 15.8 20.5 L8.2 20.5 C7.4 20.5 6.7 19.8 6.5 19 Z"/><path d="M9 10 L11.5 4.5"/><path d="M15 10 L12.5 4.5"/><path d="M3.5 10 L20.5 10"/></svg>`,
+    passionTab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#DDD6DA" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.4" fill="#C68B2C"/><circle cx="10.4" cy="10.8" r="1" fill="#221F1D"/><circle cx="13.5" cy="11.2" r="1" fill="#221F1D"/><circle cx="12" cy="13.8" r="1" fill="#221F1D"/></svg>`,
+    beanTab: `<svg width="16" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17 C6 9, 12 5, 19 5 C17 12, 11 17, 4 17 Z" fill="#C68B2C" fill-opacity="0.30" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M8 19 C11 13, 15 10, 21 10 C19 15, 14 19, 8 19 Z" fill="#DDD6DA" fill-opacity="0.56" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="10.5" cy="11" r="0.9" fill="currentColor"/><circle cx="14" cy="9" r="0.9" fill="currentColor"/></svg>`,
+    limitedTab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20 L12 10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 12 C8 12, 5.5 9.5, 5.5 6 C9 6, 12 8.5, 12 12 Z" fill="#C68B2C" fill-opacity="0.42" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M12 10 C12 6.5, 15 4, 18.5 4 C18.5 7.5, 15.5 10, 12 10 Z" fill="#DDD6DA" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M19 16 L19.8 18 L21.8 18.5 L19.8 19.3 L19 21.2 L18.2 19.3 L16.2 18.5 L18.2 18 Z" fill="#C68B2C"/></svg>`,
+    leaf: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 C5 10, 11 5, 20 5 C19 14, 14 19, 5 19 Z" fill="#C68B2C" fill-opacity="0.30" stroke="#3C4438" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 19 C9 15, 13 11, 17 8" stroke="#3C4438" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+    mountain: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 19 L9.5 8 L14 15 L16.8 11 L21 19 Z" fill="#DDD6DA" stroke="#3C4438" stroke-width="1.9" stroke-linejoin="round"/><circle cx="17.5" cy="6.5" r="2.2" fill="#C68B2C" stroke="#221F1D" stroke-width="1.2"/></svg>`,
+    tag: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 L12 4 L20 4 L20 12 L12 20 Z" fill="#C68B2C" fill-opacity="0.28" stroke="#3C4438" stroke-width="1.9" stroke-linejoin="round"/><circle cx="16.2" cy="7.8" r="1.4" fill="#781F44"/></svg>`,
+    sprout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21 L12 10" stroke="#3C4438" stroke-width="1.9" stroke-linecap="round"/><path d="M12 12 C8 12, 5 9, 5 5 C9 5, 12 8, 12 12 Z" fill="#C68B2C" fill-opacity="0.38" stroke="#221F1D" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10 C12 6, 15 3, 19 3 C19 7, 16 10, 12 10 Z" fill="#DDD6DA" stroke="#221F1D" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    truck: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#874F10" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="1.5"/><path d="M14 9 L18.5 9 L21.5 12.5 L21.5 16 L14 16 Z"/><circle cx="7" cy="18" r="2" fill="#F3EFE8"/><circle cx="17.5" cy="18" r="2" fill="#F3EFE8"/></svg>`,
+    basket: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10 L19 10 L17.5 19 C17.3 19.8 16.6 20.5 15.8 20.5 L8.2 20.5 C7.4 20.5 6.7 19.8 6.5 19 Z"/><path d="M9 10 L11.5 4.5"/><path d="M15 10 L12.5 4.5"/><path d="M3.5 10 L20.5 10"/><path d="M10 14 L10 17"/><path d="M14 14 L14 17"/></svg>`,
+    bell: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8 A6 6 0 0 0 6 8 C6 14 4 16 4 16 L20 16 C20 16 18 14 18 8"/><path d="M10.3 20 A2 2 0 0 0 13.7 20"/></svg>`,
+    passionMini: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#EAE3D8" stroke="#221F1D" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="#C68B2C"/><circle cx="10.4" cy="10.8" r="1" fill="#221F1D"/><circle cx="13.5" cy="11.2" r="1" fill="#221F1D"/><circle cx="12" cy="13.8" r="1" fill="#221F1D"/></svg>`,
+    warn: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#942824" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L21.5 19.5 L2.5 19.5 Z" fill="#F4E9D6"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.8" fill="#942824"/></svg>`,
+    pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#781F44" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 C12 21 5 14 5 9.5 A7 7 0 0 1 19 9.5 C19 14 12 21 12 21 Z" fill="#C68B2C" fill-opacity="0.28"/><circle cx="12" cy="9.5" r="2.2" fill="#781F44"/></svg>`,
+    info: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#874F10" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#F4E9D6"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.8" fill="#874F10"/></svg>`
   };
 
   /* 2B 極簡日系小農印章 LOGO SVG：一筆山峰稜線 ＋ 有機百香果單果外框 */
   function renderMinimalLogoSvg() {
     return `
       <svg viewBox="0 0 120 112" fill="none" role="img" aria-label="峰之莊園極簡印章 LOGO">
-        <rect width="120" height="112" fill="#F5EFE6"/>
+        <rect width="120" height="112" fill="#F3EFE8"/>
         <!-- 暖琥珀晨光小日輪 -->
-        <circle cx="91" cy="26" r="10" fill="#D99B38" fill-opacity="0.24"/>
-        <circle cx="91" cy="26" r="5" fill="#D99B38" stroke="#23201E" stroke-width="1.3"/>
+        <circle cx="91" cy="26" r="10" fill="#C68B2C" fill-opacity="0.20"/>
+        <circle cx="91" cy="26" r="5" fill="#C68B2C" stroke="#221F1D" stroke-width="1.2"/>
         <!-- 單筆舒展東勢半山腰稜線 -->
-        <path d="M8 78 Q34 36 58 64 Q80 42 112 72" fill="#DED4DC" fill-opacity="0.52"/>
-        <path d="M8 78 Q34 36 58 64 Q80 42 112 72" stroke="#3E473A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M16 90 Q60 80 106 88" stroke="#C6BBAE" stroke-width="1.3" stroke-dasharray="3 3" stroke-linecap="round"/>
+        <path d="M8 78 Q34 36 58 64 Q80 42 112 72" fill="#DDD6DA" fill-opacity="0.52"/>
+        <path d="M8 78 Q34 36 58 64 Q80 42 112 72" stroke="#3C4438" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 90 Q60 80 106 88" stroke="#C8BFB2" stroke-width="1.25" stroke-dasharray="3 3" stroke-linecap="round"/>
         <!-- 單顆有機手繪百香果（勃艮第深紫實色套色＋炭黑線＋極簡葉片與籽粒點綴） -->
         <g transform="translate(36 28)">
-          <path d="M24 12 C38 11, 47 22, 46 37 C45 50, 35 58, 23 58 C10 58, 2 49, 3 34 C4 20, 13 13, 24 12 Z" fill="#6D2340" fill-opacity="0.16" transform="translate(2.5 2.5)"/>
-          <path d="M24 12 C38 11, 47 22, 46 37 C45 50, 35 58, 23 58 C10 58, 2 49, 3 34 C4 20, 13 13, 24 12 Z" fill="#F5EFE6" stroke="#23201E" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M24 12 C38 11, 47 22, 46 37 C45 50, 35 58, 23 58 C10 58, 2 49, 3 34 C4 20, 13 13, 24 12 Z" fill="#781F44" fill-opacity="0.16" transform="translate(2.5 2.5)"/>
+          <path d="M24 12 C38 11, 47 22, 46 37 C45 50, 35 58, 23 58 C10 58, 2 49, 3 34 C4 20, 13 13, 24 12 Z" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.95" stroke-linejoin="round"/>
           <!-- 果蒂捲鬚與極簡葉片 -->
-          <path d="M24 12 C24 6, 30 3, 35 6" stroke="#3E473A" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M23 12 C14 7, 9 11, 13 16 C16 18, 21 15, 23 12 Z" fill="#3E473A" stroke="#23201E" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M24 12 C24 6, 30 3, 35 6" stroke="#3C4438" stroke-width="1.75" stroke-linecap="round"/>
+          <path d="M23 12 C14 7, 9 11, 13 16 C16 18, 21 15, 23 12 Z" fill="#3C4438" stroke="#221F1D" stroke-width="1.2" stroke-linejoin="round"/>
           <!-- 內含留白切面感：暖琥珀中心與三顆籽粒 -->
-          <circle cx="24" cy="36" r="11.5" fill="#D99B38" fill-opacity="0.88" stroke="#6D2340" stroke-width="1.5"/>
-          <circle cx="21" cy="34" r="1.4" fill="#23201E"/>
-          <circle cx="27" cy="34.5" r="1.4" fill="#23201E"/>
-          <circle cx="24" cy="40" r="1.4" fill="#23201E"/>
+          <circle cx="24" cy="36" r="11.5" fill="#C68B2C" fill-opacity="0.88" stroke="#781F44" stroke-width="1.45"/>
+          <circle cx="21" cy="34" r="1.4" fill="#221F1D"/>
+          <circle cx="27" cy="34.5" r="1.4" fill="#221F1D"/>
+          <circle cx="24" cy="40" r="1.4" fill="#221F1D"/>
         </g>
       </svg>
     `;
@@ -633,15 +633,15 @@
     return `
       <svg class="cust-vine-corner" viewBox="0 0 110 78" fill="none" aria-hidden="true">
         <g class="cust-vine-sway">
-          <path d="M106 4 C86 14, 70 24, 46 28" stroke="#3E473A" stroke-width="2" stroke-linecap="round"/>
-          <path d="M84 15 C88 32, 94 46, 88 64" stroke="#3E473A" stroke-width="1.7" stroke-linecap="round"/>
-          <path d="M62 24 C56 36, 62 45, 70 43 C76 41, 74 34, 67 36" stroke="#3E473A" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M106 4 C86 14, 70 24, 46 28" stroke="#3C4438" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M84 15 C88 32, 94 46, 88 64" stroke="#3C4438" stroke-width="1.55" stroke-linecap="round"/>
+          <path d="M62 24 C56 36, 62 45, 70 43 C76 41, 74 34, 67 36" stroke="#3C4438" stroke-width="1.4" stroke-linecap="round"/>
           <g transform="translate(64 6) rotate(12)">
-            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" fill="#DED4DC" fill-opacity="0.72" transform="translate(2 1.5)"/>
-            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" stroke="#23201E" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" fill="#DDD6DA" fill-opacity="0.72" transform="translate(2 1.5)"/>
+            <path d="M10 14 C2 10, 0 4, 6 2 C10 0, 14 6, 15 9 C17 3, 21 0, 26 4 C30 8, 25 14, 20 15 C26 16, 29 21, 25 25 C21 28, 15 24, 14 19 C11 23, 5 25, 3 20 C1 16, 5 14, 10 14 Z" stroke="#221F1D" stroke-width="1.3" stroke-linejoin="round"/>
           </g>
-          <circle cx="88" cy="52" r="9" fill="#F5EFE6" stroke="#23201E" stroke-width="1.4" stroke-dasharray="2.5 2"/>
-          <circle cx="88" cy="52" r="4" fill="#D99B38" stroke="#6D2340" stroke-width="1.2"/>
+          <circle cx="88" cy="52" r="9" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+          <circle cx="88" cy="52" r="4" fill="#C68B2C" stroke="#781F44" stroke-width="1.2"/>
         </g>
       </svg>
     `;
@@ -660,13 +660,13 @@
           </mask>
         </defs>
         <g mask="url(#cust-postage-mask)">
-          <rect x="3" y="3" width="66" height="66" fill="#F5EFE6"/>
-          <rect x="3" y="3" width="66" height="66" stroke="#6D2340" stroke-width="2"/>
-          <rect x="9" y="9" width="54" height="54" fill="#EAE1D4" stroke="#6D2340" stroke-width="1.3"/>
-          <circle cx="36" cy="21" r="5" fill="#6D2340"/>
-          <circle cx="36" cy="21" r="3.4" fill="#D99B38"/>
-          <text x="36" y="39" text-anchor="middle" fill="#23201E" font-size="12" font-weight="800">果園</text>
-          <text x="36" y="55" text-anchor="middle" fill="#6D2340" font-size="12.5" font-weight="900">直送</text>
+          <rect x="3" y="3" width="66" height="66" fill="#F3EFE8"/>
+          <rect x="3" y="3" width="66" height="66" stroke="#781F44" stroke-width="1.8"/>
+          <rect x="9" y="9" width="54" height="54" fill="#EAE3D8" stroke="#781F44" stroke-width="1.15"/>
+          <circle cx="36" cy="21" r="5" fill="#781F44"/>
+          <circle cx="36" cy="21" r="3.4" fill="#C68B2C"/>
+          <text x="36" y="39" text-anchor="middle" fill="#221F1D" font-size="12" font-weight="800">果園</text>
+          <text x="36" y="55" text-anchor="middle" fill="#781F44" font-size="12.5" font-weight="900">直送</text>
         </g>
       </svg>
     `;
@@ -676,26 +676,26 @@
     if (crop === '四季豆') {
       return `
         <svg viewBox="0 0 100 74" fill="none" aria-hidden="true">
-          <rect width="100" height="74" fill="#EAE1D4"/>
-          <path d="M16 56 C24 30, 44 16, 74 14 C64 38, 44 54, 16 56 Z" fill="#3E473A" fill-opacity="0.22" stroke="#23201E" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M28 60 C38 38, 56 26, 84 24 C74 46, 56 58, 28 60 Z" fill="#D99B38" fill-opacity="0.28" stroke="#23201E" stroke-width="1.8" stroke-linejoin="round"/>
-          <circle cx="42" cy="33" r="3" fill="#F5EFE6" stroke="#23201E" stroke-width="1.2"/>
-          <circle cx="53" cy="26" r="3" fill="#F5EFE6" stroke="#23201E" stroke-width="1.2"/>
-          <circle cx="64" cy="21" r="2.8" fill="#F5EFE6" stroke="#23201E" stroke-width="1.2"/>
+          <rect width="100" height="74" fill="#EAE3D8"/>
+          <path d="M16 56 C24 30, 44 16, 74 14 C64 38, 44 54, 16 56 Z" fill="#3C4438" fill-opacity="0.22" stroke="#221F1D" stroke-width="1.65" stroke-linejoin="round"/>
+          <path d="M28 60 C38 38, 56 26, 84 24 C74 46, 56 58, 28 60 Z" fill="#C68B2C" fill-opacity="0.26" stroke="#221F1D" stroke-width="1.65" stroke-linejoin="round"/>
+          <circle cx="42" cy="33" r="3" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.1"/>
+          <circle cx="53" cy="26" r="3" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.1"/>
+          <circle cx="64" cy="21" r="2.8" fill="#F3EFE8" stroke="#221F1D" stroke-width="1.1"/>
         </svg>
       `;
     }
     return `
       <svg viewBox="0 0 100 74" fill="none" aria-hidden="true">
-        <rect width="100" height="74" fill="#EAE1D4"/>
-        <ellipse cx="38" cy="36" rx="18" ry="20" fill="#6D2340" stroke="#23201E" stroke-width="1.8"/>
-        <path d="M30 25 C32 22, 37 21, 41 22" stroke="#F5EFE6" stroke-width="1.8" stroke-linecap="round"/>
-        <circle cx="63" cy="41" r="18" fill="#6D2340" stroke="#23201E" stroke-width="1.8"/>
-        <circle cx="63" cy="41" r="14" fill="#F5EFE6"/>
-        <circle cx="63" cy="41" r="11.2" fill="#D99B38"/>
-        <circle cx="59" cy="38" r="1.4" fill="#23201E"/><circle cx="66" cy="37" r="1.4" fill="#23201E"/>
-        <circle cx="63" cy="43" r="1.4" fill="#23201E"/><circle cx="59" cy="46" r="1.3" fill="#23201E"/>
-        <circle cx="67" cy="46" r="1.3" fill="#23201E"/>
+        <rect width="100" height="74" fill="#EAE3D8"/>
+        <ellipse cx="38" cy="36" rx="18" ry="20" fill="#781F44" stroke="#221F1D" stroke-width="1.65"/>
+        <path d="M30 25 C32 22, 37 21, 41 22" stroke="#F3EFE8" stroke-width="1.65" stroke-linecap="round"/>
+        <circle cx="63" cy="41" r="18" fill="#781F44" stroke="#221F1D" stroke-width="1.65"/>
+        <circle cx="63" cy="41" r="14" fill="#F3EFE8"/>
+        <circle cx="63" cy="41" r="11.2" fill="#C68B2C"/>
+        <circle cx="59" cy="38" r="1.4" fill="#221F1D"/><circle cx="66" cy="37" r="1.4" fill="#221F1D"/>
+        <circle cx="63" cy="43" r="1.4" fill="#221F1D"/><circle cx="59" cy="46" r="1.3" fill="#221F1D"/>
+        <circle cx="67" cy="46" r="1.3" fill="#221F1D"/>
       </svg>
     `;
   }
@@ -767,8 +767,8 @@
                       <div class="cust-logo-caption">東勢・峰之莊園</div>
                     </div>
                     <svg class="cust-logo-tendril" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                      <path d="M4 7 C13 9, 19 16, 15 22 C12 25, 8 21, 11 18 C14 15, 22 20, 26 27" stroke="#3E473A" stroke-width="1.6" stroke-linecap="round"/>
-                      <circle cx="25" cy="25" r="4" fill="#D99B38" stroke="#23201E" stroke-width="1.3"/>
+                      <path d="M4 7 C13 9, 19 16, 15 22 C12 25, 8 21, 11 18 C14 15, 22 20, 26 27" stroke="#3C4438" stroke-width="1.5" stroke-linecap="round"/>
+                      <circle cx="25" cy="25" r="3.8" fill="#C68B2C" stroke="#221F1D" stroke-width="1.15"/>
                     </svg>
                   </div>
                 </div>
