@@ -69,6 +69,61 @@
       .replace(/"/g, '&quot;');
   }
 
+  // 台灣手機 10 碼防掉前導 0（相容 Google 試算表舊數字格式 9xxxxxxxx 自動補回 09xxxxxxxx）
+  function formatDisplayPhone(raw) {
+    let s = String(raw ?? '').trim().replace(/^'+/, '');
+    if (!s) return '';
+    const digits = s.replace(/[\s\-()（）]/g, '');
+    if (/^9\d{8}$/.test(digits)) {
+      return s.startsWith('9') ? `0${s}` : `0${digits}`;
+    }
+    if (/^09\d{8}$/.test(digits)) {
+      return s;
+    }
+    return s;
+  }
+
+  function formatLast5Display(raw) {
+    const s = String(raw ?? '').trim().replace(/^'+/, '');
+    if (!s) return '';
+    if (/^\d{1,5}$/.test(s)) return s.padStart(5, '0');
+    return s;
+  }
+
+  // 自動偵測裝置螢幕比例與動態視窗高度（支援短手機、橫向手機、平板與寬螢幕）
+  let viewportRaf = 0;
+  function syncViewportMetrics() {
+    const vv = window.visualViewport;
+    const w = Math.round(vv ? vv.width : window.innerWidth);
+    const h = Math.round(vv ? vv.height : window.innerHeight);
+    if (h > 0) {
+      document.documentElement.style.setProperty('--app-h', `${h}px`);
+    }
+    let bucket = 'mobile';
+    if (w > h && h <= 540) bucket = 'landscape';
+    else if (h <= 680 && w < 900) bucket = 'compact';
+    else if (w >= 1180) bucket = 'wide';
+    else if (w >= 900) bucket = 'desktop';
+    else if (w >= 640) bucket = 'tablet';
+    document.documentElement.dataset.viewport = bucket;
+  }
+
+  function initViewportWatcher() {
+    syncViewportMetrics();
+    const schedule = () => {
+      if (viewportRaf) return;
+      viewportRaf = requestAnimationFrame(() => {
+        viewportRaf = 0;
+        syncViewportMetrics();
+      });
+    };
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('orientationchange', schedule, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', schedule, { passive: true });
+    }
+  }
+
   // 商店標題自動優雅分行（如「峰之莊園《百香果、四季豆自產自銷》」分為兩行，手機不生硬斷字）
   function renderShopTitleHtml(rawName) {
     const text = String(rawName || '峰之莊園').trim();
@@ -395,16 +450,18 @@
       const id = `FM-DEMO-${String(store.orders.length + 1).padStart(3, '0')}`;
       const itemsText = items.map(i => `${i.name} × ${i.qty}`).join('、');
 
+      const normalizedPhone = formatDisplayPhone(payload.phone);
+      const normalizedLast5 = formatLast5Display(payload.last5);
       store.orders.unshift({
         id, createdAt: `今日 ${nowHM}`, shipDate: sched.shipDate, shipBatchLabel: sched.label,
-        customerName: payload.customerName, phone: payload.phone, items,
+        customerName: payload.customerName, phone: normalizedPhone, items,
         shippingType: payload.shippingType, shippingLabel: rule.label, address: payload.address,
-        paymentMethod: payload.paymentMethod, last5: payload.last5 || '',
+        paymentMethod: payload.paymentMethod, last5: normalizedLast5,
         paymentVerified: payload.paymentMethod === 'cash',
         subtotal, shippingFee, total, status: 'pending', note: payload.note || ''
       });
       const linePreview = `【${store.shop.name}｜訂單確認 ${id}】\n${payload.customerName} 您好！\n訂購品項：${itemsText}\n配送方式：${rule.label}\n預計批次：${sched.label}\n總金額：NT$${total}`;
-      store.lineLogs.unshift({ id: `LOG-${Date.now()}`, time: `今日 ${nowHM}`, type: 'order', target: `${payload.customerName}（${payload.phone}）`, content: linePreview, status: 'DRY_RUN' });
+      store.lineLogs.unshift({ id: `LOG-${Date.now()}`, time: `今日 ${nowHM}`, type: 'order', target: `${payload.customerName}（${normalizedPhone}）`, content: linePreview, status: 'DRY_RUN' });
       saveDemoStore(store);
       return { ok: true, order: { id, shipBatchLabel: sched.label, subtotal, shippingFee, total, itemsText, linePreview } };
     }
@@ -413,7 +470,7 @@
       const p = store.products.find(x => x.id === payload.productId);
       store.waitlist.unshift({
         id: `WL-${Date.now()}`, createdAt: `今日 ${nowHM}`, productId: payload.productId,
-        productName: p ? p.name : payload.productId, name: payload.name, phone: payload.phone, qty: payload.qty || 1, notified: false
+        productName: p ? p.name : payload.productId, name: payload.name, phone: formatDisplayPhone(payload.phone), qty: payload.qty || 1, notified: false
       });
       saveDemoStore(store);
       return { ok: true };
@@ -665,7 +722,11 @@
     note: `<svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 H8 L19 9 L15 5 L4 16 Z"/><line x1="13" y1="7" x2="17" y2="11"/></svg>`,
     bell: `<svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8 A6 6 0 0 0 6 8 C6 14 4 16 4 16 L20 16 C20 16 18 14 18 8"/><path d="M10.3 20 A2 2 0 0 0 13.7 20"/></svg>`,
     warn: `<svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="var(--retro-red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L21.5 19.5 L2.5 19.5 Z" fill="#FFF4F3"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.9" fill="var(--retro-red)"/></svg>`,
-    check: `<svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`
+    warnCurrent: `<svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L21.5 19.5 L2.5 19.5 Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor"/></svg>`,
+    check: `<svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+    checkSm: `<svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+    box: `<svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 L12 3 L3 8 V16 L12 21 L21 16 Z"/><polyline points="3 8 12 13 21 8"/><line x1="12" y1="13" x2="12" y2="21"/></svg>`,
+    clipboard: `<svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4 V2.5 H15 V4"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="14" x2="15.5" y2="14"/></svg>`
   };
 
   function renderProductPlaceholderSvg(crop) {
@@ -803,7 +864,7 @@
 
     r3Scene = R3_SCENES.ENTERING_ORCHARD;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 300 : 1000;
+    const dur = r3ReducedMotionQuery.matches ? 300 : 780;
     await r3WaitAnimation(orchardEl, dur);
 
     r3Scene = R3_SCENES.ORCHARD;
@@ -817,7 +878,7 @@
 
     r3Scene = R3_SCENES.RETURNING_STOREFRONT;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 300 : 600;
+    const dur = r3ReducedMotionQuery.matches ? 300 : 520;
     await r3WaitAnimation(storefrontEl, dur);
 
     if (scrollEl) scrollEl.scrollTop = 0;
@@ -1290,7 +1351,7 @@
       <section class="card stack-sm" style="border-color:var(--primary);border-width:1.5px;">
         <div class="row-between">
           <div class="row" style="gap:8px;">
-            <strong class="title-md">📋 今日產量回報狀態</strong>
+            <strong class="title-md inline-icon-label">${CUST_SVG.clipboard}<span>今日產量回報狀態</span></strong>
             <span class="badge badge-primary">${escapeHtml(todayLabel)}</span>
           </div>
           <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
@@ -1367,7 +1428,7 @@
         </div>
 
         <button type="button" id="btn-dad-save" class="btn-primary btn-dad btn-full" ${busy || changes.length === 0 ? 'disabled' : ''}>
-          ${busy ? '儲存中...' : changes.length > 0 ? `✔ 確認儲存今日產量（${changes.map(c => `${c.p.crop}${c.diff > 0 ? '+' + c.diff : c.diff}`).join('、')}）` : '已同步（點上方 − / + 調整今日產量）'}
+          ${busy ? '儲存中...' : changes.length > 0 ? `<span class="inline-icon-label">${CUST_SVG.check}<span>確認儲存今日產量（${changes.map(c => `${c.p.crop}${c.diff > 0 ? '+' + c.diff : c.diff}`).join('、')}）</span></span>` : '已同步（點上方 − / + 調整今日產量）'}
         </button>
 
         ${latestUndoable ? (() => {
@@ -1413,15 +1474,16 @@
 
                 ${isConfirming ? `
                   <div class="dad-confirm-bar">
-                    <div class="text-sm" style="font-weight:800;color:var(--danger);">
-                      ${confirmMode === 'zero'
-                        ? `⚠ 確定將「${escapeHtml(p.name)}」總庫存歸零（一次扣 ${p.stock} ${p.unit}）？`
-                        : `⚠ 確定從「${escapeHtml(p.name)}」總庫存扣 1 ${p.unit}？（總庫存 ${p.stock} → ${Math.max(0, p.stock - 1)} ${p.unit}）`}
+                    <div class="text-sm inline-icon-label" style="font-weight:800;color:var(--danger);">
+                      ${CUST_SVG.warnCurrent}
+                      <span>${confirmMode === 'zero'
+                        ? `確定將「${escapeHtml(p.name)}」總庫存歸零（一次扣 ${p.stock} ${p.unit}）？`
+                        : `確定從「${escapeHtml(p.name)}」總庫存扣 1 ${p.unit}？（總庫存 ${p.stock} → ${Math.max(0, p.stock - 1)} ${p.unit}）`}</span>
                     </div>
                     <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;">
                       <button type="button" id="btn-cancel-deduct" class="btn-md">取消</button>
                       <button type="button" data-confirm-deduct="${p.id}" data-mode="${confirmMode}" class="btn-confirm-deduct btn-danger btn-md" ${busy ? 'disabled' : ''}>
-                        ${busy ? '處理中...' : confirmMode === 'zero' ? '✔ 確定歸零' : '✔ 確定扣 1'}
+                        ${busy ? '處理中...' : `<span class="inline-icon-label">${CUST_SVG.checkSm}<span>${confirmMode === 'zero' ? '確定歸零' : '確定扣 1'}</span></span>`}
                       </button>
                     </div>
                   </div>
@@ -1433,7 +1495,10 @@
 
         <hr class="divider" />
         <div>
-          <button type="button" id="toggle-history" class="btn-sm">${showHarvestHistory ? '▼' : '▶'} 檢視採收與扣數紀錄（${sortedDates.length} 天）</button>
+          <button type="button" id="toggle-history" class="btn-sm inline-icon-label">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${showHarvestHistory ? '<polyline points="6 9 12 15 18 9"/>' : '<polyline points="9 6 15 12 9 18"/>'}</svg>
+            <span>檢視採收與扣數紀錄（${sortedDates.length} 天）</span>
+          </button>
           ${showHarvestHistory && sortedDates.length > 0 ? `
             <div class="stack-sm" style="margin-top:10px;">
               ${sortedDates.map(dk => {
@@ -1513,7 +1578,7 @@
             </div>
 
             <button type="button" id="btn-add-limited" class="btn-primary btn-dad btn-full" ${busy ? 'disabled' : ''}>
-              ${busy ? '上架處理中...' : '✔ 立即上架到「限量蔬果」區'}
+              ${busy ? '上架處理中...' : `<span class="inline-icon-label">${CUST_SVG.check}<span>立即上架到「限量蔬果」區</span></span>`}
             </button>
           </div>
         ` : ''}
@@ -1542,13 +1607,14 @@
 
                   ${isConfirmingArch ? `
                     <div class="dad-confirm-bar">
-                      <div class="text-sm" style="font-weight:800;color:var(--danger);">
-                        ⚠ 確定將「${escapeHtml(lp.name)}」從網站下架？（試算表資料會保留，不會刪除歷史訂單）
+                      <div class="text-sm inline-icon-label" style="font-weight:800;color:var(--danger);">
+                        ${CUST_SVG.warnCurrent}
+                        <span>確定將「${escapeHtml(lp.name)}」從網站下架？（試算表資料會保留，不會刪除歷史訂單）</span>
                       </div>
                       <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;">
                         <button type="button" id="btn-cancel-archive" class="btn-md">取消</button>
                         <button type="button" data-confirm-archive="${lp.id}" class="btn-confirm-archive btn-danger btn-md" ${busy ? 'disabled' : ''}>
-                          ${busy ? '下架中...' : '✔ 確定下架'}
+                          ${busy ? '下架中...' : `<span class="inline-icon-label">${CUST_SVG.checkSm}<span>確定下架</span></span>`}
                         </button>
                       </div>
                     </div>
@@ -1566,7 +1632,7 @@
     const renderOrdersTab = () => `
       <section class="card stack-md">
         <div class="row-between">
-          <h1 class="title-lg">📦 訂單明細專區</h1>
+          <h1 class="title-lg inline-icon-label">${CUST_SVG.box}<span>訂單明細專區</span></h1>
           <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
         </div>
 
@@ -1582,7 +1648,7 @@
         ${dadOrderSubTab === 'pending' ? `
           ${pendingSummaryList.length > 0 ? `
             <div class="surface-soft stack-sm" style="gap:6px;background:#edf5ef;border-color:#bdd9c6;">
-              <div class="text-sm" style="font-weight:800;color:var(--primary);">📋 所有待出貨商品總計（備貨用）</div>
+              <div class="text-sm inline-icon-label" style="font-weight:800;color:var(--primary);">${CUST_SVG.clipboard}<span>所有待出貨商品總計（備貨用）</span></div>
               <div class="stack-sm" style="gap:4px;">
                 ${pendingSummaryList.map(s => `
                   <div class="row-between text-sm">
@@ -1600,7 +1666,10 @@
             </div>
           ` : `
             <div class="stack-md">
-              ${pending.map(o => `
+              ${pending.map(o => {
+                const phoneText = formatDisplayPhone(o.phone);
+                const last5Text = formatLast5Display(o.last5);
+                return `
                 <article class="surface-soft stack-sm" style="border-width:1.5px;">
                   <!-- 訂購人資訊 -->
                   <div class="row-between" style="align-items:flex-start;">
@@ -1610,7 +1679,7 @@
                         <strong class="title-lg">${escapeHtml(o.customerName)}</strong>
                       </div>
                       <div class="text-sm">
-                        電話：<a class="dad-phone-link tabular" href="tel:${escapeHtml(String(o.phone || '').replace(/[^\d+]/g, ''))}">${escapeHtml(o.phone)}</a>
+                        電話：<a class="dad-phone-link tabular" href="tel:${escapeHtml(phoneText.replace(/[^\d+]/g, ''))}">${escapeHtml(phoneText)}</a>
                       </div>
                       <div class="text-xs muted tabular">${escapeHtml(o.id)} ・ ${escapeHtml(o.shipBatchLabel || '')}</div>
                     </div>
@@ -1618,8 +1687,8 @@
                       ${o.paymentMethod === 'cash'
                         ? `<span class="badge">收現 ${formatNT(o.total)}</span>`
                         : o.paymentVerified
-                          ? `<span class="badge badge-success">✔ 已收款</span>`
-                          : `<span class="badge badge-warning">待對帳（${escapeHtml(o.last5 || '未填')}）</span>`}
+                          ? `<span class="badge badge-success inline-icon-label">${CUST_SVG.checkSm}<span>已收款</span></span>`
+                          : `<span class="badge badge-warning">待對帳（${escapeHtml(last5Text || '未填')}）</span>`}
                     </div>
                   </div>
 
@@ -1646,7 +1715,7 @@
                   <div class="text-sm stack-sm" style="gap:6px;">
                     <div class="row-between" style="align-items:flex-start;">
                       <span style="flex:1;min-width:180px;"><strong>${escapeHtml(o.shippingLabel)}</strong>：${escapeHtml(o.address)}</span>
-                      <button type="button" data-copy-addr="${escapeHtml(`${o.customerName} ${o.phone} ${o.address}`)}" class="btn-copy-addr btn-sm" style="flex-shrink:0;">複製寄件</button>
+                      <button type="button" data-copy-addr="${escapeHtml(`${o.customerName} ${phoneText} ${o.address}`)}" class="btn-copy-addr btn-sm" style="flex-shrink:0;">複製寄件</button>
                     </div>
                     ${o.note ? `<div class="seasonal-note" style="padding:6px 10px;"><strong>客人備註：</strong>${escapeHtml(o.note)}</div>` : ''}
                   </div>
@@ -1664,12 +1733,13 @@
 
                   <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;">
                     ${o.status === 'pending'
-                      ? `<button type="button" data-pack="${o.id}" class="btn-pack btn-dad" ${busy ? 'disabled' : ''}>📦 已裝箱</button>`
-                      : `<button type="button" class="btn-soft btn-dad" disabled>✔ 已裝箱完成</button>`}
-                    <button type="button" data-ship="${o.id}" class="btn-ship btn-success btn-dad" ${busy ? 'disabled' : ''}>🚚 已出貨</button>
+                      ? `<button type="button" data-pack="${o.id}" class="btn-pack btn-dad" ${busy ? 'disabled' : ''}><span class="inline-icon-label">${CUST_SVG.box}<span>已裝箱</span></span></button>`
+                      : `<button type="button" class="btn-soft btn-dad" disabled><span class="inline-icon-label">${CUST_SVG.checkSm}<span>已裝箱完成</span></span></button>`}
+                    <button type="button" data-ship="${o.id}" class="btn-ship btn-success btn-dad" ${busy ? 'disabled' : ''}><span class="inline-icon-label">${CUST_SVG.truck}<span>已出貨</span></span></button>
                   </div>
                 </article>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           `}
         ` : `
@@ -1677,14 +1747,16 @@
             <div class="surface-soft text-sm muted" style="text-align:center;padding:28px;">尚無已完成出貨的訂單</div>
           ` : `
             <div class="stack-sm">
-              ${shipped.map(o => `
+              ${shipped.map(o => {
+                const phoneText = formatDisplayPhone(o.phone);
+                return `
                 <article class="surface-soft stack-sm text-sm" style="gap:6px;">
                   <div class="row-between">
                     <div>
                       <strong class="title-md">${escapeHtml(o.customerName)}</strong>
-                      <span class="text-xs muted tabular" style="margin-left:6px;">${escapeHtml(o.phone)}</span>
+                      <span class="text-xs muted tabular" style="margin-left:6px;">${escapeHtml(phoneText)}</span>
                     </div>
-                    <span class="badge badge-success">✔ 已出貨</span>
+                    <span class="badge badge-success inline-icon-label">${CUST_SVG.checkSm}<span>已出貨</span></span>
                   </div>
                   <div class="text-xs muted tabular">${escapeHtml(o.id)} ・ ${escapeHtml(o.shippingLabel)} ・ ${formatNT(o.total)}</div>
                   <div class="card" style="padding:8px 10px;">
@@ -1692,7 +1764,8 @@
                   </div>
                   ${o.trackingInfo ? `<div class="text-xs muted">配送資訊：${escapeHtml(o.trackingInfo)}</div>` : ''}
                 </article>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           `}
         `}
@@ -1705,7 +1778,7 @@
         <section class="card stack-md">
           <div class="row-between">
             <div>
-              <h1 class="title-lg">🏷 調整今日價格</h1>
+              <h1 class="title-lg inline-icon-label">${CUST_SVG.tag}<span>調整今日價格</span></h1>
               <p class="text-xs muted">依市場行情隨時調整，儲存後公開網頁立即更新。</p>
             </div>
             <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
@@ -1734,12 +1807,12 @@
           </div>
 
           <button type="button" id="btn-save-prices" class="btn-primary btn-dad btn-full" ${busy || !priceChanged ? 'disabled' : ''}>
-            ${busy ? '儲存中...' : priceChanged ? '✔ 確認更新網站價格' : '價格已同步'}
+            ${busy ? '儲存中...' : priceChanged ? `<span class="inline-icon-label">${CUST_SVG.check}<span>確認更新網站價格</span></span>` : '價格已同步'}
           </button>
         </section>
 
         <section class="card stack-md">
-          <h2 class="title-lg">🚚 配送資訊與運費設定</h2>
+          <h2 class="title-lg inline-icon-label">${CUST_SVG.truck}<span>配送資訊與運費設定</span></h2>
           <form id="dad-shipping-form" class="stack-sm">
             <div class="grid-2">
               <div>
@@ -1768,7 +1841,7 @@
               <input id="ship-notice" type="text" value="${escapeHtml(data.shop.shippingNotice || '')}" placeholder="例：週日黑貓休配，順延週一寄出" />
             </div>
             <button type="submit" class="btn-primary btn-dad btn-full" ${busy ? 'disabled' : ''}>
-              ${busy ? '儲存中...' : '✔ 儲存配送與運費設定'}
+              ${busy ? '儲存中...' : `<span class="inline-icon-label">${CUST_SVG.check}<span>儲存配送與運費設定</span></span>`}
             </button>
           </form>
         </section>
@@ -1780,16 +1853,16 @@
         <!-- 專屬分頁導覽列（手機固定頂部，一鍵切換產量／訂單明細／價格配送） -->
         <nav class="dad-tabs" aria-label="峰爸工作台分頁">
           <button type="button" data-dad-tab="harvest" class="dad-tab-btn ${dadTab === 'harvest' ? 'active' : ''}">
-            <span>🌿 產量庫存</span>
+            <span class="inline-icon-label">${CUST_SVG.leaf}<span>產量庫存</span></span>
           </button>
           <button type="button" data-dad-tab="orders" class="dad-tab-btn ${dadTab === 'orders' ? 'active' : ''}">
             <span class="row" style="gap:4px;justify-content:center;">
-              <span>📦 訂單明細</span>
+              <span class="inline-icon-label">${CUST_SVG.box}<span>訂單明細</span></span>
               ${pending.length > 0 ? `<span class="dad-tab-badge tabular">${pending.length}</span>` : ''}
             </span>
           </button>
           <button type="button" data-dad-tab="settings" class="dad-tab-btn ${dadTab === 'settings' ? 'active' : ''}">
-            <span>🏷 價格配送</span>
+            <span class="inline-icon-label">${CUST_SVG.tag}<span>價格配送</span></span>
           </button>
         </nav>
 
@@ -1827,7 +1900,7 @@
     const inStockLines = data.products.filter(p => p.stock > 0).map(p => `• ${p.name}：NT$${p.price}（剩 ${p.stock} ${p.unit}）`);
     const pubUrl = data.shop.publicOrderUrl || window.location.origin + window.location.pathname;
     const lineCopy = inStockLines.length
-      ? `【${data.shop.name}｜今日現採上架】\n東勢新鮮手摘分級上架囉：\n\n${inStockLines.join('\n')}\n\n👉 直接線上訂購（即時看庫存免等電話）：\n${pubUrl}`
+      ? `【${data.shop.name}｜今日現採上架】\n東勢新鮮手摘分級上架囉：\n\n${inStockLines.join('\n')}\n\n→ 直接線上訂購（即時看庫存免等電話）：\n${pubUrl}`
       : `【${data.shop.name}｜今日現貨已完售】\n感謝支持！可點網址登記下一批開採通知：\n${pubUrl}`;
 
     return `
@@ -1849,15 +1922,19 @@
             <div class="surface-soft text-sm muted">目前所有轉帳訂單皆已完成對帳。</div>
           ` : `
             <div class="stack-sm">
-              ${unverified.map(o => `
+              ${unverified.map(o => {
+                const phoneText = formatDisplayPhone(o.phone);
+                const last5Text = formatLast5Display(o.last5);
+                return `
                 <div class="surface-soft row-between">
                   <div class="text-sm">
                     <strong>${escapeHtml(o.customerName)}</strong>（${escapeHtml(o.id)}）— <strong class="tabular">${formatNT(o.total)}</strong>
-                    <div class="text-xs muted">後五碼：<strong class="tabular" style="color:var(--text);">${escapeHtml(o.last5 || '尚未填寫')}</strong> ・ ${escapeHtml(o.createdAt)}</div>
+                    <div class="text-xs muted">手機：<strong class="tabular" style="color:var(--text);">${escapeHtml(phoneText)}</strong> ・ 後五碼：<strong class="tabular" style="color:var(--text);">${escapeHtml(last5Text || '尚未填寫')}</strong> ・ ${escapeHtml(o.createdAt)}</div>
                   </div>
-                  <button type="button" data-verify="${o.id}" class="btn-verify btn-success btn-md" ${busy ? 'disabled' : ''}>✔ 確認收款</button>
+                  <button type="button" data-verify="${o.id}" class="btn-verify btn-success btn-md" ${busy ? 'disabled' : ''}><span class="inline-icon-label">${CUST_SVG.checkSm}<span>確認收款</span></span></button>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           `}
         </section>
@@ -2186,11 +2263,11 @@
           const res = await apiPost('createOrder', {
             items: c.items.map(i => ({ productId: i.productId, qty: i.qty })),
             customerName: customerForm.name.trim(),
-            phone: customerForm.phone.trim(),
+            phone: formatDisplayPhone(customerForm.phone),
             address: customerForm.address.trim(),
             shippingType: customerShipping,
             paymentMethod: customerPayment,
-            last5: customerPayment === 'transfer' ? customerForm.last5.trim() : '',
+            last5: customerPayment === 'transfer' ? formatLast5Display(customerForm.last5) : '',
             note: customerForm.note.trim()
           });
           cart = {};
@@ -2603,7 +2680,7 @@
       await apiPost('joinWaitlist', {
         productId: document.getElementById('wl-prod-id').value,
         name: document.getElementById('wl-name').value.trim(),
-        phone: document.getElementById('wl-phone').value.trim(),
+        phone: formatDisplayPhone(document.getElementById('wl-phone').value),
         qty: Number(document.getElementById('wl-qty').value)
       });
       document.getElementById('wl-form').reset();
@@ -2651,6 +2728,7 @@
   });
 
   (async function boot() {
+    initViewportWatcher();
     await initLiffIfConfigured();
     await refreshData(true);
   })();

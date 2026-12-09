@@ -21,14 +21,17 @@
   --mustard-yellow: #D4A143;    /* 郵票價籤／限量暖麥金黃 */
   --accent-tint: rgba(194, 107, 59, 0.11);
 
-  /* 字體家族（標題與內文思源宋體；數字金額正黑體） */
+  /* 字體家族（招牌與商品焦點採復古楷書看板體；內文思源宋體；數字金額正黑體） */
+  --font-signboard: "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif;
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --signboard-frame: #4E6D7C;   /* 老派台式招牌框青灰藍 */
 
   /* 印刷油墨微陰影與復古硬陰影 */
   --ink-text-shadow: 0.4px 0.4px 0 rgba(44, 42, 41, 0.14);
   --hard-shadow-sm: 2px 2px 0 var(--ink-black);
   --hard-shadow-md: 4px 4px 0 var(--ink-black);
+  --hard-shadow-hover: 5px 5px 0 var(--ink-black);
   --hard-shadow-green: 4px 4px 0 var(--window-green);
 
   /* 資源路徑變數 */
@@ -46,9 +49,9 @@
   /* 底部印章導覽列預留安全高度（精簡不搶版面） */
   --dock-height: 56px;
 
-  /* 動效時長 */
-  --dur-dolly-in: 1000ms;
-  --dur-dolly-out: 600ms;
+  /* 動效時長（60fps 流暢穿門節奏） */
+  --dur-dolly-in: 780ms;
+  --dur-dolly-out: 520ms;
   --dur-reduced: 300ms;
   --ease-dolly-in: cubic-bezier(0.22, 0.82, 0.24, 1);
   --ease-dolly-out: cubic-bezier(0.32, 0.08, 0.24, 1);
@@ -91,22 +94,25 @@ body.mode-customer .canvas-backdrop {
   pointer-events: none;
 }
 
-/* 全站極淡紙張印刷雜訊層（pointer-events: none，opacity 0.05） */
+/* 全站極輕量純 CSS 紙張微粒紋理（移除高耗能 feTurbulence SVG 濾鏡以維持 60fps 過門流暢度） */
 body.mode-customer .paper-noise-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-noise);
   pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  opacity: 0.045;
+  background-image:
+    radial-gradient(rgba(44, 42, 41, 0.45) 0.55px, transparent 0.55px),
+    radial-gradient(rgba(166, 110, 56, 0.35) 0.55px, transparent 0.55px);
+  background-size: 8px 8px, 11px 11px;
+  background-position: 0 0, 4px 5px;
 }
 
-/* 主舞台：嚴格鎖定 100dvh 防捲軸穿幫 */
+/* 主舞台：依裝置可視高度自動適配防捲軸穿幫 */
 body.mode-customer .app-stage {
   position: relative;
   width: 100%;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   overflow: hidden;
 }
 
@@ -115,15 +121,17 @@ body.mode-customer .scene-storefront {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   overflow: hidden;
   z-index: var(--z-scene);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(62px, 9.2dvh, 86px) 16px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 6px);
+  padding: clamp(58px, 8.8dvh, 84px) 16px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 6px);
   transform-origin: 50% 56%;
+  backface-visibility: hidden;
+  contain: layout paint style;
 }
 
 /* 全站文字前統一 SVG 圖示尺寸與對齊 */
@@ -164,7 +172,7 @@ body.mode-customer .storefront-scene-svg {
   display: block;
 }
 
-/* Z-20 店面內容承載層：清晰銳利活版海報主標題＋鐵製門牌＋海棠花磚踢腳腰帶 */
+/* Z-20 店面內容承載層：台式復古招牌＋鐵製門牌＋海棠花磚踢腳腰帶 */
 body.mode-customer .storefront-content {
   position: relative;
   z-index: var(--z-content);
@@ -178,50 +186,60 @@ body.mode-customer .storefront-content {
   padding: 4px 10px 30px;
 }
 
-/* 銳利原生 HTML 宋體主標題（完全避開頂部鐵窗花橫桿，絕不遮字） */
+/* 懷舊台式雙框燈箱招牌（左右直書深綠對聯＋中央復古楷書焦點大字） */
 body.mode-customer .hero-title-wrap {
-  width: min(92%, 440px);
+  width: min(94%, 468px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
   text-align: center;
 }
 
-body.mode-customer .hero-kicker-bar {
-  display: inline-flex;
+body.mode-customer .hero-signboard {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 3px 12px;
-  background-color: var(--window-green);
-  color: var(--bg-paper-warm);
-  border: 2px solid var(--ink-black);
-  outline: 1px dashed rgba(250, 247, 242, 0.72);
-  outline-offset: -4px;
-  box-shadow: var(--hard-shadow-sm);
-  font-family: var(--font-serif);
-  font-size: 0.76rem;
+  gap: clamp(8px, 2.4vw, 16px);
+  width: 100%;
+  padding: clamp(7px, 1.5vw, 11px) clamp(10px, 2.8vw, 18px);
+  background-color: var(--bg-paper-warm);
+  border: 4px solid var(--signboard-frame);
+  outline: 1.5px solid var(--ink-black);
+  outline-offset: -7px;
+  box-shadow: var(--hard-shadow-md);
+}
+
+body.mode-customer .signboard-side-col {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-signboard);
+  font-size: clamp(0.76rem, 2.4vw, 0.94rem);
   font-weight: 700;
+  line-height: 1.05;
   letter-spacing: 0.14em;
+  color: var(--window-green);
+  padding: 2px 3px;
+  border-top: 1.5px solid rgba(43, 91, 68, 0.35);
+  border-bottom: 1.5px solid rgba(43, 91, 68, 0.35);
   text-shadow: none;
+  user-select: none;
 }
 
 body.mode-customer .hero-poster-title {
   margin: 0;
-  padding: 2px 14px 4px;
-  background-color: rgba(250, 247, 242, 0.9);
-  border-top: 2px solid var(--ink-black);
-  border-bottom: 2px solid var(--ink-black);
-  font-family: var(--font-serif);
-  font-size: clamp(2.25rem, 9.4vw, 3.5rem);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: 0.14em;
-  padding-left: calc(14px + 0.14em);
+  padding: 0 2px;
+  font-family: var(--font-signboard);
+  font-size: clamp(2.15rem, 8.8vw, 3.45rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.12em;
+  padding-left: calc(2px + 0.12em);
   color: var(--retro-red);
-  text-shadow: 2px 2px 0 var(--bg-paper-warm), 4px 4px 0 var(--ink-black);
+  -webkit-text-stroke: 0.5px var(--retro-red);
+  text-shadow: 1.5px 1.5px 0 rgba(250, 247, 242, 0.96), 3px 3px 0 rgba(44, 42, 41, 0.22);
+  white-space: nowrap;
 }
 
 body.mode-customer .hero-sub-ribbon {
@@ -243,16 +261,17 @@ body.mode-customer .hero-sub-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 14px;
+  padding: 4px 13px;
   background-color: var(--mustard-yellow);
   color: var(--ink-black);
   border: 2px solid var(--ink-black);
   box-shadow: var(--hard-shadow-sm);
   font-family: var(--font-serif);
-  font-size: 0.84rem;
+  font-size: clamp(0.76rem, 2.3vw, 0.84rem);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-shadow: none;
+  white-space: nowrap;
 }
 
 /* 中央透視門洞引導提示牌（不遮擋門洞，自然落於下緣） */
@@ -282,11 +301,23 @@ body.mode-customer .metal-plaque {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-shadow: none;
-  transition: transform 0.08s ease;
+  white-space: nowrap;
+  max-width: 100%;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .metal-plaque:hover {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: var(--hard-shadow-hover);
+    background-color: #234D39;
+  }
 }
 
 body.mode-customer .metal-plaque:active {
-  transform: translate(2px, 2px);
+  transform: translate3d(2px, 2px, 0);
   box-shadow: var(--hard-shadow-sm);
 }
 
@@ -339,11 +370,13 @@ body.mode-customer .foreground-frame {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   z-index: var(--z-foreground);
   pointer-events: none;
   overflow: hidden;
   transform-origin: 50% 54%;
+  backface-visibility: hidden;
+  contain: layout paint style;
 }
 
 body.mode-customer .iron-window-svg {
@@ -356,12 +389,14 @@ body.mode-customer .midground-leaves-layer {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   z-index: var(--z-foreground);
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
   transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  contain: layout paint style;
 }
 
 body.mode-customer .midground-leaves-img {
@@ -376,7 +411,7 @@ body.mode-customer .scene-orchard {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   z-index: var(--z-scene);
   display: flex;
   flex-direction: column;
@@ -385,6 +420,8 @@ body.mode-customer .scene-orchard {
   pointer-events: none;
   visibility: hidden;
   transform-origin: 50% 42%;
+  backface-visibility: hidden;
+  contain: layout paint style;
 }
 
 body.mode-customer .scene-orchard.is-visible {
@@ -439,8 +476,8 @@ body.mode-customer .orchard-brand-plaque {
   flex-direction: column;
   gap: 2px;
   background-color: var(--bg-paper-warm);
-  border: 2.5px solid var(--window-green);
-  outline: 1px solid var(--window-green);
+  border: 2.5px solid var(--signboard-frame);
+  outline: 1px solid var(--ink-black);
   outline-offset: -5px;
   padding: 5px 12px;
   box-shadow: var(--hard-shadow-sm);
@@ -458,9 +495,11 @@ body.mode-customer .orchard-shop-name {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 1.08rem;
-  font-weight: 900;
+  font-family: var(--font-signboard);
+  font-size: 1.22rem;
+  font-weight: 700;
   color: var(--retro-red);
+  -webkit-text-stroke: 0.32px var(--retro-red);
   letter-spacing: 0.1em;
   line-height: 1.15;
 }
@@ -667,13 +706,16 @@ body.mode-customer .stamp-dock-inner {
   max-width: 520px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.18fr 1.04fr 0.78fr;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.04fr) minmax(0, 0.78fr);
   gap: 7px;
+  align-items: stretch;
 }
 
 body.mode-customer .stamp-btn {
   position: relative;
+  height: 42px;
   min-height: 42px;
+  min-width: 0;
   padding: 4px 6px;
   display: flex;
   align-items: center;
@@ -690,14 +732,38 @@ body.mode-customer .stamp-btn {
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
+  overflow: hidden;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
-  transition: transform 0.08s ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .stamp-btn:hover:not(:disabled) {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    background-color: #FFFDF8;
+  }
+  body.mode-customer .stamp-btn-portal:hover:not(:disabled) {
+    background-color: #B45F31;
+    color: var(--bg-paper-warm);
+  }
+  body.mode-customer .stamp-btn-portal.is-return-mode:hover:not(:disabled) {
+    background-color: #234D39;
+    color: var(--bg-paper-warm);
+  }
+  body.mode-customer .stamp-btn.is-checkout-ready:hover:not(:disabled) {
+    background-color: #CC9636;
+    color: var(--ink-black);
+  }
 }
 
 body.mode-customer .stamp-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
+  transform: translate3d(2px, 2px, 0);
   box-shadow: none;
 }
 
@@ -725,6 +791,7 @@ body.mode-customer .stamp-btn-portal-face {
   align-items: center;
   justify-content: center;
   gap: 5px;
+  min-width: 0;
   transform-style: preserve-3d;
 }
 
@@ -770,7 +837,7 @@ body.mode-customer .retro-toast.is-shown {
   }
 
   body.mode-customer .scene-storefront {
-    padding: clamp(72px, 9.5dvh, 96px) 114px 20px 32px;
+    padding: clamp(68px, 9dvh, 92px) 114px 20px 32px;
   }
 
   body.mode-customer .begonia-kickboard {
@@ -783,7 +850,7 @@ body.mode-customer .retro-toast.is-shown {
   }
 
   body.mode-customer .orchard-shop-name {
-    font-size: 1.2rem;
+    font-size: 1.32rem;
   }
 
   body.mode-customer .orchard-scroll-inner {
@@ -797,7 +864,7 @@ body.mode-customer .retro-toast.is-shown {
     right: 14px;
     bottom: auto;
     transform: translateY(-50%);
-    width: 78px;
+    width: 82px;
     padding: 8px 6px;
     border: 2.5px solid var(--ink-black);
     outline: 1px solid var(--window-green);
@@ -811,14 +878,20 @@ body.mode-customer .retro-toast.is-shown {
   }
 
   body.mode-customer .stamp-btn {
-    min-height: 58px;
+    height: 62px;
+    min-height: 62px;
     flex-direction: column;
-    font-size: 0.76rem;
-    padding: 6px 3px;
-    gap: 4px;
+    font-size: 0.74rem;
+    padding: 5px 3px;
+    gap: 3px;
     text-align: center;
-    white-space: normal;
-    line-height: 1.2;
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+
+  body.mode-customer .stamp-btn-portal-face {
+    flex-direction: column;
+    gap: 3px;
   }
 
   body.mode-customer .retro-toast {
@@ -952,8 +1025,11 @@ body.mode-customer .orchard-cat-strip::-webkit-scrollbar {
 body.mode-customer .orchard-cat-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 9px 14px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
   background-color: var(--bg-paper-warm);
   color: var(--ink-black);
   border: 2.5px solid var(--ink-black);
@@ -968,11 +1044,27 @@ body.mode-customer .orchard-cat-tab {
   flex-shrink: 0;
   scroll-snap-align: center;
   cursor: pointer;
-  transition: transform 0.08s ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .orchard-cat-tab:hover:not(.is-active) {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    background-color: #FFFDF8;
+  }
+  body.mode-customer .orchard-cat-tab.is-active:hover {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    background-color: #234D39;
+  }
 }
 
 body.mode-customer .orchard-cat-tab:active {
-  transform: translate(2px, 2px);
+  transform: translate3d(2px, 2px, 0);
   box-shadow: none;
 }
 
@@ -1027,9 +1119,11 @@ body.mode-customer .limited-board-title {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 1rem;
-  font-weight: 900;
+  font-family: var(--font-signboard);
+  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--ink-black);
+  -webkit-text-stroke: 0.25px var(--ink-black);
   letter-spacing: 0.06em;
 }
 
@@ -1042,6 +1136,7 @@ body.mode-customer .limited-kicker-tag {
   font-weight: 900;
   letter-spacing: 0.08em;
   text-shadow: none;
+  white-space: nowrap;
 }
 
 body.mode-customer .limited-item-row {
@@ -1067,6 +1162,14 @@ body.mode-customer .limited-item-name {
   gap: 6px;
   font-weight: 900;
   font-size: 0.94rem;
+}
+
+body.mode-customer .limited-item-name > span:first-child {
+  font-family: var(--font-signboard);
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 0.24px var(--ink-black);
 }
 
 body.mode-customer .limited-item-desc {
@@ -1229,10 +1332,13 @@ body.mode-customer .status-rubber-stamp.is-soldout {
 
 body.mode-customer .product-name {
   margin: 0;
-  font-size: 1.06rem;
-  font-weight: 900;
+  font-family: var(--font-signboard);
+  font-size: 1.18rem;
+  font-weight: 700;
   color: var(--ink-black);
-  line-height: 1.35;
+  -webkit-text-stroke: 0.28px var(--ink-black);
+  letter-spacing: 0.04em;
+  line-height: 1.32;
 }
 
 body.mode-customer .product-tagline {
@@ -1334,6 +1440,10 @@ body.mode-customer .qty-btn {
   font-size: 1.15rem;
   font-weight: 900;
   cursor: pointer;
+  white-space: nowrap;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 170ms ease;
 }
 
 body.mode-customer .qty-btn.is-add {
@@ -1342,8 +1452,20 @@ body.mode-customer .qty-btn.is-add {
   text-shadow: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .qty-btn:hover:not(:disabled) {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    background-color: #FFFDF8;
+  }
+  body.mode-customer .qty-btn.is-add:hover:not(:disabled) {
+    background-color: #B45F31;
+    color: var(--bg-paper-warm);
+  }
+}
+
 body.mode-customer .qty-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
+  transform: translate3d(2px, 2px, 0);
   box-shadow: none;
 }
 
@@ -1378,12 +1500,27 @@ body.mode-customer .retro-action-btn {
   font-size: 0.94rem;
   font-weight: 900;
   letter-spacing: 0.08em;
+  white-space: nowrap;
   cursor: pointer;
   text-shadow: none;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .retro-action-btn:hover:not(:disabled) {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: var(--hard-shadow-hover);
+    background-color: #B45F31;
+  }
+  body.mode-customer .retro-action-btn.is-secondary:hover:not(:disabled) {
+    background-color: #FFFDF8;
+  }
 }
 
 body.mode-customer .retro-action-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
+  transform: translate3d(2px, 2px, 0);
   box-shadow: var(--hard-shadow-sm);
 }
 
@@ -1409,9 +1546,10 @@ body.mode-customer .retro-action-btn.is-full {
   min-height: 50px;
 }
 
-/* ==================== 站內訂購單：70 年代果園手寫出貨傳票 ==================== */
+/* ==================== 站內訂購單：70 年代果園手寫出貨傳票（與左欄同步捲動） ==================== */
 body.mode-customer .order-ledger-card {
   position: relative;
+  top: auto;
   background-color: var(--bg-paper-warm);
   border: 3px solid var(--ink-black);
   outline: 1.5px solid var(--retro-red);
@@ -1421,14 +1559,6 @@ body.mode-customer .order-ledger-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-@media (min-width: 860px) {
-
-  body.mode-customer .order-ledger-card {
-    position: sticky;
-    top: 16px;
-  }
 }
 
 body.mode-customer .ledger-head {
@@ -1442,9 +1572,11 @@ body.mode-customer .ledger-head {
 
 body.mode-customer .ledger-head h2 {
   margin: 0;
-  font-size: 1.12rem;
-  font-weight: 900;
+  font-family: var(--font-signboard);
+  font-size: 1.2rem;
+  font-weight: 700;
   color: var(--retro-red);
+  -webkit-text-stroke: 0.28px var(--retro-red);
   letter-spacing: 0.08em;
 }
 
@@ -1588,6 +1720,18 @@ body.mode-customer .option-choice {
   cursor: pointer;
   font-size: 0.86rem;
   font-weight: 700;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 170ms ease,
+              border-color 170ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .option-choice:hover {
+    transform: translate3d(-1px, -1px, 0);
+    box-shadow: 2px 2px 0 var(--ink-black);
+    background-color: #FFFDF8;
+  }
 }
 
 body.mode-customer .option-choice.is-active {
@@ -1611,14 +1755,15 @@ body.mode-customer .bank-info-box {
   font-size: 0.82rem;
 }
 
-/* 底部三格印章列中鍵：入園後「去結帳 (N)」徽章 */
+/* 底部三格印章列中鍵：入園後「去結帳 (N)」徽章（固定最小寬防位移） */
 body.mode-customer .dock-cart-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
+  min-width: 20px;
   height: 18px;
   padding: 0 4px;
+  flex-shrink: 0;
   background-color: var(--mustard-yellow);
   color: var(--ink-black);
   border: 1.5px solid var(--ink-black);
@@ -1754,49 +1899,56 @@ body.mode-customer .copy-fallback-textarea {
 /* 靜止基準狀態（透過 body[data-scene] 狀態機屬性驅動） */
 body[data-scene="STOREFRONT"] .scene-storefront {
   opacity: 1;
+  visibility: visible;
   transform: scale(1) translate3d(0, 0, 0);
   pointer-events: auto;
 }
 
 body[data-scene="STOREFRONT"] .foreground-frame {
   opacity: 1;
+  visibility: visible;
   transform: scale(1) translate3d(0, 0, 0);
 }
 
 body[data-scene="STOREFRONT"] .midground-leaves-layer {
   opacity: 0;
-  transform: scale(0.84) translate3d(0, 0, 0);
+  visibility: hidden;
+  transform: scale(0.9) translate3d(0, 0, 0);
 }
 
 body[data-scene="STOREFRONT"] .scene-orchard {
   opacity: 0;
-  transform: scale(0.94) translate3d(0, 14px, 0);
+  transform: scale(0.96) translate3d(0, 10px, 0);
   pointer-events: none;
 }
 
 body[data-scene="ORCHARD"] .scene-storefront {
   opacity: 0;
-  transform: scale(2.35) translate3d(0, -18px, 0);
+  visibility: hidden;
+  transform: scale(1.85) translate3d(0, -14px, 0);
   pointer-events: none;
 }
 
 body[data-scene="ORCHARD"] .foreground-frame {
   opacity: 0;
-  transform: scale(2.85) translate3d(0, 0, 0);
+  visibility: hidden;
+  transform: scale(2.15) translate3d(0, 0, 0);
 }
 
 body[data-scene="ORCHARD"] .midground-leaves-layer {
   opacity: 0;
-  transform: scale(1.9) translate3d(0, 0, 0);
+  visibility: hidden;
+  transform: scale(1.55) translate3d(0, 0, 0);
 }
 
 body[data-scene="ORCHARD"] .scene-orchard {
   opacity: 1;
+  visibility: visible;
   transform: scale(1) translate3d(0, 0, 0);
   pointer-events: auto;
 }
 
-/* 轉場期間宣告 will-change 提示 GPU 合成層，避免常駐耗費行動裝置記憶體 */
+/* 轉場期間啟用 GPU 合成層並暫停內層農夫微呼吸，杜絕低幀數抖動 */
 body[data-scene="ENTERING_ORCHARD"] .foreground-frame,
 body[data-scene="ENTERING_ORCHARD"] .scene-storefront,
 body[data-scene="ENTERING_ORCHARD"] .midground-leaves-layer,
@@ -1805,113 +1957,94 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame,
 body[data-scene="RETURNING_STOREFRONT"] .scene-storefront,
 body[data-scene="RETURNING_STOREFRONT"] .midground-leaves-layer,
 body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
+  visibility: visible;
   will-change: transform, opacity;
 }
 
-/* ==================== Dolly-in：穿門進果園（1000ms，零殘影・別有洞天） ==================== */
+body[data-scene="ENTERING_ORCHARD"] .farmer-body-sway,
+body[data-scene="RETURNING_STOREFRONT"] .farmer-body-sway,
+body[data-scene="ENTERING_ORCHARD"] .farmer-arm-wave,
+body[data-scene="RETURNING_STOREFRONT"] .farmer-arm-wave,
+body[data-scene="ORCHARD"] .farmer-body-sway {
+  animation-play-state: paused;
+}
+
+/* ==================== Dolly-in：穿門進果園（780ms・60fps 絲滑連續推進） ==================== */
 body[data-scene="ENTERING_ORCHARD"] .foreground-frame {
-  animation: dollyInIronFrame var(--dur-dolly-in) cubic-bezier(0.35, 0.04, 0.28, 1) forwards;
+  animation: dollyInIronFrame var(--dur-dolly-in) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 body[data-scene="ENTERING_ORCHARD"] .scene-storefront {
   pointer-events: none;
-  animation: dollyInStorefront var(--dur-dolly-in) cubic-bezier(0.32, 0.06, 0.24, 1) forwards;
+  animation: dollyInStorefront var(--dur-dolly-in) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 body[data-scene="ENTERING_ORCHARD"] .midground-leaves-layer {
-  animation: dollyInLeaves var(--dur-dolly-in) cubic-bezier(0.24, 0.68, 0.3, 1) forwards;
+  animation: dollyInLeaves var(--dur-dolly-in) cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
 }
 
 body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   pointer-events: none;
-  animation: dollyInOrchard var(--dur-dolly-in) cubic-bezier(0.18, 0.84, 0.28, 1) forwards;
+  animation: dollyInOrchard var(--dur-dolly-in) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* 前景鐵窗迅速放大推開，於 44% 徹底退場不留線條殘影 */
+/* 前景鐵窗流暢推進並退場，避免超大倍數造成貼圖重繪卡頓 */
 @keyframes dollyInIronFrame {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
     opacity: 1;
   }
-  26% {
-    transform: scale(1.65) translate3d(0, 0, 0);
-    opacity: 0.72;
-  }
-  44% {
-    transform: scale(2.85) translate3d(0, 0, 0);
+  48% {
+    transform: scale(2.15) translate3d(0, 0, 0);
     opacity: 0;
   }
   100% {
-    transform: scale(2.85) translate3d(0, 0, 0);
+    transform: scale(2.15) translate3d(0, 0, 0);
     opacity: 0;
   }
 }
 
-/* 店面與門框直衝進中央門洞（scale 2.35 讓門柱飛出螢幕兩側），於 48% 歸零杜絕門口殘影 */
+/* 店面與門框連續順滑放大進門洞，於 52% 歸零不留殘影 */
 @keyframes dollyInStorefront {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
     opacity: 1;
   }
-  28% {
-    transform: scale(1.42) translate3d(0, -6px, 0);
-    opacity: 0.9;
-  }
-  48% {
-    transform: scale(2.35) translate3d(0, -18px, 0);
+  52% {
+    transform: scale(1.85) translate3d(0, -14px, 0);
     opacity: 0;
   }
   100% {
-    transform: scale(2.35) translate3d(0, -18px, 0);
+    transform: scale(1.85) translate3d(0, -14px, 0);
     opacity: 0;
   }
 }
 
-/* 中景兩側果葉枝椏優雅探出並向左右撥開，銜接店面退場與果園綻放，營造「別有洞天」 */
+/* 兩側百香果藤葉柔和撥開銜接「別有洞天」（連續三段平滑過渡） */
 @keyframes dollyInLeaves {
   0% {
-    transform: scale(0.84) translate3d(0, 0, 0);
+    transform: scale(0.9) translate3d(0, 0, 0);
     opacity: 0;
-  }
-  16% {
-    transform: scale(0.96) translate3d(0, 0, 0);
-    opacity: 0.55;
   }
   42% {
     transform: scale(1.16) translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  64% {
-    transform: scale(1.42) translate3d(0, 0, 0);
-    opacity: 0.86;
-  }
-  92% {
-    transform: scale(1.88) translate3d(0, 0, 0);
-    opacity: 0;
+    opacity: 0.96;
   }
   100% {
-    transform: scale(1.9) translate3d(0, 0, 0);
+    transform: scale(1.55) translate3d(0, 0, 0);
     opacity: 0;
   }
 }
 
-/* 果園在門口退場之際自枝葉後方豁然開朗浮現（0%–30% 完全隱藏，絕不與門框重疊） */
+/* 果園在門口淡出之際連續平滑展開 */
 @keyframes dollyInOrchard {
   0% {
-    transform: scale(0.93) translate3d(0, 16px, 0);
+    transform: scale(0.96) translate3d(0, 10px, 0);
     opacity: 0;
   }
-  30% {
-    transform: scale(0.94) translate3d(0, 14px, 0);
+  26% {
+    transform: scale(0.96) translate3d(0, 10px, 0);
     opacity: 0;
-  }
-  62% {
-    transform: scale(0.985) translate3d(0, 4px, 0);
-    opacity: 0.82;
-  }
-  88% {
-    transform: scale(1) translate3d(0, 0, 0);
-    opacity: 1;
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -1919,23 +2052,23 @@ body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   }
 }
 
-/* ==================== Dolly-out：回店面（600ms，同樣零殘影） ==================== */
+/* ==================== Dolly-out：回店面（520ms・60fps 絲滑回退） ==================== */
 body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
   pointer-events: none;
   animation: dollyOutOrchard var(--dur-dolly-out) cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 
 body[data-scene="RETURNING_STOREFRONT"] .midground-leaves-layer {
-  animation: dollyOutLeaves var(--dur-dolly-out) cubic-bezier(0.24, 0.68, 0.3, 1) forwards;
+  animation: dollyOutLeaves var(--dur-dolly-out) cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
 }
 
 body[data-scene="RETURNING_STOREFRONT"] .scene-storefront {
   pointer-events: none;
-  animation: dollyOutStorefront var(--dur-dolly-out) cubic-bezier(0.2, 0.82, 0.26, 1) forwards;
+  animation: dollyOutStorefront var(--dur-dolly-out) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
-  animation: dollyOutIronFrame var(--dur-dolly-out) cubic-bezier(0.2, 0.82, 0.26, 1) forwards;
+  animation: dollyOutIronFrame var(--dur-dolly-out) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes dollyOutOrchard {
@@ -1943,42 +2076,38 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
     transform: scale(1) translate3d(0, 0, 0);
     opacity: 1;
   }
-  46% {
-    transform: scale(0.93) translate3d(0, 12px, 0);
+  48% {
+    transform: scale(0.96) translate3d(0, 10px, 0);
     opacity: 0;
   }
   100% {
-    transform: scale(0.93) translate3d(0, 12px, 0);
+    transform: scale(0.96) translate3d(0, 10px, 0);
     opacity: 0;
   }
 }
 
 @keyframes dollyOutLeaves {
   0% {
-    transform: scale(1.88) translate3d(0, 0, 0);
+    transform: scale(1.55) translate3d(0, 0, 0);
     opacity: 0;
   }
-  38% {
-    transform: scale(1.28) translate3d(0, 0, 0);
-    opacity: 0.9;
-  }
-  78% {
-    transform: scale(0.88) translate3d(0, 0, 0);
-    opacity: 0;
+  45% {
+    transform: scale(1.18) translate3d(0, 0, 0);
+    opacity: 0.88;
   }
   100% {
-    transform: scale(0.84) translate3d(0, 0, 0);
+    transform: scale(0.9) translate3d(0, 0, 0);
     opacity: 0;
   }
 }
 
 @keyframes dollyOutStorefront {
   0% {
-    transform: scale(2.15) translate3d(0, -14px, 0);
+    transform: scale(1.75) translate3d(0, -12px, 0);
     opacity: 0;
   }
-  34% {
-    transform: scale(1.85) translate3d(0, -10px, 0);
+  28% {
+    transform: scale(1.55) translate3d(0, -8px, 0);
     opacity: 0;
   }
   100% {
@@ -1989,11 +2118,11 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
 
 @keyframes dollyOutIronFrame {
   0% {
-    transform: scale(2.85) translate3d(0, 0, 0);
+    transform: scale(2.1) translate3d(0, 0, 0);
     opacity: 0;
   }
-  42% {
-    transform: scale(2.2) translate3d(0, 0, 0);
+  34% {
+    transform: scale(1.75) translate3d(0, 0, 0);
     opacity: 0;
   }
   100% {
@@ -2298,7 +2427,12 @@ body.mode-customer .modal-card .wl-qty-ticket {
   font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 170ms ease,
+              color 170ms ease;
 }
 
 body.mode-customer .modal-card .wl-qty-ticket.is-selected {
@@ -2324,8 +2458,12 @@ body.mode-customer .modal-card .btn-primary {
   font-size: 0.94rem;
   font-weight: 900;
   letter-spacing: 0.08em;
+  white-space: nowrap;
   text-shadow: none;
   cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease;
 }
 
 body.mode-customer .modal-card .btn-sm {
@@ -2342,7 +2480,32 @@ body.mode-customer .modal-card .btn-sm {
   font-family: var(--font-serif);
   font-size: 0.82rem;
   font-weight: 900;
+  white-space: nowrap;
   cursor: pointer;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 170ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .modal-card .wl-qty-ticket:hover:not(.is-selected),
+  body.mode-customer .modal-card .btn-sm:hover:not(:disabled) {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    background-color: #FFFDF8;
+  }
+  body.mode-customer .modal-card .btn-primary:hover:not(:disabled) {
+    transform: translate3d(-1px, -2px, 0);
+    box-shadow: var(--hard-shadow-hover);
+    background-color: #B45F31;
+  }
+}
+
+body.mode-customer .modal-card .wl-qty-ticket:active,
+body.mode-customer .modal-card .btn-primary:active:not(:disabled),
+body.mode-customer .modal-card .btn-sm:active:not(:disabled) {
+  transform: translate3d(2px, 2px, 0);
+  box-shadow: none;
 }
 
 body.mode-customer .modal-card .surface-soft {
@@ -2392,3 +2555,100 @@ body.mode-customer .toast {
     bottom: 28px;
   }
 }
+
+/* ==================== 裝置螢幕比例自動偵測適配（短螢幕／窄手機／橫向手機／超寬桌機） ==================== */
+@media (max-width: 374px) {
+  body.mode-customer .hero-signboard {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  body.mode-customer .hero-poster-title {
+    font-size: 1.95rem;
+    letter-spacing: 0.08em;
+    padding-left: calc(2px + 0.08em);
+  }
+  body.mode-customer .signboard-side-col {
+    font-size: 0.7rem;
+  }
+  body.mode-customer .metal-plaque {
+    padding: 5px 10px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+  body.mode-customer .stamp-btn {
+    font-size: 0.76rem;
+    padding: 4px 4px;
+    gap: 3px;
+  }
+}
+
+@media (max-height: 700px) {
+  body.mode-customer .scene-storefront {
+    padding-top: clamp(46px, 7.2dvh, 66px);
+  }
+  body.mode-customer .storefront-content {
+    padding: 2px 8px 24px;
+  }
+  body.mode-customer .hero-signboard {
+    padding: 6px 12px;
+  }
+  body.mode-customer .hero-poster-title {
+    font-size: clamp(1.95rem, 7.6vw, 2.85rem);
+  }
+  body.mode-customer .storefront-door-hotspot {
+    height: min(36dvh, 220px);
+  }
+  body.mode-customer .begonia-kickboard {
+    height: 22px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  body.mode-customer .scene-storefront {
+    padding: 40px 16px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 4px);
+  }
+  body.mode-customer .hero-title-wrap {
+    width: min(76%, 360px);
+    gap: 4px;
+  }
+  body.mode-customer .hero-signboard {
+    padding: 4px 10px;
+  }
+  body.mode-customer .hero-poster-title {
+    font-size: clamp(1.65rem, 5.2vw, 2.25rem);
+  }
+  body.mode-customer .signboard-side-col {
+    font-size: 0.68rem;
+  }
+  body.mode-customer .hero-sub-ribbon {
+    display: none;
+  }
+  body.mode-customer .storefront-door-hotspot {
+    height: min(38dvh, 160px);
+    gap: 5px;
+  }
+  body.mode-customer .storefront-stock-seal,
+  body.mode-customer .storefront-door-cta-pill {
+    padding: 4px 10px;
+    font-size: 0.76rem;
+  }
+  body.mode-customer .metal-plaque {
+    padding: 4px 10px;
+    font-size: 0.76rem;
+  }
+}
+
+html[data-viewport="wide"] body.mode-customer .orchard-fixed-header-inner,
+html[data-viewport="wide"] body.mode-customer .orchard-directory,
+html[data-viewport="wide"] body.mode-customer .orchard-footer-card {
+  max-width: 960px;
+}
+
+@media (min-width: 1180px) {
+  body.mode-customer .orchard-fixed-header-inner,
+  body.mode-customer .orchard-directory,
+  body.mode-customer .orchard-footer-card {
+    max-width: 960px;
+  }
+}
+

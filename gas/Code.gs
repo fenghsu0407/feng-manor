@@ -343,13 +343,13 @@ function handleGetBootstrap_(params) {
       shipDate: o.ship_date,
       shipBatchLabel: o.ship_batch_label,
       customerName: o.customer_name,
-      phone: o.phone,
+      phone: formatTaiwanPhone_(o.phone),
       items: safeJsonParse_(o.items_json, []),
       shippingType: o.shipping_type,
       shippingLabel: o.shipping_label,
       address: o.address,
       paymentMethod: o.payment_method,
-      last5: o.last5 || '',
+      last5: formatLast5_(o.last5),
       paymentVerified: String(o.payment_verified).toUpperCase() === 'TRUE',
       subtotal: Number(o.subtotal || 0),
       shippingFee: Number(o.shipping_fee || 0),
@@ -389,7 +389,7 @@ function handleGetBootstrap_(params) {
       productId: w.product_id,
       productName: w.product_name,
       name: w.customer_name,
-      phone: w.phone,
+      phone: formatTaiwanPhone_(w.phone),
       qty: Number(w.qty || 1)
     }));
 
@@ -412,11 +412,11 @@ function handleCreateOrder_(payload) {
   if (itemsReq.length === 0) throw new Error('請至少選擇一項農產品');
 
   const customerName = String(payload.customerName || '').trim();
-  const phone = String(payload.phone || '').trim();
+  const phone = formatTaiwanPhone_(payload.phone);
   const address = String(payload.address || '').trim();
   const shippingType = payload.shippingType || 'ambient';
   const paymentMethod = payload.paymentMethod || 'transfer';
-  const last5 = String(payload.last5 || '').trim();
+  const last5 = formatLast5_(payload.last5);
   const note = String(payload.note || '').trim();
   const lineUserId = String(payload.lineUserId || '').trim();
 
@@ -492,14 +492,14 @@ function handleCreateOrder_(payload) {
     shipSchedule.shipDate,
     shipSchedule.label,
     customerName,
-    phone,
+    toSheetText_(phone),
     lineUserId,
     JSON.stringify(cleanItems),
     shippingType,
     shipRule.label,
     address,
     paymentMethod,
-    last5,
+    toSheetText_(last5),
     paymentMethod === 'cash' ? 'TRUE' : 'FALSE',
     subtotal,
     shippingFee,
@@ -540,7 +540,7 @@ function handleJoinWaitlist_(payload) {
   const cfg = getConfigMap_();
   const productId = String(payload.productId || '').trim();
   const name = String(payload.name || '').trim();
-  const phone = String(payload.phone || '').trim();
+  const phone = formatTaiwanPhone_(payload.phone);
   const qty = Math.max(1, Math.floor(Number(payload.qty || 1)));
   const lineUserId = String(payload.lineUserId || '').trim();
 
@@ -553,7 +553,7 @@ function handleJoinWaitlist_(payload) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const wlSheet = ss.getSheetByName(SHEET_NAMES.WAITLIST);
   const wlId = 'WL-' + Date.now();
-  wlSheet.appendRow([wlId, nowDisplay_(), productId, productName, name, phone, lineUserId, qty, 'FALSE', '']);
+  wlSheet.appendRow([wlId, nowDisplay_(), productId, productName, name, toSheetText_(phone), lineUserId, qty, 'FALSE', '']);
 
   const msg = `【${cfg.SHOP_NAME || '峰之莊園'}｜開採通知已登記】\n感謝登記「${productName}」× ${qty}，下次採收補貨上架時將第一時間通知您！`;
   sendOrLogLineMessage_(cfg, 'waitlist', `${name}（${phone}）`, lineUserId, msg);
@@ -955,7 +955,7 @@ function handleUpdateOrderStatus_(payload) {
 
       if (nextStatus === 'shipped') {
         const customerName = String(data[r][col.customer_name]);
-        const phone = String(data[r][col.phone]);
+        const phone = formatTaiwanPhone_(data[r][col.phone]);
         const lineUserId = String(data[r][col.line_user_id] || '');
         const shippingType = String(data[r][col.shipping_type]);
         const finalTracking = trackingInfo || (typeof col.tracking_info === 'number' ? String(data[r][col.tracking_info] || '').trim() : '');
@@ -984,7 +984,7 @@ function handleVerifyPayment_(payload) {
       sheet.getRange(r + 1, col.updated_at + 1).setValue(nowIso_());
 
       const customerName = String(data[r][col.customer_name]);
-      const phone = String(data[r][col.phone]);
+      const phone = formatTaiwanPhone_(data[r][col.phone]);
       const lineUserId = String(data[r][col.line_user_id] || '');
       const total = Number(data[r][col.total] || 0);
       const msg = `【${cfg.SHOP_NAME || '峰之莊園'}｜收款確認 ${orderId}】\n已確認收到您的款項 NT$${total}，峰爸將依序為您鮮採裝箱！`;
@@ -1013,7 +1013,7 @@ function notifyWaitlistForProducts_(cfg, productIds) {
       sheet.getRange(r + 1, col.notified + 1).setValue('TRUE');
       sheet.getRange(r + 1, col.notified_at + 1).setValue(nowStr);
       const name = String(data[r][col.customer_name]);
-      const phone = String(data[r][col.phone]);
+      const phone = formatTaiwanPhone_(data[r][col.phone]);
       const uid = String(data[r][col.line_user_id] || '');
       const pname = String(data[r][col.product_name]);
       const msg = `【${cfg.SHOP_NAME || '峰之莊園'}｜補貨優先通知】\n${name} 您好！您登記的「${pname}」剛採收上架囉！請直接前往下單：${cfg.PUBLIC_ORDER_URL || ''}`;
@@ -1224,4 +1224,28 @@ function normalizeImageUrl_(raw) {
   }
   return url;
 }
+
+/**
+ * 台灣 10 碼手機／市話防吞 0 格式化：
+ * 若試算表曾將 09xxxxxxxx 轉存為 9 碼數字 9xxxxxxxx，自動補回開頭 0；寫入時以純文字保護。
+ */
+function formatTaiwanPhone_(raw) {
+  const s = String(raw === null || raw === undefined ? '' : raw).replace(/^'+/, '').trim();
+  if (!s) return '';
+  if (/^9\d{8}$/.test(s)) return '0' + s;
+  return s;
+}
+
+function formatLast5_(raw) {
+  const s = String(raw === null || raw === undefined ? '' : raw).replace(/^'+/, '').trim();
+  if (!s) return '';
+  if (/^\d{1,5}$/.test(s)) return s.padStart(5, '0');
+  return s;
+}
+
+function toSheetText_(val) {
+  const s = String(val === null || val === undefined ? '' : val).replace(/^'+/, '').trim();
+  return s ? "'" + s : '';
+}
+
 

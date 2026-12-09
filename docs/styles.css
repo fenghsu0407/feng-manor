@@ -157,7 +157,7 @@ body.theme-retro .card {
 
 @media (min-width: 900px) {
   .grid-main { grid-template-columns: 1.35fr 1fr; }
-  .sticky-aside { position: sticky; top: 16px; }
+  .sticky-aside { position: relative; top: auto; }
 }
 
 .grid-3 {
@@ -2209,5 +2209,90 @@ body.mode-customer .cust-footer {
   color: var(--bm-charcoal);
 }
 
+/* ==================== 全站共用 SVG 圖示對齊與按鈕絲滑懸浮／防換行位移 ==================== */
+.ui-svg-icon {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
 
+.ui-svg-icon.is-sm {
+  width: 13px;
+  height: 13px;
+}
 
+.ui-svg-icon.is-lg {
+  width: 18px;
+  height: 18px;
+}
+
+.inline-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* 所有可點選按鈕絲滑懸浮過渡與防連點／防換行移位 */
+button:not(:disabled) {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body:not(.mode-customer) button:not(:disabled):hover {
+    transform: translate3d(0, -1.5px, 0);
+    box-shadow: 0 4px 10px rgba(31, 41, 35, 0.12);
+  }
+  body:not(.mode-customer) button:not(:disabled):active {
+    transform: translate3d(0, 1px, 0);
+    box-shadow: 0 1px 3px rgba(31, 41, 35, 0.1);
+  }
+}
+
+.dad-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dad-tab-btn,
+.dad-order-subtab,
+.dad-chip-btn,
+.btn-sm,
+.btn-md {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.dad-tab-btn {
+  min-height: 44px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dad-order-subtabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dad-order-subtab {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dad-chip-btn {
+  min-height: 36px;
+  border-width: 1.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) {
+    transition: none;
+  }
+}

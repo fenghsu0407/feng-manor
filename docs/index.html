@@ -7,9 +7,9 @@
   <meta name="description" content="台中東勢峰之莊園自產自銷季節性百香果、鮮採嫩四季豆與限量蔬果。當日現採即時庫存、支援常溫冷藏宅配與東勢現場自取，售完可登記下一批開採通知。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles.css?v=20261209r3" />
-  <link rel="stylesheet" href="./route3.css?v=20261209r3c" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;700;800&display=swap" />
+  <link rel="stylesheet" href="./styles.css?v=20261209r4" />
+  <link rel="stylesheet" href="./route3.css?v=20261209r4" />
 </head>
 <body data-scene="STOREFRONT">
   <!-- 僅於尚未填入 GAS_API_URL（本機預覽模式）時顯示角色與字體試配列 -->
@@ -248,14 +248,11 @@
 
       <div class="storefront-content">
         <header class="hero-title-wrap">
-          <div class="hero-kicker-bar">
-            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 19 L9.5 8 L14 14.5 L17.5 10.5 L21 19 Z"/>
-              <circle cx="17.5" cy="5.5" r="2"/>
-            </svg>
-            <span>台中東勢・半山腰自家果園</span>
+          <div class="hero-signboard">
+            <span class="signboard-side-col" aria-hidden="true">東勢現採</span>
+            <h1 class="hero-poster-title">峰之莊園</h1>
+            <span class="signboard-side-col" aria-hidden="true">滋味鮮甜</span>
           </div>
-          <h1 class="hero-poster-title">峰之莊園</h1>
           <div class="hero-sub-ribbon">
             <span class="hero-sub-line" aria-hidden="true"></span>
             <span class="hero-sub-badge">
@@ -310,16 +307,16 @@
 
     <!-- Z-30 前景老式鏤空鐵窗花 ＋ 中景果葉剪影（保留邊界果葉，穿門時撥開展現別有洞天） -->
     <div class="foreground-frame" aria-hidden="true">
-      <img class="iron-window-svg" src="./assets/r3/iron-window-frame.svg" alt="" />
+      <img class="iron-window-svg" src="./assets/r3/iron-window-frame.svg" alt="" decoding="async" />
     </div>
     <div class="midground-leaves-layer" aria-hidden="true">
-      <img class="midground-leaves-img" src="./assets/r3/orchard-fg-leaves.svg?v=20261209p" alt="" />
+      <img class="midground-leaves-img" src="./assets/r3/orchard-fg-leaves.svg?v=20261209p" alt="" decoding="async" />
     </div>
 
     <!-- 場景二：果園目錄與訂購場景（固定頂部招牌＋下方獨立垂直捲動） -->
     <section id="scene-orchard" class="scene-orchard" aria-label="果園目錄與訂購場景" aria-hidden="true">
       <header class="orchard-fixed-header">
-        <img id="r3-orchard-banner-img" class="orchard-banner-img" src="./assets/r3/orchard-banner.svg" alt="" aria-hidden="true" />
+        <img id="r3-orchard-banner-img" class="orchard-banner-img" src="./assets/r3/orchard-banner.svg" alt="" aria-hidden="true" decoding="async" />
         <div class="orchard-fixed-header-inner">
           <div class="orchard-brand-plaque">
             <div class="orchard-brand-row">
@@ -552,7 +549,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261209r3"></script>
-  <script src="./app.js?v=20261209r3"></script>
+  <script src="./config.js?v=20261209r4"></script>
+  <script src="./app.js?v=20261209r4"></script>
 </body>
 </html>
