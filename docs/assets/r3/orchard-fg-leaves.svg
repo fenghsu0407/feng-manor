@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" preserveAspectRatio="xMidYMid slice" role="presentation" aria-hidden="true">
-  <!-- ART-06 佔位：穿門動畫中景果樹枝葉剪影（左右兩側探出，中央完全淨空） -->
+  <!-- ART-06：穿門動畫中景百香果藤蔓枝葉剪影（左右兩側探出，中央完全淨空，垂掛熟成紫紅百香果） -->
   <!-- 左側百香果藤蔓與垂葉 -->
   <g fill="#2B5B44" stroke="#2C2A29" stroke-width="4" stroke-linejoin="round">
     <path d="M-20 180 C120 210, 230 280, 310 380" fill="none" stroke="#2B5B44" stroke-width="14" stroke-linecap="round"/>
@@ -12,9 +12,21 @@
     <path d="M150 610 C240 570, 315 635, 290 725 C205 740, 155 685, 150 610 Z"/>
     <path d="M60 820 C155 770, 240 835, 220 930 C130 945, 70 895, 60 820 Z"/>
     <path d="M145 1030 C245 990, 320 1065, 295 1165 C205 1180, 150 1115, 145 1030 Z"/>
-    <!-- 左側垂掛百香果小剪影 -->
-    <circle cx="242" cy="488" r="34" fill="#C26B3B"/>
-    <circle cx="176" cy="1178" r="32" fill="#D4A143"/>
+    <!-- 左側垂掛熟成紫色百香果（含果蒂與莫蘭迪深紫果皮） -->
+    <g>
+      <path d="M242 436 L242 454" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="242" cy="490" rx="33" ry="36" fill="#6E3556"/>
+      <path d="M242 454 A33 36 0 0 1 242 526" fill="#562542" stroke="none"/>
+      <ellipse cx="242" cy="490" rx="33" ry="36" fill="none"/>
+      <path d="M231 456 L242 448 L253 456" fill="#2B5B44" stroke-width="3"/>
+    </g>
+    <g>
+      <path d="M176 1126 L176 1144" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="176" cy="1178" rx="31" ry="34" fill="#824566"/>
+      <path d="M176 1144 A31 34 0 0 1 176 1212" fill="#67324F" stroke="none"/>
+      <ellipse cx="176" cy="1178" rx="31" ry="34" fill="none"/>
+      <path d="M166 1146 L176 1138 L186 1146" fill="#2B5B44" stroke-width="3"/>
+    </g>
   </g>
 
   <!-- 右側百香果藤蔓與垂葉 -->
@@ -29,8 +41,20 @@
     <path d="M1050 670 C960 630, 885 695, 910 785 C995 800, 1045 745, 1050 670 Z"/>
     <path d="M1140 880 C1045 830, 960 895, 980 990 C1070 1005, 1130 955, 1140 880 Z"/>
     <path d="M1055 1090 C955 1050, 880 1125, 905 1225 C995 1240, 1050 1175, 1055 1090 Z"/>
-    <!-- 右側垂掛百香果小剪影 -->
-    <circle cx="956" cy="542" r="34" fill="#C26B3B"/>
-    <circle cx="1028" cy="1232" r="32" fill="#D4A143"/>
+    <!-- 右側垂掛熟成紫色百香果（含果蒂與莫蘭迪深紫果皮） -->
+    <g>
+      <path d="M956 490 L956 508" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="956" cy="544" rx="33" ry="36" fill="#6E3556"/>
+      <path d="M956 508 A33 36 0 0 1 956 580" fill="#562542" stroke="none"/>
+      <ellipse cx="956" cy="544" rx="33" ry="36" fill="none"/>
+      <path d="M945 510 L956 502 L967 510" fill="#2B5B44" stroke-width="3"/>
+    </g>
+    <g>
+      <path d="M1028 1180 L1028 1198" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="1028" cy="1232" rx="31" ry="34" fill="#824566"/>
+      <path d="M1028 1198 A31 34 0 0 1 1028 1266" fill="#67324F" stroke="none"/>
+      <ellipse cx="1028" cy="1232" rx="31" ry="34" fill="none"/>
+      <path d="M1018 1200 L1028 1192 L1038 1200" fill="#2B5B44" stroke-width="3"/>
+    </g>
   </g>
 </svg>
