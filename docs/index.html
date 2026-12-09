@@ -2,12 +2,16 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>峰之莊園｜台中東勢百香果・四季豆自產自銷</title>
-  <meta name="description" content="台中東勢峰之莊園自產自銷季節性百香果、鮮採嫩四季豆。當日現採即時庫存、支援常溫冷藏宅配與東勢現場自取，售完可登記下一批開採通知。" />
-  <link rel="stylesheet" href="./styles.css?v=20261208d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>峰之莊園｜台中東勢百香果・四季豆・當季鮮蔬果自產自銷</title>
+  <meta name="description" content="台中東勢峰之莊園自產自銷季節性百香果、鮮採嫩四季豆與限量蔬果。當日現採即時庫存、支援常溫冷藏宅配與東勢現場自取，售完可登記下一批開採通知。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" />
+  <link rel="stylesheet" href="./styles.css?v=20261209r3" />
+  <link rel="stylesheet" href="./route3.css?v=20261209r3" />
 </head>
-<body>
+<body data-scene="STOREFRONT">
   <!-- 僅於尚未填入 GAS_API_URL（本機預覽模式）時顯示角色與字體試配列 -->
   <div id="demo-bar" class="demo-bar hidden">
     <div class="demo-bar-inner">
@@ -35,36 +39,438 @@
     </div>
   </div>
 
+  <!-- 爸爸端與管理者對帳專用容器（維持原樣完全不動） -->
   <main id="app" class="container">
     <div class="card" style="text-align:center;padding:36px 20px;">
       <p class="muted">正在載入峰之莊園最新現採資訊...</p>
     </div>
   </main>
 
-  <!-- 排隊候補彈窗（復古小信封／手作通知卡，嚴禁毛玻璃） -->
+  <!-- ==================== 公開訂購頁：路線 3 莫蘭迪橘雙場景舞台（僅 mode-customer 顯示） ==================== -->
+  <div class="canvas-backdrop r3-only" aria-hidden="true"></div>
+  <div class="paper-noise-overlay r3-only" aria-hidden="true"></div>
+
+  <div id="r3-stage" class="app-stage r3-only">
+    <!-- 場景一：店面門面場景（鎖定 100dvh） -->
+    <section id="scene-storefront" class="scene-storefront" aria-label="店面門面場景">
+      <!-- Z-10 門面建築＋坐姿摺紙手作農夫共構 SVG（依門洞尺寸嚴格等比縮放） -->
+      <div class="storefront-art-layer" aria-hidden="true">
+        <svg class="storefront-scene-svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="1200" fill="#F4EFE6"/>
+          <g stroke="#2C2A29" stroke-opacity="0.09" stroke-width="1.5">
+            <line x1="0" y1="220" x2="900" y2="220"/>
+            <line x1="0" y1="300" x2="900" y2="300"/>
+            <line x1="0" y1="380" x2="900" y2="380"/>
+            <line x1="0" y1="460" x2="900" y2="460"/>
+            <line x1="0" y1="540" x2="900" y2="540"/>
+            <line x1="0" y1="620" x2="900" y2="620"/>
+            <line x1="0" y1="700" x2="900" y2="700"/>
+            <line x1="0" y1="780" x2="900" y2="780"/>
+            <line x1="0" y1="860" x2="900" y2="860"/>
+            <line x1="0" y1="940" x2="900" y2="940"/>
+          </g>
+
+          <!-- 復古條紋帆布遮雨棚（莫蘭迪橘 × 老窗深綠 × 暖棉白） -->
+          <g stroke="#2C2A29" stroke-width="3" stroke-linejoin="round">
+            <polygon points="40,266 860,266 890,374 10,374" fill="#FAF7F2"/>
+            <polygon points="40,266 156,266 136,374 10,374" style="fill: var(--retro-red);"/>
+            <polygon points="274,266 390,266 384,374 260,374" style="fill: var(--window-green);"/>
+            <polygon points="508,266 624,266 638,374 514,374" style="fill: var(--retro-red);"/>
+            <polygon points="742,266 860,266 890,374 762,374" style="fill: var(--window-green);"/>
+            <path d="M10 374 Q46 404 82 374 Q118 404 154 374 Q190 404 226 374 Q262 404 298 374 Q334 404 370 374 Q406 404 442 374 Q478 404 514 374 Q550 404 586 374 Q622 404 658 374 Q694 404 730 374 Q766 404 802 374 Q838 404 890 374" fill="#E6E0D4"/>
+          </g>
+
+          <!-- 左側木質直排農產價目木牌 -->
+          <g transform="translate(116 442)">
+            <rect x="6" y="6" width="106" height="222" rx="2" fill="#2C2A29" fill-opacity="0.22"/>
+            <rect x="0" y="0" width="106" height="222" rx="2" fill="#FAF7F2" stroke="#2B5B44" stroke-width="3.6"/>
+            <rect x="7" y="7" width="92" height="208" fill="none" stroke="#2B5B44" stroke-width="1.3"/>
+            <text x="76" y="34" writing-mode="tb" style="fill: var(--retro-red);" font-family="'Noto Serif TC', serif" font-size="18" font-weight="900" letter-spacing="4">鮮採百香</text>
+            <text x="50" y="34" writing-mode="tb" fill="#2C2A29" font-family="'Noto Serif TC', serif" font-size="16" font-weight="700" letter-spacing="4">脆嫩豆莢</text>
+            <text x="25" y="34" writing-mode="tb" fill="#5C564E" font-family="'Noto Serif TC', serif" font-size="15" font-weight="700" letter-spacing="4">當季蔬果</text>
+          </g>
+
+          <!-- 右側手繪紙燈籠（鮮／蔬） -->
+          <g transform="translate(636 446)">
+            <line x1="52" y1="-64" x2="52" y2="0" stroke="#2C2A29" stroke-width="3"/>
+            <polygon points="52,4 88,24 94,54 84,82 52,94 20,82 10,54 16,24" style="fill: var(--mustard-yellow);" stroke="#2C2A29" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="52,4 88,24 94,54 84,82 52,94" fill="#2C2A29" fill-opacity="0.08"/>
+            <line x1="34" y1="14" x2="32" y2="86" stroke="#2C2A29" stroke-width="1.6" stroke-opacity="0.36"/>
+            <line x1="70" y1="14" x2="72" y2="86" stroke="#2C2A29" stroke-width="1.6" stroke-opacity="0.36"/>
+            <rect x="38" y="0" width="28" height="9" fill="#2C2A29"/>
+            <rect x="38" y="92" width="28" height="9" fill="#2C2A29"/>
+            <text x="52" y="45" text-anchor="middle" fill="#2C2A29" font-family="'Noto Serif TC', serif" font-size="21" font-weight="900">鮮</text>
+            <text x="52" y="72" text-anchor="middle" style="fill: var(--retro-red);" font-family="'Noto Serif TC', serif" font-size="21" font-weight="900">蔬</text>
+          </g>
+
+          <!-- 中央通往果園的老木門門框 -->
+          <g transform="translate(246 426)">
+            <rect x="8" y="8" width="340" height="574" fill="#2C2A29" fill-opacity="0.22"/>
+            <rect x="0" y="0" width="340" height="574" fill="#2B5B44" stroke="#2C2A29" stroke-width="4"/>
+            <rect x="22" y="22" width="296" height="552" fill="#FAF7F2"/>
+            <polygon points="240,104 268,120 268,152 240,168 212,152 212,120" style="fill: var(--mustard-yellow);" fill-opacity="0.46"/>
+            <polygon points="22,360 112,268 198,324 274,274 318,322 318,574 22,574" fill="#2B5B44" fill-opacity="0.24"/>
+            <polygon points="22,420 132,340 236,386 318,358 318,574 22,574" fill="#2B5B44" fill-opacity="0.46"/>
+            <polygon points="146,384 194,384 262,574 78,574" fill="#E6E0D4" stroke="#2C2A29" stroke-width="2" stroke-opacity="0.32"/>
+            <path d="M22 22 H318 V106 Q286 94 254 106 Q222 94 190 106 Q158 94 126 106 Q94 94 62 106 Q42 96 22 106 Z" style="fill: var(--retro-red);" stroke="#2C2A29" stroke-width="3"/>
+            <line x1="120" y1="22" x2="120" y2="100" stroke="#2C2A29" stroke-width="2.4"/>
+            <line x1="220" y1="22" x2="220" y2="100" stroke="#2C2A29" stroke-width="2.4"/>
+            <text x="170" y="72" text-anchor="middle" fill="#FAF7F2" font-family="'Noto Serif TC', serif" font-size="22" font-weight="900" letter-spacing="7">入園採果</text>
+            <rect x="22" y="110" width="34" height="464" fill="#A66E38" stroke="#2C2A29" stroke-width="3"/>
+            <rect x="284" y="110" width="34" height="464" fill="#A66E38" stroke="#2C2A29" stroke-width="3"/>
+            <rect x="29" y="138" width="20" height="162" fill="#FAF7F2" fill-opacity="0.54" stroke="#2C2A29" stroke-width="1.8"/>
+            <rect x="291" y="138" width="20" height="162" fill="#FAF7F2" fill-opacity="0.54" stroke="#2C2A29" stroke-width="1.8"/>
+          </g>
+
+          <!-- 左下摺紙手作竹簍鮮果 -->
+          <g transform="translate(122 882)" stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="round">
+            <polygon points="18,38 56,16 66,26 30,44" fill="#2B5B44"/>
+            <polygon points="32,36 74,18 82,29 44,44" fill="#467258"/>
+            <polygon points="48,34 64,20 80,34 68,48 52,48" style="fill: var(--retro-red);"/>
+            <polygon points="74,34 90,22 104,36 92,48 76,48" style="fill: var(--mustard-yellow);"/>
+            <polygon points="12,44 114,44 102,118 24,118" fill="#C9B28B"/>
+            <polygon points="63,44 114,44 102,118 63,118" fill="#B29870"/>
+            <line x1="17" y1="68" x2="109" y2="68" stroke-width="2"/>
+            <line x1="21" y1="92" x2="105" y2="92" stroke-width="2"/>
+            <line x1="63" y1="44" x2="63" y2="118" stroke-width="1.8" stroke-opacity="0.55"/>
+          </g>
+
+          <!-- 門口右側：坐姿摺紙手作農夫（與門高嚴格等比例，60% 低飽和 × 40% 鮮明焦點） -->
+          <g class="storefront-origami-farmer">
+            <polygon points="586,1000 768,1000 746,1012 602,1012" fill="#2C2A29" fill-opacity="0.16"/>
+
+            <g class="farmer-svg-bubble">
+              <polygon points="512,638 688,638 688,678 636,678 624,692 618,678 512,678" fill="#2C2A29" transform="translate(3 3)"/>
+              <polygon points="509,635 685,635 685,675 633,675 621,689 615,675 509,675" fill="#FAF7F2" stroke="#2C2A29" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="509,635 524,635 509,650" style="fill: var(--mustard-yellow);" stroke="#2C2A29" stroke-width="1.8"/>
+              <text x="602" y="661" text-anchor="middle" style="fill: var(--retro-red);" font-family="'Noto Serif TC', serif" font-size="16" font-weight="900" letter-spacing="2">歡迎入園・裡面請</text>
+            </g>
+
+            <g class="farmer-guide-sparks" stroke-linecap="round">
+              <line x1="518" y1="774" x2="532" y2="778" style="stroke: var(--retro-red);" stroke-width="3"/>
+              <line x1="526" y1="754" x2="538" y2="764" style="stroke: var(--mustard-yellow);" stroke-width="3"/>
+              <line x1="544" y1="744" x2="549" y2="757" style="stroke: var(--retro-red);" stroke-width="2.6"/>
+            </g>
+
+            <!-- 復古矮木凳 -->
+            <g stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="round">
+              <polygon points="640,916 652,916 646,1000 634,1000" fill="#7D6247"/>
+              <polygon points="698,916 710,916 718,1000 706,1000" fill="#6B523B"/>
+              <polygon points="632,964 714,964 714,974 632,974" fill="#8B6E52"/>
+              <polygon points="618,904 724,904 730,918 612,918" fill="#B5936F"/>
+              <polygon points="670,904 724,904 730,918 670,918" fill="#9A7A58"/>
+              <polygon points="624,918 636,918 628,1000 616,1000" fill="#9A7A58"/>
+              <polygon points="708,918 720,918 728,1000 716,1000" fill="#7D6247"/>
+            </g>
+
+            <!-- 坐姿摺紙農夫主體 -->
+            <g class="farmer-body-sway" stroke="#2C2A29" stroke-width="2.4" stroke-linejoin="round">
+              <polygon points="642,884 606,896 610,922 652,912" fill="#7C7468"/>
+              <polygon points="606,896 600,982 622,982 628,918" fill="#686056"/>
+              <polygon points="606,896 616,906 612,982 600,982" fill="#867E72"/>
+              <polygon points="668,886 632,906 638,932 686,914" fill="#686056"/>
+              <polygon points="632,906 628,984 650,984 656,924" fill="#5A534A"/>
+              <polygon points="632,906 643,916 640,984 628,984" fill="#756D61"/>
+              <polygon points="598,974 624,974 624,984 598,984" fill="#D8CEBC"/>
+              <polygon points="626,976 652,976 652,986 626,986" fill="#C9BEAA"/>
+              <polygon points="598,984 624,984 622,1000 584,1000 588,991" fill="#3B3735"/>
+              <polygon points="626,986 652,986 650,1000 614,1000 618,993" fill="#2C2A29"/>
+
+              <polygon points="688,814 714,854 698,864 676,826" fill="#1F4533"/>
+              <polygon points="714,854 702,892 686,886 696,856" fill="#D4B596"/>
+              <polygon points="702,892 688,904 678,894 686,884" fill="#E6CBB0"/>
+
+              <polygon points="626,804 658,796 694,806 696,892 660,898 624,888" fill="#2B5B44"/>
+              <polygon points="660,797 694,806 696,892 660,898" fill="#214936"/>
+              <g stroke="#FAF7F2" stroke-opacity="0.22" stroke-width="1.3">
+                <line x1="636" y1="836" x2="652" y2="836"/>
+                <line x1="636" y1="846" x2="650" y2="846"/>
+                <line x1="670" y1="856" x2="686" y2="856"/>
+              </g>
+              <line x1="658" y1="808" x2="658" y2="894" stroke="#2C2A29" stroke-width="2"/>
+              <line x1="652" y1="832" x2="664" y2="832" stroke="#FAF7F2" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="652" y1="852" x2="664" y2="852" stroke="#FAF7F2" stroke-width="2.2" stroke-linecap="round"/>
+
+              <polygon points="638,798 656,812 652,866 636,862" fill="#FAF7F2"/>
+              <polygon points="656,812 678,798 682,860 666,864" fill="#E7DFD2"/>
+              <line x1="638" y1="852" x2="652" y2="855" style="stroke: var(--retro-red);" stroke-width="3"/>
+              <line x1="667" y1="853" x2="681" y2="850" style="stroke: var(--retro-red);" stroke-width="3"/>
+
+              <g class="farmer-arm-lift">
+                <g class="farmer-arm-wave">
+                  <polygon points="628,808 594,838 606,850 638,822" fill="#2B5B44"/>
+                  <polygon points="628,808 600,844 606,850 638,822" fill="#1E4332"/>
+                  <polygon points="596,840 572,854 580,864 606,850" fill="#E6CBB0"/>
+                  <polygon points="596,840 576,859 580,864 606,850" fill="#CFAF92"/>
+                  <polygon points="574,853 554,849 550,858 564,867 580,863" fill="#E6CBB0"/>
+                  <line x1="564" y1="856" x2="554" y2="854" stroke="#2C2A29" stroke-width="1.6"/>
+                  <line x1="565" y1="861" x2="556" y2="861" stroke="#2C2A29" stroke-width="1.6"/>
+                </g>
+              </g>
+
+              <g class="farmer-head-group">
+                <polygon points="648,782 666,782 668,804 646,804" fill="#CFAF92"/>
+                <polygon points="635,750 676,750 678,774 662,790 644,788 633,772" fill="#E8CEB3"/>
+                <polygon points="658,750 676,750 678,774 662,790 656,789" fill="#D5B597"/>
+                <path d="M640 760 L649 758 M660 758 L669 760" stroke="#2C2A29" stroke-width="2" stroke-linecap="round"/>
+                <path d="M641 766 Q645 762 649 766" fill="none" stroke="#2C2A29" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M660 766 Q664 762 668 766" fill="none" stroke="#2C2A29" stroke-width="2.1" stroke-linecap="round"/>
+                <polyline points="655,764 653,773 657,773" fill="none" stroke="#8C6B50" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M647 779 Q655 785 663 779" fill="none" stroke="#2C2A29" stroke-width="2.1" stroke-linecap="round"/>
+                <polyline points="638,754 646,790 662,790 672,754" fill="none" style="stroke: var(--retro-red);" stroke-width="2.2"/>
+                <polygon points="590,750 656,760 726,750 656,742" fill="#8C7656"/>
+                <polygon points="656,698 590,750 624,752" fill="#E3D3B3"/>
+                <polygon points="656,698 624,752 658,754" fill="#D2BE98"/>
+                <polygon points="656,698 658,754 692,752" fill="#BDA67E"/>
+                <polygon points="656,698 692,752 726,750" fill="#A58E67"/>
+                <polyline points="614,732 656,738 702,732" fill="none" stroke="#2C2A29" stroke-opacity="0.34" stroke-width="1.6"/>
+                <polygon points="656,692 662,700 656,704 650,700" fill="#8C7656"/>
+              </g>
+            </g>
+
+            <!-- 農夫腳邊右側小竹籃 -->
+            <g transform="translate(698 926)" stroke="#2C2A29" stroke-width="2.4" stroke-linejoin="round">
+              <polygon points="10,22 34,8 42,16 18,28" fill="#2B5B44"/>
+              <polygon points="28,20 42,10 54,22 44,32 30,32" style="fill: var(--retro-red);"/>
+              <polygon points="44,22 58,13 68,25 58,34 46,34" style="fill: var(--mustard-yellow);"/>
+              <polygon points="4,30 72,30 64,74 12,74" fill="#CEB994"/>
+              <polygon points="38,30 72,30 64,74 38,74" fill="#B59E76"/>
+              <line x1="7" y1="48" x2="69" y2="48" stroke-width="1.8"/>
+              <line x1="10" y1="62" x2="66" y2="62" stroke-width="1.8"/>
+            </g>
+          </g>
+
+          <line x1="0" y1="1000" x2="900" y2="1000" stroke="#2C2A29" stroke-width="4"/>
+        </svg>
+      </div>
+
+      <div class="storefront-content">
+        <header class="hero-title-wrap">
+          <div class="hero-kicker-bar">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19 L9.5 8 L14 14.5 L17.5 10.5 L21 19 Z"/>
+              <circle cx="17.5" cy="5.5" r="2"/>
+            </svg>
+            <span>台中東勢・半山腰自家果園</span>
+          </div>
+          <h1 class="hero-poster-title">峰之莊園</h1>
+          <div class="hero-sub-ribbon">
+            <span class="hero-sub-line" aria-hidden="true"></span>
+            <span class="hero-sub-badge">
+              <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="14" r="6" fill="#FAF7F2"/>
+                <circle cx="10" cy="14" r="2.2" fill="currentColor"/>
+                <path d="M13 8 C15 4, 19 3, 21 5 C20 9, 17 11, 13 10 Z" fill="#2B5B44"/>
+              </svg>
+              <span>百香果・四季豆・當季鮮蔬果</span>
+            </span>
+            <span class="hero-sub-line" aria-hidden="true"></span>
+          </div>
+        </header>
+
+        <button type="button" id="r3-door-hotspot" class="storefront-door-hotspot" aria-label="穿越店門進入峰之莊園果園選購">
+          <span id="r3-storefront-stock-seal" class="storefront-stock-seal">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 10 H19 L17.5 19 H6.5 Z"/><path d="M9 10 L11.5 5"/><path d="M15 10 L12.5 5"/>
+            </svg>
+            <span>今日現貨載入中</span>
+          </span>
+          <span class="storefront-door-cta-pill">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20 V5 H15 V20"/><path d="M12 12 H20"/><path d="M17 9 L20 12 L17 15"/>
+            </svg>
+            <span>點此穿門・挑選現採蔬果</span>
+          </span>
+        </button>
+
+        <div class="storefront-lower-group">
+          <button type="button" id="r3-metal-plaque" class="metal-plaque" aria-label="點擊複製東勢果園地址">
+            <span class="plaque-rivet" aria-hidden="true"></span>
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21 C12 21 19 14.6 19 9.5 A7 7 0 0 0 5 9.5 C5 14.6 12 21 12 21 Z"/>
+              <circle cx="12" cy="9.5" r="2.4"/>
+            </svg>
+            <span class="plaque-district">台中東勢</span>
+            <span class="plaque-addr">東坑路半山腰・自產自銷</span>
+            <span class="plaque-hint" style="display:inline-flex;align-items:center;gap:3px;">
+              <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15 H4 A1.5 1.5 0 0 1 2.5 13.5 V4 A1.5 1.5 0 0 1 4 2.5 H13.5 A1.5 1.5 0 0 1 15 4 V5"/>
+              </svg>
+              <span>複製</span>
+            </span>
+            <span class="plaque-rivet" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="begonia-kickboard" aria-hidden="true"></div>
+    </section>
+
+    <!-- Z-30 前景老式鏤空鐵窗花 ＋ 中景果葉剪影（保留邊界果葉，穿門時撥開展現別有洞天） -->
+    <div class="foreground-frame" aria-hidden="true">
+      <img class="iron-window-svg" src="./assets/r3/iron-window-frame.svg" alt="" />
+    </div>
+    <div class="midground-leaves-layer" aria-hidden="true">
+      <img class="midground-leaves-img" src="./assets/r3/orchard-fg-leaves.svg" alt="" />
+    </div>
+
+    <!-- 場景二：果園目錄與訂購場景（固定頂部招牌＋下方獨立垂直捲動） -->
+    <section id="scene-orchard" class="scene-orchard" aria-label="果園目錄與訂購場景" aria-hidden="true">
+      <header class="orchard-fixed-header">
+        <img id="r3-orchard-banner-img" class="orchard-banner-img" src="./assets/r3/orchard-banner.svg" alt="" aria-hidden="true" />
+        <div class="orchard-fixed-header-inner">
+          <div class="orchard-brand-plaque">
+            <div class="orchard-brand-row">
+              <h1 class="orchard-shop-name">
+                <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 19 L9.5 8 L14 14.5 L17.5 10.5 L21 19 Z"/>
+                  <path d="M12 3 V7 M9.5 5.5 L12 3 L14.5 5.5"/>
+                </svg>
+                <span>峰之莊園</span>
+              </h1>
+              <span class="orchard-shop-sub">山城果園現採蔬果</span>
+            </div>
+            <span class="orchard-banner-kicker tabular">
+              <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+              <span id="r3-orchard-update-time">今日現採即時更新</span>
+            </span>
+          </div>
+          <span class="orchard-origin-stamp">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21 C12 21 19 14.6 19 9.5 A7 7 0 0 0 5 9.5 C5 14.6 12 21 12 21 Z"/>
+              <circle cx="12" cy="9.5" r="2.2"/>
+            </svg>
+            <span>東勢半山腰</span>
+          </span>
+        </div>
+      </header>
+
+      <div id="r3-orchard-scroll" class="orchard-scroll-body">
+        <div class="orchard-scroll-inner">
+          <div id="r3-orchard-directory" class="orchard-directory">
+            <div class="product-cert-card" style="text-align:center;padding:28px 16px;">
+              正在載入峰之莊園最新現採資訊...
+            </div>
+          </div>
+
+          <footer class="orchard-footer" aria-label="果園頁尾資訊">
+            <div class="orchard-footer-card">
+              <strong style="display:inline-flex;align-items:center;gap:6px;">
+                <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10.5 L12 3.5 L21 10.5"/><path d="M5 9.5 V20 H19 V9.5"/><path d="M9.5 20 V14 H14.5 V20"/>
+                </svg>
+                <span>峰之莊園｜台中東勢自家果園</span>
+              </strong>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="display:inline-flex;align-items:center;gap:5px;">
+                  <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21 C12 21 19 14.6 19 9.5 A7 7 0 0 0 5 9.5 C5 14.6 12 21 12 21 Z"/><circle cx="12" cy="9.5" r="2.2"/>
+                  </svg>
+                  <span id="r3-footer-addr-text">地址：台中市東勢區東坑路半山腰果園（草生無毒・自產自銷）</span>
+                </span>
+                <button type="button" id="r3-footer-copy-addr" class="retro-action-btn is-sm is-secondary">
+                  <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15 H4 A1.5 1.5 0 0 1 2.5 13.5 V4 A1.5 1.5 0 0 1 4 2.5 H13.5 A1.5 1.5 0 0 1 15 4 V5"/>
+                  </svg>
+                  <span>複製地址</span>
+                </button>
+              </div>
+              <span style="display:inline-flex;align-items:center;gap:5px;">
+                <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3 L19 6 V11.5 C19 16 15.8 19.5 12 21 C8.2 19.5 5 16 5 11.5 V6 Z"/><polyline points="9 12 11 14 15.5 9.5"/>
+                </svg>
+                <span id="r3-footer-honest-note">安心保證：露天草生微風疤不影響甜度・碰傷拍照傳 LINE 補寄</span>
+              </span>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Z-40 公開訂購頁固定三格印章導覽列 -->
+  <nav id="r3-stamp-dock" class="stamp-dock r3-only" aria-label="印章導覽列">
+    <div class="stamp-dock-inner">
+      <button type="button" id="r3-btn-portal" class="stamp-btn stamp-btn-portal" aria-busy="false">
+        <span class="stamp-btn-portal-face">
+          <svg class="stamp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20 V6 L12 3 L20 6 V20"/><path d="M9 20 V12 H15 V20"/>
+          </svg>
+          <span id="r3-btn-portal-label">產品／進果園</span>
+        </span>
+      </button>
+
+      <button type="button" id="r3-btn-middle" class="stamp-btn">
+        <svg id="r3-mid-icon-map" class="stamp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21 C12 21 19 14.6 19 9.5 A7 7 0 0 0 5 9.5 C5 14.6 12 21 12 21 Z"/><circle cx="12" cy="9.5" r="2.4"/>
+        </svg>
+        <svg id="r3-mid-icon-cart" class="stamp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M5 10 H19 L17.5 19 H6.5 Z"/><path d="M9 10 L11.5 5"/><path d="M15 10 L12.5 5"/>
+        </svg>
+        <span id="r3-btn-middle-label">自取地圖</span>
+        <span id="r3-mid-badge" class="dock-cart-badge tabular" hidden>0</span>
+      </button>
+
+      <button type="button" id="r3-btn-line" class="stamp-btn">
+        <svg class="stamp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5 C21 15.9 16.9 19.5 12 19.5 C10.6 19.5 9.2 19.2 8 18.7 L3.5 20 L4.8 16.2 C3.7 14.9 3 13.3 3 11.5 C3 7.1 7.1 3.5 12 3.5 C16.9 3.5 21 7.1 21 11.5 Z"/>
+        </svg>
+        <span>LINE</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 排隊候補彈窗（保留既有欄位 ID 與 GAS joinWaitlist 串接） -->
   <div id="waitlist-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wl-title">
     <div class="modal-card envelope-card stack-md">
       <div class="envelope-tape" aria-hidden="true"></div>
       <div class="row-between" style="align-items:flex-start;">
         <div>
-          <span class="envelope-kicker">開採優先通知箋</span>
+          <span class="envelope-kicker">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8 A6 6 0 0 0 6 8 C6 14 4 16 4 16 H20 C20 16 18 14 18 8"/><path d="M10.3 20 A2 2 0 0 0 13.7 20"/>
+            </svg>
+            <span>開採優先通知箋</span>
+          </span>
           <h3 id="wl-title" class="title-md" style="margin-top:4px;">登記下一批開採通知</h3>
           <p id="wl-prod-label" class="text-xs muted" style="margin-top:3px;"></p>
         </div>
-        <button type="button" id="wl-close" class="btn-sm">關閉</button>
+        <button type="button" id="wl-close" class="btn-sm">
+          <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+          <span>關閉</span>
+        </button>
       </div>
       <form id="wl-form" class="stack-sm">
         <input type="hidden" id="wl-prod-id" />
         <div>
-          <label class="field-label" for="wl-name">稱呼 / LINE 名稱 *</label>
+          <label class="field-label" for="wl-name">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/><path d="M5 20 C5.5 16, 8.2 14, 12 14 C15.8 14, 18.5 16, 19 20"/>
+            </svg>
+            <span>稱呼 / LINE 名稱 *</span>
+          </label>
           <input id="wl-name" type="text" required placeholder="例如：林小姐" />
         </div>
         <div>
-          <label class="field-label" for="wl-phone">手機號碼 *</label>
+          <label class="field-label" for="wl-phone">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="3" width="12" height="18" rx="2"/><line x1="11" y1="17.5" x2="13" y2="17.5"/>
+            </svg>
+            <span>手機號碼 *</span>
+          </label>
           <input id="wl-phone" type="tel" required placeholder="09xx-xxx-xxx" />
         </div>
         <div>
-          <span class="field-label">預計想訂數量</span>
+          <span class="field-label">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 10 H19 L17.5 19 H6.5 Z"/><path d="M9 10 L11.5 5"/><path d="M15 10 L12.5 5"/>
+            </svg>
+            <span>預計想訂數量</span>
+          </span>
           <input type="hidden" id="wl-qty" value="1" />
           <div class="wl-ticket-group" role="group" aria-label="預計想訂數量">
             <button type="button" data-wl-qty="1" class="wl-qty-ticket is-selected">1 箱 / 份</button>
@@ -72,17 +478,27 @@
             <button type="button" data-wl-qty="3" class="wl-qty-ticket">3 箱 / 份以上</button>
           </div>
         </div>
-        <button type="submit" class="btn-primary btn-md btn-full">登記補貨通知</button>
+        <button type="submit" class="btn-primary btn-md btn-full">
+          <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>登記補貨通知</span>
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- 訂單成立彈窗（復古紙本撕邊收據／出貨明細小卡） -->
+  <!-- 訂單成立彈窗（保留既有欄位 ID 與 GAS createOrder 回傳收據） -->
   <div id="order-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="om-title">
     <div class="modal-card receipt-card stack-md">
       <div class="receipt-head">
         <div class="stack-sm" style="gap:5px;">
-          <span class="badge badge-success receipt-status-badge" style="width:fit-content;">訂單已成立</span>
+          <span class="badge badge-success receipt-status-badge" style="width:fit-content;">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>訂單已成立</span>
+          </span>
           <h3 id="om-title" class="title-lg tabular"></h3>
         </div>
         <span class="stamp-receipt-seal" aria-hidden="true">小農自產<br/>自銷</span>
@@ -90,18 +506,51 @@
       <div id="om-summary" class="surface-soft stack-sm text-sm"></div>
       <div class="stack-sm" style="gap:6px;">
         <div class="row-between">
-          <div class="text-xs muted" style="font-weight:700;">LINE 確認訊息內容：</div>
-          <button type="button" id="om-copy-line" class="btn-sm">複製訊息</button>
+          <div class="text-xs muted" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5 C21 15.9 16.9 19.5 12 19.5 C10.6 19.5 9.2 19.2 8 18.7 L3.5 20 L4.8 16.2 C3.7 14.9 3 13.3 3 11.5 C3 7.1 7.1 3.5 12 3.5 C16.9 3.5 21 7.1 21 11.5 Z"/>
+            </svg>
+            <span>LINE 確認訊息內容：</span>
+          </div>
+          <button type="button" id="om-copy-line" class="btn-sm">
+            <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15 H4 A1.5 1.5 0 0 1 2.5 13.5 V4 A1.5 1.5 0 0 1 4 2.5 H13.5 A1.5 1.5 0 0 1 15 4 V5"/>
+            </svg>
+            <span>複製訊息</span>
+          </button>
         </div>
         <pre id="om-line-preview" class="copy-pre"></pre>
       </div>
-      <button type="button" id="om-close" class="btn-primary btn-md btn-full">完成</button>
+      <button type="button" id="om-close" class="btn-primary btn-md btn-full">
+        <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>完成</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 剪貼簿權限受限時之手動複製備援彈窗 -->
+  <div id="copy-fallback-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="copy-fallback-title">
+    <div class="modal-card stack-md">
+      <div class="row-between">
+        <h3 id="copy-fallback-title" class="title-md" style="margin:0;display:inline-flex;align-items:center;gap:6px;color:var(--retro-red);">
+          <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15 H4 A1.5 1.5 0 0 1 2.5 13.5 V4 A1.5 1.5 0 0 1 4 2.5 H13.5 A1.5 1.5 0 0 1 15 4 V5"/>
+          </svg>
+          <span>請手動複製內容</span>
+        </h3>
+        <button type="button" id="copy-fallback-close" class="btn-sm">關閉</button>
+      </div>
+      <div class="text-xs muted">下方文字已自動全選，請直接按 <strong>Ctrl+C / ⌘C</strong>（手機長按）複製：</div>
+      <textarea id="copy-fallback-input" class="copy-fallback-textarea" readonly></textarea>
+      <button type="button" id="copy-fallback-select" class="btn-primary btn-md btn-full">重新全選並嘗試複製</button>
     </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261208d"></script>
-  <script src="./app.js?v=20261208d"></script>
+  <script src="./config.js?v=20261209r3"></script>
+  <script src="./app.js?v=20261209r3"></script>
 </body>
 </html>

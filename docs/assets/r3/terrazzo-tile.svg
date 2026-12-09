@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- ART-04 佔位：低對比 70 年代台式磨石子地板（#E6E0D4 基底混深綠／赭紅／墨灰細石粒） -->
+  <rect width="240" height="240" fill="#E6E0D4"/>
+  <!-- 銅條分割格線（老宅磨石子極淡銅條） -->
+  <path d="M0 120 H240 M120 0 V240" stroke="#A66E38" stroke-opacity="0.12" stroke-width="1"/>
+  <!-- 低對比碎石粒（嚴格壓低透明度避免干擾文字閱讀） -->
+  <g opacity="0.22">
+    <polygon points="18,22 25,19 28,26 21,29" fill="#2B5B44"/>
+    <polygon points="62,14 68,18 64,23 58,20" fill="#A66E38"/>
+    <polygon points="104,34 112,30 115,38 107,40" fill="#5C564E"/>
+    <polygon points="154,18 161,22 158,29 151,25" fill="#2B5B44"/>
+    <polygon points="205,28 214,24 216,32 208,35" fill="#C26B3B" opacity="0.65"/>
+    <polygon points="34,74 42,70 44,78 36,80" fill="#5C564E"/>
+    <polygon points="86,62 93,65 90,72 83,69" fill="#2B5B44"/>
+    <polygon points="138,78 146,74 149,81 141,84" fill="#A66E38"/>
+    <polygon points="192,68 198,72 195,78 189,75" fill="#5C564E"/>
+    <polygon points="224,94 232,90 234,98 226,100" fill="#2B5B44"/>
+    <polygon points="14,138 22,134 24,142 16,144" fill="#A66E38"/>
+    <polygon points="56,154 64,150 67,158 58,160" fill="#2B5B44"/>
+    <polygon points="102,142 108,146 105,152 99,148" fill="#C26B3B" opacity="0.6"/>
+    <polygon points="164,136 172,132 175,140 167,142" fill="#5C564E"/>
+    <polygon points="212,152 219,156 216,163 209,159" fill="#2B5B44"/>
+    <polygon points="28,198 36,194 38,202 30,204" fill="#5C564E"/>
+    <polygon points="78,214 86,210 89,218 81,220" fill="#A66E38"/>
+    <polygon points="132,196 139,200 136,207 129,203" fill="#2B5B44"/>
+    <polygon points="184,218 192,214 195,222 187,224" fill="#A66E38"/>
+    <polygon points="222,198 228,202 225,208 219,205" fill="#5C564E"/>
+    <circle cx="48" cy="44" r="2.2" fill="#2C2A29" opacity="0.45"/>
+    <circle cx="176" cy="48" r="2.5" fill="#A66E38"/>
+    <circle cx="74" cy="108" r="2" fill="#2B5B44"/>
+    <circle cx="148" cy="112" r="2.3" fill="#5C564E"/>
+    <circle cx="42" cy="176" r="2.2" fill="#C26B3B" opacity="0.55"/>
+    <circle cx="126" cy="174" r="2.1" fill="#A66E38"/>
+    <circle cx="198" cy="184" r="2.4" fill="#2B5B44"/>
+    <circle cx="108" cy="226" r="2" fill="#5C564E"/>
+  </g>
+</svg>

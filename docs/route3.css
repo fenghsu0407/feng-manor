@@ -1,0 +1,2391 @@
+/* ==========================================================================
+   css/tokens.css — 峰之莊園視覺設計系統變數（定案：百香果莫蘭迪橘主軸）
+   色比原則：60% 低飽和宣紙／亞麻／石褐基調 × 40% 老窗深綠與莫蘭迪陶橘手作焦點
+   嚴禁高飽和螢光色、現代毛玻璃、塑膠光澤與大範圍柔和擴散陰影
+   ========================================================================== */
+
+:root {
+  /* 60% 低飽和手作紙感底蘊 */
+  --bg-paper: #F4EFE6;          /* 暖宣紙底色 */
+  --bg-paper-warm: #FAF7F2;     /* 復古雙線獎狀卡內頁 */
+  --terrazzo-base: #E6E0D4;     /* 低對比磨石子地板基調 */
+  --ink-black: #2C2A29;         /* 印刷油墨黑 */
+  --ink-muted: #5C564E;         /* 次要油墨說明灰 */
+  --window-green: #2B5B44;      /* 老式鐵窗花深綠 */
+  --window-green-dark: #1E4231; /* 老式鐵窗花按壓深階 */
+  --tile-ochre: #A66E38;        /* 海棠花花磚赭黃 */
+
+  /* 定案主色：百香果莫蘭迪橘（熟成百香果肉陶磚橘 × 暖麥金黃） */
+  --retro-red: #C26B3B;         /* 莫蘭迪陶橘主標／CTA／印章 */
+  --retro-red-dark: #974E27;    /* 莫蘭迪陶橘按壓深階 */
+  --mustard-yellow: #D4A143;    /* 郵票價籤／限量暖麥金黃 */
+  --accent-tint: rgba(194, 107, 59, 0.11);
+
+  /* 字體家族（標題與內文思源宋體；數字金額正黑體） */
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+
+  /* 印刷油墨微陰影與復古硬陰影 */
+  --ink-text-shadow: 0.4px 0.4px 0 rgba(44, 42, 41, 0.14);
+  --hard-shadow-sm: 2px 2px 0 var(--ink-black);
+  --hard-shadow-md: 4px 4px 0 var(--ink-black);
+  --hard-shadow-green: 4px 4px 0 var(--window-green);
+
+  /* 資源路徑變數 */
+  --asset-terrazzo: url("./assets/r3/terrazzo-tile.svg");
+  --asset-begonia-tile: url("./assets/r3/begonia-tile.svg");
+
+  /* Z 軸四層堆疊規範 */
+  --z-backdrop: 0;
+  --z-scene: 10;
+  --z-content: 20;
+  --z-foreground: 30;
+  --z-dock: 40;
+  --z-noise: 45;
+
+  /* 底部印章導覽列預留安全高度 */
+  --dock-height: 76px;
+
+  /* 動效時長 */
+  --dur-dolly-in: 1000ms;
+  --dur-dolly-out: 600ms;
+  --dur-reduced: 300ms;
+  --ease-dolly-in: cubic-bezier(0.22, 0.82, 0.24, 1);
+  --ease-dolly-out: cubic-bezier(0.32, 0.08, 0.24, 1);
+}
+
+
+/* ==========================================================================
+   css/layout.css — 100dvh 鎖屏店面、果園垂直捲動、四層 Z 軸與底部印章導覽列
+   行動優先單手排版＋桌機響應式適配（嚴禁毛玻璃與水平溢位）
+   ========================================================================== */
+
+
+
+html.r3-lock, body.mode-customer {
+
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--terrazzo-base);
+  color: var(--ink-black);
+  font-family: var(--font-serif);
+  text-shadow: var(--ink-text-shadow);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+
+  background-image: none;
+}
+
+/* ==================== Z-0 全站磨石子底圖層（Canvas Backdrop） ==================== */
+body.mode-customer .canvas-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background-color: var(--terrazzo-base);
+  background-image: var(--asset-terrazzo);
+  background-size: 240px 240px;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+/* 全站極淡紙張印刷雜訊層（pointer-events: none，opacity 0.05） */
+body.mode-customer .paper-noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-noise);
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* 主舞台：嚴格鎖定 100dvh 防捲軸穿幫 */
+body.mode-customer .app-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ==================== 場景一：店面門面場景（Storefront Scene） ==================== */
+body.mode-customer .scene-storefront {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  z-index: var(--z-scene);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 18px calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 10px);
+  transform-origin: 50% 56%;
+}
+
+/* 全站文字前統一 SVG 圖示尺寸與對齊 */
+body.mode-customer .ui-svg-icon {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
+
+body.mode-customer .ui-svg-icon.is-sm {
+  width: 13px;
+  height: 13px;
+}
+
+body.mode-customer .ui-svg-icon.is-lg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Z-10 手繪店面門面與坐姿摺紙農夫共構 SVG 底層（依門洞嚴格同比例縮放） */
+body.mode-customer .storefront-art-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scene);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.mode-customer .storefront-scene-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 700px;
+  display: block;
+}
+
+/* Z-20 店面內容承載層：清晰銳利活版海報主標題＋鐵製門牌＋海棠花磚踢腳腰帶 */
+body.mode-customer .storefront-content {
+  position: relative;
+  z-index: var(--z-content);
+  width: 100%;
+  max-width: 560px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 10px 44px;
+}
+
+/* 銳利原生 HTML 宋體主標題（完全消除 SVG 濾鏡模糊與字體回退問題） */
+body.mode-customer .hero-title-wrap {
+  width: min(94%, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+body.mode-customer .hero-kicker-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 14px;
+  background-color: var(--window-green);
+  color: var(--bg-paper-warm);
+  border: 2px solid var(--ink-black);
+  outline: 1px dashed rgba(250, 247, 242, 0.72);
+  outline-offset: -4px;
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow: none;
+}
+
+body.mode-customer .hero-poster-title {
+  margin: 0;
+  padding: 2px 16px 4px;
+  background-color: rgba(250, 247, 242, 0.88);
+  border-top: 2px solid var(--ink-black);
+  border-bottom: 2px solid var(--ink-black);
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 10.4vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.14em;
+  padding-left: calc(16px + 0.14em);
+  color: var(--retro-red);
+  text-shadow: 2px 2px 0 var(--bg-paper-warm), 4px 4px 0 var(--ink-black);
+}
+
+body.mode-customer .hero-sub-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+body.mode-customer .hero-sub-line {
+  flex: 1;
+  max-width: 48px;
+  height: 2px;
+  background-color: var(--ink-black);
+}
+
+body.mode-customer .hero-sub-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+}
+
+/* 中央透視門洞引導提示牌（不遮擋門洞，自然落於下緣） */
+body.mode-customer .storefront-lower-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+/* 懷舊台式深綠琺瑯鐵製門牌 */
+body.mode-customer .metal-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--window-green);
+  color: var(--bg-paper-warm);
+  border: 2.5px solid var(--bg-paper-warm);
+  outline: 2px solid var(--ink-black);
+  border-radius: 4px;
+  padding: 6px 14px;
+  box-shadow: var(--hard-shadow-md);
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+  transition: transform 0.08s ease;
+}
+
+body.mode-customer .metal-plaque:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--hard-shadow-sm);
+}
+
+body.mode-customer .plaque-rivet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--mustard-yellow);
+  border: 1px solid var(--ink-black);
+  flex-shrink: 0;
+}
+
+body.mode-customer .plaque-district {
+  padding-right: 8px;
+  border-right: 1px solid rgba(250, 247, 242, 0.55);
+  font-weight: 900;
+}
+
+body.mode-customer .plaque-addr {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+body.mode-customer .plaque-hint {
+  font-size: 0.75rem;
+  color: var(--mustard-yellow);
+  font-weight: 700;
+}
+
+/* 海棠花磚踢腳腰帶（店面門面下緣收束） */
+body.mode-customer .begonia-kickboard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px));
+  height: 46px;
+  z-index: var(--z-content);
+  background-color: var(--tile-ochre);
+  background-image: var(--asset-begonia-tile);
+  background-size: 56px 56px;
+  border-top: 3px solid var(--ink-black);
+  border-bottom: 3px solid var(--ink-black);
+  box-shadow: inset 0 3px 0 rgba(250, 247, 242, 0.35);
+  pointer-events: none;
+}
+
+/* ==================== Z-30 前景框景層（Foreground Frame + 中景果葉） ==================== */
+body.mode-customer .foreground-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: var(--z-foreground);
+  pointer-events: none;
+  overflow: hidden;
+  transform-origin: 50% 54%;
+}
+
+body.mode-customer .iron-window-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+body.mode-customer .midground-leaves-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: var(--z-foreground);
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+
+body.mode-customer .midground-leaves-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==================== 場景二：果園目錄場景（Orchard Scene） ==================== */
+body.mode-customer .scene-orchard {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: var(--z-scene);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 50% 42%;
+}
+
+body.mode-customer .scene-orchard.is-visible {
+  visibility: visible;
+}
+
+body.mode-customer .scene-orchard.is-interactive {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* 固定頂部精簡果園招牌區（不隨垂直捲動移動、清楚標示「峰之莊園」店名） */
+body.mode-customer .orchard-fixed-header {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  padding-top: 0;
+  z-index: 25;
+  overflow: hidden;
+  border-bottom: 3px solid var(--ink-black);
+  background-color: var(--bg-paper);
+  box-shadow: 0 3px 0 rgba(44, 42, 41, 0.16);
+}
+
+body.mode-customer .orchard-banner-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+body.mode-customer .orchard-fixed-header-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 6px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.mode-customer .orchard-brand-plaque {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--bg-paper-warm);
+  border: 2.5px solid var(--window-green);
+  outline: 1px solid var(--window-green);
+  outline-offset: -5px;
+  padding: 5px 12px;
+  box-shadow: var(--hard-shadow-sm);
+}
+
+body.mode-customer .orchard-brand-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.mode-customer .orchard-shop-name {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--retro-red);
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+}
+
+body.mode-customer .orchard-shop-sub {
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--window-green);
+  letter-spacing: 0.06em;
+}
+
+body.mode-customer .orchard-banner-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+}
+
+body.mode-customer .orchard-origin-stamp {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: var(--bg-paper-warm);
+  color: var(--window-green);
+  border: 2px solid var(--window-green);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: var(--hard-shadow-sm);
+  transform: rotate(-2deg);
+}
+
+/* 獨立垂直捲動商品內容區（頂部招牌永遠固定不動） */
+body.mode-customer .orchard-scroll-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.mode-customer .orchard-scroll-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Z-20 果園內容區 */
+body.mode-customer .orchard-directory {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 16px 14px 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+body.mode-customer .proto-tabs-bar {
+  display: flex;
+  gap: 10px;
+}
+
+body.mode-customer .proto-tab-pill {
+  flex: 1;
+  padding: 10px 12px;
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  border: 2.5px solid var(--ink-black);
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+body.mode-customer .proto-tab-pill.is-active {
+  background-color: var(--window-green);
+  color: var(--bg-paper-warm);
+  text-shadow: none;
+}
+
+/* 復古雙線獎狀卡（SPEC.md §4.1 嚴格樣式） */
+body.mode-customer .retro-cert-card {
+  position: relative;
+  background-color: var(--bg-paper-warm);
+  border: 3px solid var(--window-green);
+  outline: 1px solid var(--window-green);
+  outline-offset: -6px;
+  padding: 20px 18px;
+  box-shadow: var(--hard-shadow-md);
+}
+
+body.mode-customer .retro-cert-card.tilt-left {
+  transform: rotate(-0.5deg);
+}
+
+body.mode-customer .retro-cert-card.tilt-right {
+  transform: rotate(0.45deg);
+}
+
+body.mode-customer .cert-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+body.mode-customer .cert-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--ink-black);
+  letter-spacing: 0.06em;
+}
+
+body.mode-customer .cert-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--retro-red);
+  color: var(--retro-red);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  transform: rotate(-6deg);
+  flex-shrink: 0;
+}
+
+body.mode-customer .cert-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.72;
+  color: var(--ink-muted);
+}
+
+body.mode-customer .cert-price-ticket {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 12px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 2px dashed var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 900;
+  box-shadow: var(--hard-shadow-sm);
+}
+
+/* 海棠花磚頁尾（Footer — SPEC.md §1 僅存在於果園目錄場景最底部） */
+body.mode-customer .orchard-footer {
+  background-color: var(--tile-ochre);
+  background-image: var(--asset-begonia-tile);
+  background-size: 72px 72px;
+  border-top: 3px solid var(--ink-black);
+  padding: 22px 16px 26px;
+}
+
+body.mode-customer .orchard-footer-card {
+  max-width: 780px;
+  margin: 0 auto;
+  background-color: var(--bg-paper-warm);
+  border: 3px solid var(--ink-black);
+  outline: 1px solid var(--tile-ochre);
+  outline-offset: -6px;
+  padding: 16px 18px;
+  box-shadow: var(--hard-shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+
+body.mode-customer .orchard-footer-card strong {
+  color: var(--window-green);
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+}
+
+/* ==================== Z-40 底部固定三格印章導覽列（Stamp Dock） ==================== */
+body.mode-customer .stamp-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-dock);
+  background-color: var(--bg-paper);
+  border-top: 3px solid var(--ink-black);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -3px 0 rgba(44, 42, 41, 0.22);
+}
+
+body.mode-customer .stamp-dock-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 8px;
+}
+
+body.mode-customer .stamp-btn {
+  position: relative;
+  min-height: 54px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--bg-paper-warm);
+  color: var(--ink-black);
+  border: 2.5px solid var(--ink-black);
+  outline: 1px solid var(--ink-black);
+  outline-offset: -5px;
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  transition: transform 0.08s ease;
+}
+
+body.mode-customer .stamp-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+body.mode-customer .stamp-btn:disabled, body.mode-customer .stamp-btn[aria-busy="true"] {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+/* 左鍵：動態翻轉主印章（進果園紅印 ↔ 回店面墨綠印） */
+body.mode-customer .stamp-btn-portal {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  border-color: var(--ink-black);
+  outline-color: rgba(250, 247, 242, 0.72);
+  text-shadow: none;
+  perspective: 520px;
+}
+
+body.mode-customer .stamp-btn-portal.is-return-mode {
+  background-color: var(--window-green);
+}
+
+body.mode-customer .stamp-btn-portal-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transform-style: preserve-3d;
+}
+
+body.mode-customer .stamp-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* 復古印章 Toast 提示（Z-40） */
+body.mode-customer .retro-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translate3d(-50%, 12px, 0);
+  z-index: var(--z-dock);
+  background-color: var(--bg-paper-warm);
+  color: var(--retro-red);
+  border: 2.5px solid var(--retro-red);
+  outline: 1px solid var(--retro-red);
+  outline-offset: -5px;
+  padding: 8px 18px;
+  box-shadow: var(--hard-shadow-md);
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+body.mode-customer .retro-toast.is-shown {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* ==================== 桌機寬螢幕響應式適配（>= 900px 印章列轉右側直排） ==================== */
+@media (min-width: 900px) {
+
+  :root {
+    --dock-height: 0px;
+  }
+
+  body.mode-customer .scene-storefront {
+    padding: 28px 132px 24px 32px;
+  }
+
+  body.mode-customer .begonia-kickboard {
+    bottom: 0;
+    height: 52px;
+  }
+
+  body.mode-customer .orchard-fixed-header {
+    padding-right: 112px;
+  }
+
+  body.mode-customer .orchard-shop-name {
+    font-size: 1.24rem;
+  }
+
+  body.mode-customer .orchard-scroll-inner {
+    padding-bottom: 0;
+    padding-right: 112px;
+  }
+
+  body.mode-customer .stamp-dock {
+    left: auto;
+    top: 50%;
+    right: 20px;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 92px;
+    padding: 10px 8px;
+    border: 3px solid var(--ink-black);
+    outline: 1px solid var(--window-green);
+    outline-offset: -6px;
+    box-shadow: var(--hard-shadow-md);
+  }
+
+  body.mode-customer .stamp-dock-inner {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  body.mode-customer .stamp-btn {
+    min-height: 76px;
+    flex-direction: column;
+    font-size: 0.84rem;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  body.mode-customer .retro-toast {
+    bottom: 28px;
+  }
+}
+
+
+/* ==========================================================================
+   css/components.css — 路線 3 完整商品分類、限量木牌、四層獎狀卡、果園出貨傳票與復古彈窗
+   色系鎖定：70 年代台式冰果室原色系（零毛玻璃、零螢光色、正黑體數字金額）
+   ========================================================================== */
+
+body.mode-customer .tabular {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 店面門面：中央門洞熱區＋即時現貨紅印 ==================== */
+body.mode-customer .storefront-door-hotspot {
+  position: relative;
+  width: min(88%, 360px);
+  height: min(40dvh, 270px);
+  background: transparent;
+  border: none;
+  padding: 0 0 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+body.mode-customer .storefront-door-hotspot:focus-visible {
+  outline: 3px dashed var(--retro-red);
+  outline-offset: 6px;
+}
+
+/* 今日現貨浮動印章（微左移貼齊門洞中央，絕不遮擋右側坐姿農夫） */
+body.mode-customer .storefront-stock-seal {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-paper-warm);
+  color: var(--retro-red);
+  border: 2.5px solid var(--retro-red);
+  outline: 1px solid var(--retro-red);
+  outline-offset: -5px;
+  padding: 6px 13px;
+  box-shadow: var(--hard-shadow-md);
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  transform: rotate(-2deg);
+  transition: transform 0.16s ease;
+  margin-right: 54px;
+}
+
+body.mode-customer .scene-storefront.is-door-hovered .storefront-stock-seal {
+  transform: rotate(-0.5deg) translate3d(0, -2px, 0);
+}
+
+body.mode-customer .storefront-stock-seal.is-soldout {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  border-color: var(--ink-black);
+  outline-color: rgba(250, 247, 242, 0.7);
+  text-shadow: none;
+}
+
+body.mode-customer .storefront-door-cta-pill {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 2.5px solid var(--ink-black);
+  padding: 5px 13px;
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-right: 54px;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+body.mode-customer .scene-storefront.is-door-hovered .storefront-door-cta-pill {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  text-shadow: none;
+  transform: translate3d(0, -2px, 0);
+}
+
+body.mode-customer .storefront-door-hotspot:active .storefront-door-cta-pill {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* ==================== 果園內：絲滑橫移分類頁籤列 ==================== */
+body.mode-customer .orchard-cat-wrap {
+  position: relative;
+  margin: 0 -4px;
+}
+
+body.mode-customer .orchard-cat-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  padding: 4px 8px 6px 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.mode-customer .orchard-cat-strip::-webkit-scrollbar {
+  display: none;
+}
+
+body.mode-customer .orchard-cat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background-color: var(--bg-paper-warm);
+  color: var(--ink-black);
+  border: 2.5px solid var(--ink-black);
+  outline: 1px solid var(--window-green);
+  outline-offset: -5px;
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+body.mode-customer .orchard-cat-tab:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+body.mode-customer .orchard-cat-tab.is-active {
+  background-color: var(--window-green);
+  color: var(--bg-paper-warm);
+  outline-color: rgba(250, 247, 242, 0.72);
+  text-shadow: none;
+}
+
+body.mode-customer .orchard-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 1.5px solid var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* ==================== 限量蔬果：70 年代手寫木牌告示卡 ==================== */
+body.mode-customer .limited-wood-board {
+  position: relative;
+  background-color: #F6ECD6;
+  border: 3px solid var(--tile-ochre);
+  outline: 1px solid var(--ink-black);
+  outline-offset: -6px;
+  padding: 16px 14px 14px;
+  box-shadow: var(--hard-shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.mode-customer .limited-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed var(--tile-ochre);
+}
+
+body.mode-customer .limited-board-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--ink-black);
+  letter-spacing: 0.06em;
+}
+
+body.mode-customer .limited-kicker-tag {
+  padding: 2px 8px;
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  border: 1.5px solid var(--ink-black);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+}
+
+body.mode-customer .limited-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: var(--bg-paper-warm);
+  border: 2px solid var(--ink-black);
+  padding: 10px 12px;
+  box-shadow: var(--hard-shadow-sm);
+}
+
+body.mode-customer .limited-item-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+body.mode-customer .limited-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 900;
+  font-size: 0.94rem;
+}
+
+body.mode-customer .limited-item-desc {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* ==================== 四層堆疊宣紙雙線獎狀產品卡 ==================== */
+body.mode-customer .orchard-main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+
+  body.mode-customer .orchard-main-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.95fr);
+    gap: 22px;
+  }
+}
+
+body.mode-customer .product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+body.mode-customer .product-cert-card {
+  position: relative;
+  background-color: var(--bg-paper-warm);
+  border: 3px solid var(--window-green);
+  outline: 1px solid var(--window-green);
+  outline-offset: -6px;
+  padding: 16px;
+  box-shadow: var(--hard-shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body.mode-customer .product-cert-card.tilt-a { transform: rotate(-0.35deg); }
+body.mode-customer .product-cert-card.tilt-b { transform: rotate(0.3deg); }
+
+/* 局部海棠花磚角標（Z-30 層疊物件） */
+body.mode-customer .cert-begonia-corner {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  background-color: var(--tile-ochre);
+  background-image: var(--asset-begonia-tile);
+  background-size: 34px 34px;
+  border: 1.5px solid var(--ink-black);
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+body.mode-customer .product-top-flex {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* 復古圓角相片框＋破圖保護佔位 SVG */
+body.mode-customer .product-photo-frame {
+  position: relative;
+  width: 108px;
+  flex-shrink: 0;
+  background-color: var(--bg-paper);
+  border: 2.5px solid var(--ink-black);
+  padding: 4px 4px 8px;
+  box-shadow: var(--hard-shadow-sm);
+  transform: rotate(-1.5deg);
+}
+
+@media (min-width: 560px) {
+
+  body.mode-customer .product-photo-frame {
+    width: 128px;
+  }
+}
+
+body.mode-customer .product-photo-inner {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1.5px solid var(--ink-black);
+  background-color: var(--terrazzo-base);
+}
+
+body.mode-customer .product-photo-inner svg, body.mode-customer .product-photo-inner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.mode-customer .product-photo-caption {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--window-green);
+  letter-spacing: 0.08em;
+}
+
+body.mode-customer .product-info-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 26px;
+}
+
+body.mode-customer .product-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+body.mode-customer .temp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background-color: var(--bg-paper);
+  color: var(--window-green);
+  border: 1.5px solid var(--window-green);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+/* 傾斜橡皮印章狀態 */
+body.mode-customer .status-rubber-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 2px solid var(--retro-red);
+  color: var(--retro-red);
+  background-color: var(--accent-tint);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  transform: rotate(-4deg);
+}
+
+body.mode-customer .status-rubber-stamp.is-soldout {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  border-color: var(--ink-black);
+  text-shadow: none;
+}
+
+body.mode-customer .product-name {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 900;
+  color: var(--ink-black);
+  line-height: 1.35;
+}
+
+body.mode-customer .product-tagline {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--window-green);
+}
+
+body.mode-customer .product-spec {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* 郵票齒孔價籤（芥末黃＋正黑體金額） */
+body.mode-customer .stamp-price-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  width: fit-content;
+  padding: 4px 11px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 2px dashed var(--ink-black);
+  box-shadow: var(--hard-shadow-sm);
+  margin-top: 2px;
+}
+
+body.mode-customer .stamp-price-num {
+  font-family: var(--font-sans);
+  font-size: 1.16rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+body.mode-customer .stamp-price-unit {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+body.mode-customer .product-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--ink-black);
+}
+
+body.mode-customer .product-bullets li::marker {
+  color: var(--retro-red);
+}
+
+body.mode-customer .product-storage-note {
+  background-color: var(--bg-paper);
+  border: 1.5px dashed var(--tile-ochre);
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+body.mode-customer .product-storage-note strong {
+  color: var(--window-green);
+}
+
+/* 商品卡底部選購列 */
+body.mode-customer .product-buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--tile-ochre);
+}
+
+body.mode-customer .product-buy-hint {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+body.mode-customer .qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+body.mode-customer .qty-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+body.mode-customer .qty-btn.is-add {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  text-shadow: none;
+}
+
+body.mode-customer .qty-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+body.mode-customer .qty-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+body.mode-customer .qty-val {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 復古操作印章鈕（補貨登記／送出訂單／複製） */
+body.mode-customer .retro-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  border: 2.5px solid var(--ink-black);
+  outline: 1px solid rgba(250, 247, 242, 0.72);
+  outline-offset: -5px;
+  box-shadow: var(--hard-shadow-md);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  text-shadow: none;
+}
+
+body.mode-customer .retro-action-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: var(--hard-shadow-sm);
+}
+
+body.mode-customer .retro-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+body.mode-customer .retro-action-btn.is-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  box-shadow: var(--hard-shadow-sm);
+}
+
+body.mode-customer .retro-action-btn.is-secondary {
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  outline-color: var(--window-green);
+}
+
+body.mode-customer .retro-action-btn.is-full {
+  width: 100%;
+  min-height: 50px;
+}
+
+/* ==================== 站內訂購單：70 年代果園手寫出貨傳票 ==================== */
+body.mode-customer .order-ledger-card {
+  position: relative;
+  background-color: var(--bg-paper-warm);
+  border: 3px solid var(--ink-black);
+  outline: 1.5px solid var(--retro-red);
+  outline-offset: -6px;
+  padding: 18px 16px;
+  box-shadow: var(--hard-shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 860px) {
+
+  body.mode-customer .order-ledger-card {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+body.mode-customer .ledger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--window-green);
+}
+
+body.mode-customer .ledger-head h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--retro-red);
+  letter-spacing: 0.08em;
+}
+
+body.mode-customer .ledger-summary-box {
+  background-color: var(--bg-paper);
+  border: 2px solid var(--ink-black);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.88rem;
+}
+
+body.mode-customer .ledger-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body.mode-customer .ledger-divider {
+  border: 0;
+  border-top: 1.5px dashed var(--tile-ochre);
+  margin: 4px 0;
+}
+
+body.mode-customer .ledger-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 1.06rem;
+  font-weight: 900;
+}
+
+body.mode-customer .ledger-total-amt {
+  font-family: var(--font-sans);
+  font-size: 1.24rem;
+  font-weight: 900;
+  color: var(--retro-red);
+  font-variant-numeric: tabular-nums;
+}
+
+body.mode-customer .free-ship-nudge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tile-ochre);
+}
+
+body.mode-customer .order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body.mode-customer .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+body.mode-customer .field-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 460px) {
+
+  body.mode-customer .field-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+body.mode-customer .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: var(--ink-black);
+}
+
+body.mode-customer .field-label.has-error {
+  color: var(--retro-red);
+}
+
+body.mode-customer .retro-input {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #FFFFFF;
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+body.mode-customer .retro-input:focus {
+  outline: 2px solid var(--window-green);
+  border-color: var(--window-green);
+}
+
+body.mode-customer .retro-input.input-error {
+  border-color: var(--retro-red);
+  background-color: #FFF4F3;
+  box-shadow: 2px 2px 0 var(--retro-red);
+}
+
+body.mode-customer .field-error-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--retro-red);
+}
+
+body.mode-customer .form-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: #FFF4F3;
+  border: 2px solid var(--retro-red);
+  color: var(--retro-red);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: var(--hard-shadow-sm);
+}
+
+body.mode-customer .option-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  background-color: var(--bg-paper);
+  border: 2px solid var(--ink-black);
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+body.mode-customer .option-choice.is-active {
+  background-color: #F6ECD6;
+  border-color: var(--window-green);
+  box-shadow: 2px 2px 0 var(--window-green);
+}
+
+body.mode-customer .option-choice input[type="radio"] {
+  accent-color: var(--retro-red);
+  margin: 0;
+}
+
+body.mode-customer .bank-info-box {
+  background-color: var(--bg-paper);
+  border: 2px dashed var(--window-green);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+/* 底部三格印章列中鍵：入園後「去結帳 (N)」徽章 */
+body.mode-customer .dock-cart-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 1.5px solid var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+body.mode-customer .stamp-btn.is-checkout-ready {
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+}
+
+/* ==================== 復古彈窗（補貨信封＆紙本撕邊收據，嚴禁毛玻璃） ==================== */
+body.mode-customer .retro-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(44, 42, 41, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 14px;
+}
+
+body.mode-customer .retro-modal-backdrop.is-hidden {
+  display: none;
+}
+
+body.mode-customer .retro-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background-color: var(--bg-paper-warm);
+  border: 3px solid var(--ink-black);
+  outline: 1.5px solid var(--window-green);
+  outline-offset: -6px;
+  padding: 20px 18px;
+  box-shadow: 6px 6px 0 var(--ink-black);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+body.mode-customer .retro-modal-card.is-receipt {
+  border-top: 4px dashed var(--window-green);
+  border-bottom: 4px dashed var(--window-green);
+  outline: none;
+}
+
+body.mode-customer .receipt-seal-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 56px;
+  height: 56px;
+  border: 2.5px solid var(--retro-red);
+  outline: 1px dashed var(--retro-red);
+  outline-offset: -5px;
+  color: var(--retro-red);
+  background-color: var(--accent-tint);
+  font-size: 0.78rem;
+  font-weight: 900;
+  line-height: 1.15;
+  transform: rotate(-6deg);
+  flex-shrink: 0;
+}
+
+body.mode-customer .wl-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.mode-customer .wl-ticket-btn {
+  min-height: 42px;
+  padding: 6px 4px;
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body.mode-customer .wl-ticket-btn.is-selected {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+}
+
+body.mode-customer .line-preview-pre {
+  margin: 0;
+  padding: 12px;
+  background-color: #F6ECD6;
+  border: 2px solid var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+body.mode-customer .copy-fallback-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  background-color: #FFFFFF;
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+}
+
+
+/* ==========================================================================
+   css/motion.css — 穿門進果園（Dolly-in）與回店面（Dolly-out）GPU 合成動效
+   嚴格鐵則：
+   1. 僅操作 GPU 合成屬性（transform、opacity）
+   2. 消除門口殘影：店面與鐵窗於 48%–50% 放大飛出視野並徹底淡出，
+      同時保留兩側果葉枝椏自 18%–86% 撥開視野，營造絲滑「別有洞天」觀感
+   3. 農夫門口舉手邀請指引動效（hover / focus-visible / touch）
+   4. prefers-reduced-motion: reduce 自動降級為 0.3s 交叉淡入淡出
+   ========================================================================== */
+
+/* 靜止基準狀態（透過 body[data-scene] 狀態機屬性驅動） */
+body[data-scene="STOREFRONT"] .scene-storefront {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+body[data-scene="STOREFRONT"] .foreground-frame {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+body[data-scene="STOREFRONT"] .midground-leaves-layer {
+  opacity: 0;
+  transform: scale(0.84) translate3d(0, 0, 0);
+}
+
+body[data-scene="STOREFRONT"] .scene-orchard {
+  opacity: 0;
+  transform: scale(0.94) translate3d(0, 14px, 0);
+  pointer-events: none;
+}
+
+body[data-scene="ORCHARD"] .scene-storefront {
+  opacity: 0;
+  transform: scale(2.35) translate3d(0, -18px, 0);
+  pointer-events: none;
+}
+
+body[data-scene="ORCHARD"] .foreground-frame {
+  opacity: 0;
+  transform: scale(2.85) translate3d(0, 0, 0);
+}
+
+body[data-scene="ORCHARD"] .midground-leaves-layer {
+  opacity: 0;
+  transform: scale(1.9) translate3d(0, 0, 0);
+}
+
+body[data-scene="ORCHARD"] .scene-orchard {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+/* 轉場期間宣告 will-change 提示 GPU 合成層，避免常駐耗費行動裝置記憶體 */
+body[data-scene="ENTERING_ORCHARD"] .foreground-frame,
+body[data-scene="ENTERING_ORCHARD"] .scene-storefront,
+body[data-scene="ENTERING_ORCHARD"] .midground-leaves-layer,
+body[data-scene="ENTERING_ORCHARD"] .scene-orchard,
+body[data-scene="RETURNING_STOREFRONT"] .foreground-frame,
+body[data-scene="RETURNING_STOREFRONT"] .scene-storefront,
+body[data-scene="RETURNING_STOREFRONT"] .midground-leaves-layer,
+body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
+  will-change: transform, opacity;
+}
+
+/* ==================== Dolly-in：穿門進果園（1000ms，零殘影・別有洞天） ==================== */
+body[data-scene="ENTERING_ORCHARD"] .foreground-frame {
+  animation: dollyInIronFrame var(--dur-dolly-in) cubic-bezier(0.35, 0.04, 0.28, 1) forwards;
+}
+
+body[data-scene="ENTERING_ORCHARD"] .scene-storefront {
+  pointer-events: none;
+  animation: dollyInStorefront var(--dur-dolly-in) cubic-bezier(0.32, 0.06, 0.24, 1) forwards;
+}
+
+body[data-scene="ENTERING_ORCHARD"] .midground-leaves-layer {
+  animation: dollyInLeaves var(--dur-dolly-in) cubic-bezier(0.24, 0.68, 0.3, 1) forwards;
+}
+
+body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
+  pointer-events: none;
+  animation: dollyInOrchard var(--dur-dolly-in) cubic-bezier(0.18, 0.84, 0.28, 1) forwards;
+}
+
+/* 前景鐵窗迅速放大推開，於 44% 徹底退場不留線條殘影 */
+@keyframes dollyInIronFrame {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  26% {
+    transform: scale(1.65) translate3d(0, 0, 0);
+    opacity: 0.72;
+  }
+  44% {
+    transform: scale(2.85) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.85) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* 店面與門框直衝進中央門洞（scale 2.35 讓門柱飛出螢幕兩側），於 48% 歸零杜絕門口殘影 */
+@keyframes dollyInStorefront {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  28% {
+    transform: scale(1.42) translate3d(0, -6px, 0);
+    opacity: 0.9;
+  }
+  48% {
+    transform: scale(2.35) translate3d(0, -18px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.35) translate3d(0, -18px, 0);
+    opacity: 0;
+  }
+}
+
+/* 中景兩側果葉枝椏優雅探出並向左右撥開，銜接店面退場與果園綻放，營造「別有洞天」 */
+@keyframes dollyInLeaves {
+  0% {
+    transform: scale(0.84) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  16% {
+    transform: scale(0.96) translate3d(0, 0, 0);
+    opacity: 0.55;
+  }
+  42% {
+    transform: scale(1.16) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  64% {
+    transform: scale(1.42) translate3d(0, 0, 0);
+    opacity: 0.86;
+  }
+  92% {
+    transform: scale(1.88) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* 果園在門口退場之際自枝葉後方豁然開朗浮現（0%–30% 完全隱藏，絕不與門框重疊） */
+@keyframes dollyInOrchard {
+  0% {
+    transform: scale(0.93) translate3d(0, 16px, 0);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(0.94) translate3d(0, 14px, 0);
+    opacity: 0;
+  }
+  62% {
+    transform: scale(0.985) translate3d(0, 4px, 0);
+    opacity: 0.82;
+  }
+  88% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* ==================== Dolly-out：回店面（600ms，同樣零殘影） ==================== */
+body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
+  pointer-events: none;
+  animation: dollyOutOrchard var(--dur-dolly-out) cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+body[data-scene="RETURNING_STOREFRONT"] .midground-leaves-layer {
+  animation: dollyOutLeaves var(--dur-dolly-out) cubic-bezier(0.24, 0.68, 0.3, 1) forwards;
+}
+
+body[data-scene="RETURNING_STOREFRONT"] .scene-storefront {
+  pointer-events: none;
+  animation: dollyOutStorefront var(--dur-dolly-out) cubic-bezier(0.2, 0.82, 0.26, 1) forwards;
+}
+
+body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
+  animation: dollyOutIronFrame var(--dur-dolly-out) cubic-bezier(0.2, 0.82, 0.26, 1) forwards;
+}
+
+@keyframes dollyOutOrchard {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  46% {
+    transform: scale(0.93) translate3d(0, 12px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.93) translate3d(0, 12px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes dollyOutLeaves {
+  0% {
+    transform: scale(1.88) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  38% {
+    transform: scale(1.28) translate3d(0, 0, 0);
+    opacity: 0.9;
+  }
+  78% {
+    transform: scale(0.88) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.84) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes dollyOutStorefront {
+  0% {
+    transform: scale(2.15) translate3d(0, -14px, 0);
+    opacity: 0;
+  }
+  34% {
+    transform: scale(1.85) translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes dollyOutIronFrame {
+  0% {
+    transform: scale(2.85) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  42% {
+    transform: scale(2.2) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* ==================== 門口坐姿摺紙農夫待客微動效（滑鼠移入門口舉手指引） ==================== */
+.farmer-body-sway {
+  transform-origin: 660px 916px;
+  animation: farmerIdleBreath 4.2s ease-in-out infinite;
+}
+
+.farmer-head-group {
+  transform-origin: 656px 756px;
+  transition: transform 0.36s cubic-bezier(0.24, 0.86, 0.34, 1);
+}
+
+.farmer-arm-lift {
+  transform-origin: 624px 816px;
+  transform: rotate(0deg);
+  transition: transform 0.38s cubic-bezier(0.22, 0.94, 0.32, 1);
+}
+
+.farmer-arm-wave {
+  transform-origin: 624px 816px;
+  transform: rotate(0deg);
+}
+
+.farmer-guide-sparks {
+  opacity: 0;
+  transform: translate3d(8px, 6px, 0) scale(0.78);
+  transform-origin: 544px 774px;
+  transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+.farmer-svg-bubble {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.92);
+  transform-origin: 604px 674px;
+  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+/* 滑鼠移到門口熱區或鍵盤聚焦時：坐姿摺紙農夫舉手朝門洞親切指引 */
+.scene-storefront.is-door-hovered .farmer-arm-lift {
+  transform: rotate(46deg) translate3d(-4px, -4px, 0);
+}
+
+.scene-storefront.is-door-hovered .farmer-arm-wave {
+  animation: farmerInviteWave 1.2s ease-in-out 0.2s infinite;
+}
+
+.scene-storefront.is-door-hovered .farmer-head-group {
+  transform: rotate(-5deg) translate3d(-2px, -1px, 0);
+}
+
+.scene-storefront.is-door-hovered .farmer-guide-sparks,
+.scene-storefront.is-door-hovered .farmer-svg-bubble {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@keyframes farmerIdleBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes farmerInviteWave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  42% {
+    transform: rotate(12deg);
+  }
+  72% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* ==================== 底部左鍵翻轉微動效（進果園 ↔ 回店面） ==================== */
+.stamp-btn-portal.is-flipping .stamp-btn-portal-face {
+  animation: stampFlip 380ms cubic-bezier(0.28, 0.84, 0.42, 1);
+}
+
+@keyframes stampFlip {
+  0% {
+    transform: rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: rotateX(88deg) scale(0.92);
+    opacity: 0.25;
+  }
+  100% {
+    transform: rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ==================== prefers-reduced-motion: reduce 0.3s 交叉淡入淡出降級 ==================== */
+@media (prefers-reduced-motion: reduce) {
+  body[data-scene="ENTERING_ORCHARD"] .foreground-frame,
+  body[data-scene="ENTERING_ORCHARD"] .scene-storefront {
+    animation: reducedFadeOut var(--dur-reduced) ease forwards;
+  }
+
+  body[data-scene="ENTERING_ORCHARD"] .midground-leaves-layer,
+  body[data-scene="RETURNING_STOREFRONT"] .midground-leaves-layer {
+    animation: none;
+    opacity: 0;
+  }
+
+  body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
+    animation: reducedFadeIn var(--dur-reduced) ease forwards;
+  }
+
+  body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
+    animation: reducedFadeOut var(--dur-reduced) ease forwards;
+  }
+
+  body[data-scene="RETURNING_STOREFRONT"] .foreground-frame,
+  body[data-scene="RETURNING_STOREFRONT"] .scene-storefront {
+    animation: reducedFadeIn var(--dur-reduced) ease forwards;
+  }
+
+  .farmer-body-sway {
+    animation: none;
+  }
+
+  .scene-storefront.is-door-hovered .farmer-arm-wave {
+    animation: none;
+  }
+
+  .scene-storefront.is-door-hovered .farmer-arm-lift {
+    transition: none;
+    transform: rotate(46deg) translate3d(-4px, -4px, 0);
+  }
+
+  .stamp-btn-portal.is-flipping .stamp-btn-portal-face {
+    animation: none;
+  }
+}
+
+@keyframes reducedFadeOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: none; }
+}
+
+@keyframes reducedFadeIn {
+  from { opacity: 0; transform: none; }
+  to { opacity: 1; transform: none; }
+}
+
+
+
+/* ==================== 公開訂購頁與爸爸端／管理者端嚴格隔離 ==================== */
+body:not(.mode-customer) .r3-only {
+  display: none !important;
+}
+
+body.mode-customer #app {
+  display: none !important;
+}
+
+body.mode-customer #demo-bar:not(.hidden) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 58;
+}
+
+/* 公開訂購頁共用彈窗（#waitlist-modal / #order-modal / #copy-fallback-modal / #toast）莫蘭迪橘手作紙感套皮 */
+body.mode-customer .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background-color: rgba(44, 42, 41, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 14px;
+}
+
+body.mode-customer .modal-backdrop.hidden {
+  display: none !important;
+}
+
+body.mode-customer .modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background-color: var(--bg-paper-warm);
+  color: var(--ink-black);
+  border: 3px solid var(--ink-black);
+  outline: 1.5px solid var(--window-green);
+  outline-offset: -6px;
+  border-radius: 0;
+  padding: 20px 18px;
+  box-shadow: 6px 6px 0 var(--ink-black);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+body.mode-customer .modal-card.receipt-card {
+  border-top: 4px dashed var(--window-green);
+  border-bottom: 4px dashed var(--window-green);
+  outline: none;
+}
+
+body.mode-customer .envelope-tape {
+  display: none;
+}
+
+body.mode-customer .envelope-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background-color: var(--bg-paper);
+  color: var(--window-green);
+  border: 1.5px solid var(--window-green);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+body.mode-customer .receipt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.mode-customer .receipt-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background-color: var(--window-green);
+  color: var(--bg-paper-warm);
+  border: 1.5px solid var(--ink-black);
+  border-radius: 0;
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-shadow: none;
+}
+
+body.mode-customer .stamp-receipt-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 56px;
+  height: 56px;
+  border: 2.5px solid var(--retro-red);
+  outline: 1px dashed var(--retro-red);
+  outline-offset: -5px;
+  color: var(--retro-red);
+  background-color: var(--accent-tint);
+  font-size: 0.78rem;
+  font-weight: 900;
+  line-height: 1.15;
+  transform: rotate(-6deg);
+  flex-shrink: 0;
+}
+
+body.mode-customer .modal-card input[type="text"],
+body.mode-customer .modal-card input[type="tel"],
+body.mode-customer .modal-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #FFFFFF;
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+body.mode-customer .modal-card .wl-ticket-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.mode-customer .modal-card .wl-qty-ticket {
+  min-height: 42px;
+  padding: 6px 4px;
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  border-radius: 0;
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body.mode-customer .modal-card .wl-qty-ticket.is-selected {
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  text-shadow: none;
+}
+
+body.mode-customer .modal-card .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  background-color: var(--retro-red);
+  color: var(--bg-paper-warm);
+  border: 2.5px solid var(--ink-black);
+  outline: 1px solid rgba(250, 247, 242, 0.72);
+  outline-offset: -5px;
+  border-radius: 0;
+  box-shadow: var(--hard-shadow-md);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+body.mode-customer .modal-card .btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  border-radius: 0;
+  box-shadow: var(--hard-shadow-sm);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+body.mode-customer .modal-card .surface-soft {
+  background-color: var(--bg-paper);
+  border: 2px solid var(--ink-black);
+  border-radius: 0;
+  padding: 12px;
+}
+
+body.mode-customer .modal-card .copy-pre {
+  margin: 0;
+  padding: 12px;
+  background-color: #F6ECD6;
+  border: 2px solid var(--ink-black);
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+body.mode-customer .toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  z-index: 75;
+  background-color: var(--bg-paper-warm);
+  color: var(--retro-red);
+  border: 2.5px solid var(--retro-red);
+  outline: 1px solid var(--retro-red);
+  outline-offset: -5px;
+  border-radius: 0;
+  padding: 8px 18px;
+  box-shadow: var(--hard-shadow-md);
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  max-width: calc(100vw - 24px);
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  body.mode-customer .toast {
+    bottom: 28px;
+  }
+}

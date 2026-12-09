@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" width="1440" height="640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="東勢半山腰果園手繪遠景橫幅">
+  <!-- ART-07 佔位：果園目錄頂部手繪遠景橫幅（層巒、果棚、暖調低飽和印刷感） -->
+  <rect width="1440" height="640" fill="#F4EFE6"/>
+  <!-- 暖陽與薄霧雲帶 -->
+  <circle cx="1120" cy="156" r="68" fill="#D4A143" fill-opacity="0.46"/>
+  <circle cx="1120" cy="156" r="46" fill="#D4A143" fill-opacity="0.72"/>
+  <path d="M110 130 Q180 96 254 128 Q312 104 374 134" fill="none" stroke="#A66E38" stroke-opacity="0.34" stroke-width="5" stroke-linecap="round"/>
+  <path d="M680 96 Q750 68 820 98 Q878 78 930 104" fill="none" stroke="#A66E38" stroke-opacity="0.30" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- 遠山層巒（低飽和墨綠與赭黃印刷版畫感） -->
+  <path d="M0 368 Q220 184 468 296 Q742 152 1030 282 Q1256 206 1440 296 L1440 640 L0 640 Z" fill="#2B5B44" fill-opacity="0.22"/>
+  <path d="M0 432 Q280 278 584 376 Q890 246 1186 364 Q1336 320 1440 368 L1440 640 L0 640 Z" fill="#2B5B44" fill-opacity="0.44"/>
+  <path d="M0 510 Q360 398 730 472 Q1080 388 1440 464 L1440 640 L0 640 Z" fill="#2B5B44" fill-opacity="0.78"/>
+
+  <!-- 半山腰百香果棚架剪影 -->
+  <g stroke="#2C2A29" stroke-width="4" stroke-linecap="round">
+    <line x1="160" y1="452" x2="160" y2="578"/>
+    <line x1="360" y1="436" x2="360" y2="570"/>
+    <line x1="560" y1="454" x2="560" y2="582"/>
+    <line x1="120" y1="452" x2="610" y2="452" stroke-width="6"/>
+    <!-- 棚下垂掛百香果點綴 -->
+    <circle cx="220" cy="472" r="12" fill="#C26B3B"/>
+    <circle cx="290" cy="468" r="11" fill="#D4A143"/>
+    <circle cx="430" cy="474" r="12" fill="#C26B3B"/>
+    <circle cx="505" cy="469" r="11" fill="#A66E38"/>
+  </g>
+
+  <!-- 右側果園農舍小屋 -->
+  <g transform="translate(1050 382)" stroke="#2C2A29" stroke-width="4" stroke-linejoin="round">
+    <polygon points="0,70 96,12 192,70" fill="#C26B3B"/>
+    <rect x="24" y="70" width="144" height="92" fill="#FAF7F2"/>
+    <rect x="76" y="102" width="40" height="60" fill="#A66E38"/>
+    <rect x="38" y="92" width="26" height="26" fill="#D4A143"/>
+  </g>
+
+  <!-- 底部復古印刷邊線 -->
+  <line x1="0" y1="634" x2="1440" y2="634" stroke="#2C2A29" stroke-width="6"/>
+</svg>
