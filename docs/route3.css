@@ -2000,47 +2000,47 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
 
 /* ==================== 門口坐姿摺紙農夫待客微動效（滑鼠移入門口舉手指引） ==================== */
 .farmer-body-sway {
-  transform-origin: 660px 916px;
+  transform-origin: 662px 928px;
   animation: farmerIdleBreath 4.2s ease-in-out infinite;
 }
 
 .farmer-head-group {
-  transform-origin: 656px 756px;
+  transform-origin: 662px 792px;
   transition: transform 0.36s cubic-bezier(0.24, 0.86, 0.34, 1);
 }
 
 .farmer-arm-lift {
-  transform-origin: 624px 816px;
+  transform-origin: 628px 844px;
   transform: rotate(0deg);
   transition: transform 0.38s cubic-bezier(0.22, 0.94, 0.32, 1);
 }
 
 .farmer-arm-wave {
-  transform-origin: 624px 816px;
+  transform-origin: 628px 844px;
   transform: rotate(0deg);
 }
 
 .farmer-guide-sparks {
   opacity: 0;
   transform: translate3d(8px, 6px, 0) scale(0.78);
-  transform-origin: 544px 774px;
+  transform-origin: 570px 810px;
   transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.32, 1);
 }
 
 .farmer-svg-bubble {
   opacity: 0;
   transform: translate3d(0, 10px, 0) scale(0.92);
-  transform-origin: 604px 674px;
+  transform-origin: 612px 694px;
   transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 0.9, 0.32, 1);
 }
 
-/* 滑鼠移到門口熱區或鍵盤聚焦時：坐姿摺紙農夫舉手朝門洞親切指引 */
+/* 滑鼠移到門口熱區或鍵盤聚焦時：坐姿紙雕農夫平滑舉起小手朝門洞親切指引 */
 .scene-storefront.is-door-hovered .farmer-arm-lift {
-  transform: rotate(46deg) translate3d(-4px, -4px, 0);
+  transform: rotate(76deg) translate3d(-2px, -4px, 0);
 }
 
 .scene-storefront.is-door-hovered .farmer-arm-wave {
-  animation: farmerInviteWave 1.2s ease-in-out 0.2s infinite;
+  animation: farmerInviteWave 1.15s ease-in-out 0.2s infinite;
 }
 
 .scene-storefront.is-door-hovered .farmer-head-group {
@@ -2130,7 +2130,7 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
 
   .scene-storefront.is-door-hovered .farmer-arm-lift {
     transition: none;
-    transform: rotate(46deg) translate3d(-4px, -4px, 0);
+    transform: rotate(76deg) translate3d(-2px, -4px, 0);
   }
 
   .stamp-btn-portal.is-flipping .stamp-btn-portal-face {
