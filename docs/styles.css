@@ -23,9 +23,9 @@
   --shadow-sm: 0 2px 0 rgba(120, 96, 68, 0.13);
   --shadow-md: 0 8px 24px rgba(46, 37, 29, 0.14);
 
-  /* 動態字體變數（由 Google Sheets config 控制） */
-  --font-title: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
-  --font-body: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  /* 全域統一字體：英數 Plus Jakarta Sans ＋ 中文思源黑體 Noto Sans TC */
+  --font-title: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
 /* 風格 B：台灣老水果行・暖陽日曆風 */
@@ -70,21 +70,25 @@ body.theme-mist {
   --shadow-sm: 0 4px 18px rgba(34, 41, 36, 0.05);
 }
 
-/* 字體家族對應（由 app.js 依 Google Sheets config 切換 class） */
-body.title-font-serif   { --font-title: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif; }
-body.title-font-kai     { --font-title: "LXGW WenKai TC", "BiauKai", "DFKai-SB", serif; }
-body.title-font-rounded { --font-title: "Zen Maru Gothic", "PingFang TC", "Noto Sans TC", sans-serif; }
-body.title-font-sans    { --font-title: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+/* 全站與後台統一套用 Plus Jakarta Sans + Noto Sans TC */
+body.title-font-serif,
+body.title-font-kai,
+body.title-font-rounded,
+body.title-font-sans {
+  --font-title: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
 
-body.body-font-sans     { --font-body: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
-body.body-font-rounded  { --font-body: "Zen Maru Gothic", "PingFang TC", "Noto Sans TC", sans-serif; }
-body.body-font-serif    { --font-body: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif; }
-body.body-font-kai      { --font-body: "LXGW WenKai TC", "BiauKai", "DFKai-SB", serif; }
+body.body-font-sans,
+body.body-font-rounded,
+body.body-font-serif,
+body.body-font-kai {
+  --font-body: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
 
-/* 爸爸端一律強制高清晰無襯線字體，確保戶外陽光下看數字最清楚 */
+/* 爸爸端維持高清晰無襯線字體與等寬數字 */
 body.mode-dad {
-  --font-title: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-title: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -99,7 +103,9 @@ html, body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.55;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .container {
@@ -113,8 +119,9 @@ html, body {
 }
 
 .tabular {
-  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Plus Jakarta Sans", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 .card {
@@ -1875,8 +1882,9 @@ body.mode-customer .sticker-bean-tape {
 
 /* 商品價格：高彩度勃艮第深紫正黑體數字＋暖琥珀金細底線（視覺焦點） */
 body.mode-customer .cust-prod-price {
-  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Plus Jakarta Sans", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   font-size: 1.24rem;
   font-weight: 800;
   color: var(--bm-burgundy);

@@ -1891,22 +1891,8 @@
   }
 
   // ==================== 動態風格與 Google Fonts 按需載入 ====================
-  const FONT_GOOGLE_SPEC = {
-    serif: 'Noto+Serif+TC:wght@500;700;900',
-    kai: 'LXGW+WenKai+TC:wght@400;700',
-    rounded: 'Zen+Maru+Gothic:wght@500;700',
-    sans: 'Noto+Sans+TC:wght@400;700;800'
-  };
-  const loadedFontKeys = new Set();
-
-  function loadGoogleFontIfNeeded(fontKey) {
-    const spec = FONT_GOOGLE_SPEC[fontKey];
-    if (!spec || loadedFontKeys.has(fontKey)) return;
-    loadedFontKeys.add(fontKey);
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
-    document.head.appendChild(link);
+  function loadGoogleFontIfNeeded() {
+    // 全站與後台已統一於 index.html 載入 Plus Jakarta Sans + Noto Sans TC
   }
 
   function applyAppearance() {
@@ -1916,16 +1902,7 @@
       return;
     }
     const theme = ['kraft', 'retro', 'mist'].includes(data.shop.themeStyle) ? data.shop.themeStyle : 'kraft';
-    const titleFont = FONT_GOOGLE_SPEC[data.shop.titleFont] ? data.shop.titleFont : 'serif';
-    const bodyFont = FONT_GOOGLE_SPEC[data.shop.bodyFont] ? data.shop.bodyFont : 'sans';
-
-    document.body.className = `theme-${theme} title-font-${titleFont} body-font-${bodyFont} mode-${activeMode}`;
-
-    // 爸爸端鎖定系統高清晰黑體，其餘角色按需載入 Google Fonts
-    if (activeMode !== 'dad') {
-      loadGoogleFontIfNeeded(titleFont);
-      loadGoogleFontIfNeeded(bodyFont);
-    }
+    document.body.className = `theme-${theme} title-font-sans body-font-sans mode-${activeMode}`;
   }
 
   // ==================== 渲染與事件綁定 ====================

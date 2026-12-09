@@ -22,8 +22,8 @@
   --accent-tint: rgba(194, 107, 59, 0.11);
 
   /* 字體家族（標題與內文思源宋體；數字金額正黑體） */
-  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
-  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-serif: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
   /* 印刷油墨微陰影與復古硬陰影 */
   --ink-text-shadow: 0.4px 0.4px 0 rgba(44, 42, 41, 0.14);
@@ -73,10 +73,13 @@ html.r3-lock, body.mode-customer {
   color: var(--ink-black);
   font-family: var(--font-serif);
   text-shadow: var(--ink-text-shadow);
-  -webkit-font-smoothing: antialiased;
+  
   -webkit-tap-highlight-color: transparent;
 
   background-image: none;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ==================== Z-0 全站磨石子底圖層（Canvas Backdrop） ==================== */
@@ -835,6 +838,7 @@ body.mode-customer .retro-toast.is-shown {
 body.mode-customer .tabular {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 /* ==================== 店面門面：中央門洞熱區＋即時現貨紅印 ==================== */
@@ -1265,6 +1269,7 @@ body.mode-customer .stamp-price-num {
   font-size: 1.16rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 body.mode-customer .stamp-price-unit {
@@ -1359,6 +1364,7 @@ body.mode-customer .qty-val {
   font-size: 1rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 /* 復古操作印章鈕（補貨登記／送出訂單／複製） */
@@ -1485,6 +1491,7 @@ body.mode-customer .ledger-total-amt {
   font-weight: 900;
   color: var(--retro-red);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 body.mode-customer .free-ship-nudge {
