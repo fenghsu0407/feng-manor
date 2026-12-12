@@ -2296,3 +2296,46 @@ button:not(:disabled) {
     transition: none;
   }
 }
+
+.modal-card {
+  position: relative;
+}
+
+.modal-head-pad {
+  padding-right: 46px;
+}
+
+.retro-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-5deg);
+  filter: drop-shadow(2px 2px 0 rgba(31, 41, 35, 0.45));
+}
+
+.retro-close-plate {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.retro-close-plate .close-plate-bg {
+  fill: #FAF7F2;
+}
+
+.retro-close-plate .close-plate-inner,
+.retro-close-plate .close-plate-x {
+  fill: none;
+  stroke: #B44332;
+}
+

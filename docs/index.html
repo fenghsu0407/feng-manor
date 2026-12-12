@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;700;800&display=swap" />
-  <link rel="stylesheet" href="./styles.css?v=20261209r4" />
-  <link rel="stylesheet" href="./route3.css?v=20261209r4" />
+  <link rel="stylesheet" href="./styles.css?v=20261212r5" />
+  <link rel="stylesheet" href="./route3.css?v=20261212r5" />
 </head>
 <body data-scene="STOREFRONT">
   <!-- 僅於尚未填入 GAS_API_URL（本機預覽模式）時顯示角色與字體試配列 -->
@@ -103,8 +103,8 @@
             <text x="52" y="72" text-anchor="middle" style="fill: var(--retro-red);" font-family="'Noto Serif TC', serif" font-size="21" font-weight="900">蔬</text>
           </g>
 
-          <!-- 中央通往果園的老木門門框 -->
-          <g transform="translate(246 426)">
+          <!-- 中央通往果園的老木門門框（精準置中 x=280~620，中軸 x=450） -->
+          <g transform="translate(280 426)">
             <rect x="8" y="8" width="340" height="574" fill="#2C2A29" fill-opacity="0.22"/>
             <rect x="0" y="0" width="340" height="574" fill="#2B5B44" stroke="#2C2A29" stroke-width="4"/>
             <rect x="22" y="22" width="296" height="552" fill="#FAF7F2"/>
@@ -122,8 +122,8 @@
             <rect x="291" y="138" width="20" height="162" fill="#FAF7F2" fill-opacity="0.54" stroke="#2C2A29" stroke-width="1.8"/>
           </g>
 
-          <!-- 左下摺紙手作竹簍鮮果 -->
-          <g transform="translate(122 882)" stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="round">
+          <!-- 左下摺紙手作竹簍鮮果（與門框左側對稱配重） -->
+          <g transform="translate(136 882)" stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="round">
             <polygon points="18,38 56,16 66,26 30,44" fill="#2B5B44"/>
             <polygon points="32,36 74,18 82,29 44,44" fill="#467258"/>
             <polygon points="48,34 64,20 80,34 68,48 52,48" style="fill: var(--retro-red);"/>
@@ -135,8 +135,8 @@
             <line x1="63" y1="44" x2="63" y2="118" stroke-width="1.8" stroke-opacity="0.55"/>
           </g>
 
-          <!-- 門口右側：結合參考繪本風格 × 摺紙手作感坐姿農夫（與門洞嚴格等比例，粗深褐輪廓線＋霧面莫蘭迪色） -->
-          <g class="storefront-origami-farmer">
+          <!-- 門口右側：結合參考繪本風格 × 摺紙手作感坐姿農夫（貼齊置中門柱右側不遮門洞） -->
+          <g class="storefront-origami-farmer" transform="translate(30 0)">
             <!-- 地面柔霧斜影 -->
             <ellipse cx="668" cy="1002" rx="82" ry="9" fill="#3D3129" fill-opacity="0.16"/>
 
@@ -425,7 +425,15 @@
   <div id="waitlist-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wl-title">
     <div class="modal-card envelope-card stack-md">
       <div class="envelope-tape" aria-hidden="true"></div>
-      <div class="row-between" style="align-items:flex-start;">
+      <button type="button" id="wl-close" class="retro-close-btn" aria-label="關閉視窗">
+        <svg class="retro-close-plate" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <polygon class="close-plate-bg" points="9,2.5 31,2.5 37.5,9 37.5,31 31,37.5 9,37.5 2.5,31 2.5,9" stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="miter"/>
+          <polygon class="close-plate-inner" points="11,6 29,6 34,11 34,29 29,34 11,34 6,29 6,11" stroke-width="1.2"/>
+          <line class="close-plate-x" x1="14" y1="14" x2="26" y2="26" stroke-width="3" stroke-linecap="round"/>
+          <line class="close-plate-x" x1="26" y1="14" x2="14" y2="26" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="row-between modal-head-pad" style="align-items:flex-start;">
         <div>
           <span class="envelope-kicker">
             <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -436,12 +444,6 @@
           <h3 id="wl-title" class="title-md" style="margin-top:4px;">登記下一批開採通知</h3>
           <p id="wl-prod-label" class="text-xs muted" style="margin-top:3px;"></p>
         </div>
-        <button type="button" id="wl-close" class="btn-sm">
-          <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
-          </svg>
-          <span>關閉</span>
-        </button>
       </div>
       <form id="wl-form" class="stack-sm">
         <input type="hidden" id="wl-prod-id" />
@@ -490,7 +492,15 @@
   <!-- 訂單成立彈窗（保留既有欄位 ID 與 GAS createOrder 回傳收據） -->
   <div id="order-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="om-title">
     <div class="modal-card receipt-card stack-md">
-      <div class="receipt-head">
+      <button type="button" id="om-close-x" class="retro-close-btn" aria-label="關閉視窗">
+        <svg class="retro-close-plate" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <polygon class="close-plate-bg" points="9,2.5 31,2.5 37.5,9 37.5,31 31,37.5 9,37.5 2.5,31 2.5,9" stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="miter"/>
+          <polygon class="close-plate-inner" points="11,6 29,6 34,11 34,29 29,34 11,34 6,29 6,11" stroke-width="1.2"/>
+          <line class="close-plate-x" x1="14" y1="14" x2="26" y2="26" stroke-width="3" stroke-linecap="round"/>
+          <line class="close-plate-x" x1="26" y1="14" x2="14" y2="26" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="receipt-head modal-head-pad">
         <div class="stack-sm" style="gap:5px;">
           <span class="badge badge-success receipt-status-badge" style="width:fit-content;">
             <svg class="ui-svg-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -532,14 +542,21 @@
   <!-- 剪貼簿權限受限時之手動複製備援彈窗 -->
   <div id="copy-fallback-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="copy-fallback-title">
     <div class="modal-card stack-md">
-      <div class="row-between">
+      <button type="button" id="copy-fallback-close" class="retro-close-btn" aria-label="關閉視窗">
+        <svg class="retro-close-plate" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <polygon class="close-plate-bg" points="9,2.5 31,2.5 37.5,9 37.5,31 31,37.5 9,37.5 2.5,31 2.5,9" stroke="#2C2A29" stroke-width="2.6" stroke-linejoin="miter"/>
+          <polygon class="close-plate-inner" points="11,6 29,6 34,11 34,29 29,34 11,34 6,29 6,11" stroke-width="1.2"/>
+          <line class="close-plate-x" x1="14" y1="14" x2="26" y2="26" stroke-width="3" stroke-linecap="round"/>
+          <line class="close-plate-x" x1="26" y1="14" x2="14" y2="26" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="row-between modal-head-pad">
         <h3 id="copy-fallback-title" class="title-md" style="margin:0;display:inline-flex;align-items:center;gap:6px;color:var(--retro-red);">
           <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15 H4 A1.5 1.5 0 0 1 2.5 13.5 V4 A1.5 1.5 0 0 1 4 2.5 H13.5 A1.5 1.5 0 0 1 15 4 V5"/>
           </svg>
           <span>請手動複製內容</span>
         </h3>
-        <button type="button" id="copy-fallback-close" class="btn-sm">關閉</button>
       </div>
       <div class="text-xs muted">下方文字已自動全選，請直接按 <strong>Ctrl+C / ⌘C</strong>（手機長按）複製：</div>
       <textarea id="copy-fallback-input" class="copy-fallback-textarea" readonly></textarea>
@@ -549,7 +566,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261209r4"></script>
-  <script src="./app.js?v=20261209r4"></script>
+  <script src="./config.js?v=20261212r5"></script>
+  <script src="./app.js?v=20261212r5"></script>
 </body>
 </html>

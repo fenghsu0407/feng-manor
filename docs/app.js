@@ -2639,6 +2639,9 @@
   document.getElementById('om-close').addEventListener('click', () => {
     document.getElementById('order-modal').classList.add('hidden');
   });
+  document.getElementById('om-close-x')?.addEventListener('click', () => {
+    document.getElementById('order-modal').classList.add('hidden');
+  });
   document.getElementById('om-copy-line')?.addEventListener('click', () => {
     const txt = document.getElementById('om-line-preview')?.textContent || '';
     if (!txt) return;

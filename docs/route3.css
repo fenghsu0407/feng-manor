@@ -829,7 +829,7 @@ body.mode-customer .retro-toast.is-shown {
   transform: translate3d(-50%, 0, 0);
 }
 
-/* ==================== 桌機寬螢幕響應式適配（>= 900px 印章列轉右側精簡直排） ==================== */
+/* ==================== 桌機寬螢幕響應式適配（>= 900px 印章列轉右側精簡直排，頁面維持水平正中） ==================== */
 @media (min-width: 900px) {
 
   :root {
@@ -837,7 +837,7 @@ body.mode-customer .retro-toast.is-shown {
   }
 
   body.mode-customer .scene-storefront {
-    padding: clamp(68px, 9dvh, 92px) 114px 20px 32px;
+    padding: clamp(68px, 9dvh, 92px) 104px 20px 104px;
   }
 
   body.mode-customer .begonia-kickboard {
@@ -846,6 +846,7 @@ body.mode-customer .retro-toast.is-shown {
   }
 
   body.mode-customer .orchard-fixed-header {
+    padding-left: 16px;
     padding-right: 98px;
   }
 
@@ -855,6 +856,7 @@ body.mode-customer .retro-toast.is-shown {
 
   body.mode-customer .orchard-scroll-inner {
     padding-bottom: 0;
+    padding-left: 16px;
     padding-right: 98px;
   }
 
@@ -899,6 +901,14 @@ body.mode-customer .retro-toast.is-shown {
   }
 }
 
+@media (min-width: 1120px) {
+  body.mode-customer .orchard-fixed-header,
+  body.mode-customer .orchard-scroll-inner {
+    padding-left: 98px;
+    padding-right: 98px;
+  }
+}
+
 
 /* ==========================================================================
    css/components.css — 路線 3 完整商品分類、限量木牌、四層獎狀卡、果園出貨傳票與復古彈窗
@@ -910,11 +920,12 @@ body.mode-customer .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 店面門面：中央門洞熱區＋即時現貨紅印 ==================== */
+/* ==================== 店面門面：中央門洞熱區＋即時現貨紅印（完全對齊中軸置中） ==================== */
 body.mode-customer .storefront-door-hotspot {
   position: relative;
   width: min(88%, 360px);
   height: min(40dvh, 270px);
+  margin-inline: auto;
   background: transparent;
   border: none;
   padding: 0 0 6px;
@@ -931,7 +942,7 @@ body.mode-customer .storefront-door-hotspot:focus-visible {
   outline-offset: 6px;
 }
 
-/* 今日現貨浮動印章（微左移貼齊門洞中央，絕不遮擋右側坐姿農夫） */
+/* 今日現貨浮動印章（正中對齊門洞與招牌軸線） */
 body.mode-customer .storefront-stock-seal {
   position: relative;
   z-index: 3;
@@ -951,7 +962,7 @@ body.mode-customer .storefront-stock-seal {
   letter-spacing: 0.06em;
   transform: rotate(-2deg);
   transition: transform 0.16s ease;
-  margin-right: 54px;
+  margin-right: 0;
 }
 
 body.mode-customer .scene-storefront.is-door-hovered .storefront-stock-seal {
@@ -981,15 +992,19 @@ body.mode-customer .storefront-door-cta-pill {
   font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.06em;
-  margin-right: 54px;
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  margin-right: 0;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 170ms ease,
+              color 170ms ease;
 }
 
 body.mode-customer .scene-storefront.is-door-hovered .storefront-door-cta-pill {
   background-color: var(--retro-red);
   color: var(--bg-paper-warm);
   text-shadow: none;
-  transform: translate3d(0, -2px, 0);
+  transform: translate3d(-1px, -2px, 0);
+  box-shadow: 4px 4px 0 var(--ink-black);
 }
 
 body.mode-customer .storefront-door-hotspot:active .storefront-door-cta-pill {
@@ -2652,3 +2667,386 @@ html[data-viewport="wide"] body.mode-customer .orchard-footer-card {
   }
 }
 
+/* ==========================================================================
+   復古工藝層：
+   1. 混搭雙主角多邊形框線（商品卡／木牌／傳票／內層小框採內凹圓缺票券角；彈窗採八角 45° 斜切倒角）
+   2. 關閉「X」倒角微傾小木牌（-5° 傾斜，浮壓於各彈窗右上角）
+   3. 手繪不規則類矩形按鈕（適中手作感 × 同類近似 × 跨區塊隨機不固定）
+   ========================================================================== */
+
+/* -------------------- A. 內凹圓缺票券角（大卡：商品獎狀卡／限量木牌／果園訂購傳票） -------------------- */
+body.mode-customer .product-cert-card,
+body.mode-customer .limited-wood-board,
+body.mode-customer .order-ledger-card {
+  position: relative;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  padding: 20px 18px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    radial-gradient(circle at 0 0, transparent 10.5px, var(--notch-stroke) 11px, var(--notch-stroke) 13.6px, var(--notch-bg) 14.1px),
+    radial-gradient(circle at 100% 0, transparent 10.5px, var(--notch-stroke) 11px, var(--notch-stroke) 13.6px, var(--notch-bg) 14.1px),
+    radial-gradient(circle at 0 100%, transparent 10.5px, var(--notch-stroke) 11px, var(--notch-stroke) 13.6px, var(--notch-bg) 14.1px),
+    radial-gradient(circle at 100% 100%, transparent 10.5px, var(--notch-stroke) 11px, var(--notch-stroke) 13.6px, var(--notch-bg) 14.1px);
+  background-position:
+    top center,
+    bottom center,
+    left center,
+    right center,
+    0 0,
+    100% 0,
+    0 100%,
+    100% 100%;
+  background-size:
+    calc(100% - 22px) 2.8px,
+    calc(100% - 22px) 2.8px,
+    2.8px calc(100% - 22px),
+    2.8px calc(100% - 22px),
+    51% 51%,
+    51% 51%,
+    51% 51%,
+    51% 51%;
+  filter: drop-shadow(4px 4px 0 var(--ink-black));
+}
+
+body.mode-customer .product-cert-card {
+  --notch-bg: var(--bg-paper-warm);
+  --notch-stroke: var(--window-green);
+  --notch-inner: rgba(43, 91, 68, 0.52);
+}
+
+body.mode-customer .limited-wood-board {
+  --notch-bg: #F6ECD6;
+  --notch-stroke: var(--tile-ochre);
+  --notch-inner: rgba(44, 42, 41, 0.44);
+}
+
+body.mode-customer .order-ledger-card {
+  --notch-bg: var(--bg-paper-warm);
+  --notch-stroke: var(--ink-black);
+  --notch-inner: rgba(194, 107, 59, 0.62);
+}
+
+body.mode-customer .product-cert-card::before,
+body.mode-customer .limited-wood-board::before,
+body.mode-customer .order-ledger-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px 14px;
+  border: 1px dashed var(--notch-inner);
+  pointer-events: none;
+}
+
+body.mode-customer .cert-begonia-corner {
+  top: 10px;
+  right: 16px;
+}
+
+/* 內凹圓缺小票券角（結帳總計卡／賞味提醒／匯款帳號區） */
+body.mode-customer .ledger-summary-box,
+body.mode-customer .product-storage-note,
+body.mode-customer .bank-info-box {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  padding: 11px 14px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    linear-gradient(var(--notch-stroke), var(--notch-stroke)),
+    radial-gradient(circle at 0 0, transparent 6.5px, var(--notch-stroke) 7px, var(--notch-stroke) 8.9px, var(--notch-bg) 9.4px),
+    radial-gradient(circle at 100% 0, transparent 6.5px, var(--notch-stroke) 7px, var(--notch-stroke) 8.9px, var(--notch-bg) 9.4px),
+    radial-gradient(circle at 0 100%, transparent 6.5px, var(--notch-stroke) 7px, var(--notch-stroke) 8.9px, var(--notch-bg) 9.4px),
+    radial-gradient(circle at 100% 100%, transparent 6.5px, var(--notch-stroke) 7px, var(--notch-stroke) 8.9px, var(--notch-bg) 9.4px);
+  background-position:
+    top center,
+    bottom center,
+    left center,
+    right center,
+    0 0,
+    100% 0,
+    0 100%,
+    100% 100%;
+  background-size:
+    calc(100% - 14px) 2px,
+    calc(100% - 14px) 2px,
+    2px calc(100% - 14px),
+    2px calc(100% - 14px),
+    51% 51%,
+    51% 51%,
+    51% 51%,
+    51% 51%;
+  filter: drop-shadow(2px 2px 0 rgba(44, 42, 41, 0.24));
+}
+
+body.mode-customer .ledger-summary-box {
+  --notch-bg: var(--bg-paper);
+  --notch-stroke: var(--ink-black);
+}
+
+body.mode-customer .product-storage-note {
+  --notch-bg: var(--bg-paper);
+  --notch-stroke: var(--tile-ochre);
+}
+
+body.mode-customer .bank-info-box {
+  --notch-bg: var(--bg-paper);
+  --notch-stroke: var(--window-green);
+}
+
+/* -------------------- B. 八角斜切倒角外框（45° 倒角：補貨通知／訂單收據／手動複製彈窗） -------------------- */
+body.mode-customer .modal-card {
+  --chamfer-bg: var(--bg-paper-warm);
+  --chamfer-stroke: var(--ink-black);
+  --chamfer-inner: rgba(43, 91, 68, 0.56);
+  position: relative;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 22px 20px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--chamfer-stroke), var(--chamfer-stroke)),
+    linear-gradient(var(--chamfer-stroke), var(--chamfer-stroke)),
+    linear-gradient(var(--chamfer-stroke), var(--chamfer-stroke)),
+    linear-gradient(var(--chamfer-stroke), var(--chamfer-stroke)),
+    linear-gradient(135deg, transparent 9.8px, var(--chamfer-stroke) 10.3px, var(--chamfer-stroke) 13.1px, var(--chamfer-bg) 13.6px),
+    linear-gradient(225deg, transparent 9.8px, var(--chamfer-stroke) 10.3px, var(--chamfer-stroke) 13.1px, var(--chamfer-bg) 13.6px),
+    linear-gradient(315deg, transparent 9.8px, var(--chamfer-stroke) 10.3px, var(--chamfer-stroke) 13.1px, var(--chamfer-bg) 13.6px),
+    linear-gradient(45deg, transparent 9.8px, var(--chamfer-stroke) 10.3px, var(--chamfer-stroke) 13.1px, var(--chamfer-bg) 13.6px);
+  background-position:
+    top center,
+    bottom center,
+    left center,
+    right center,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%;
+  background-size:
+    calc(100% - 28px) 3px,
+    calc(100% - 28px) 3px,
+    3px calc(100% - 28px),
+    3px calc(100% - 28px),
+    51% 51%,
+    51% 51%,
+    51% 51%,
+    51% 51%;
+  filter: drop-shadow(6px 6px 0 var(--ink-black));
+}
+
+body.mode-customer .modal-card.receipt-card {
+  --chamfer-stroke: var(--window-green);
+  --chamfer-inner: rgba(194, 107, 59, 0.58);
+  border-top: none;
+  border-bottom: none;
+}
+
+body.mode-customer .modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px 16px;
+  border: 1px dashed var(--chamfer-inner);
+  pointer-events: none;
+}
+
+body.mode-customer .modal-head-pad {
+  padding-right: 46px;
+}
+
+/* -------------------- C. 關閉「X」倒角微傾小木牌（-5° 傾斜，浮壓於各彈窗右上角） -------------------- */
+body.mode-customer .retro-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-5deg);
+  filter: drop-shadow(2.5px 2.5px 0 var(--ink-black));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.mode-customer .retro-close-plate {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+body.mode-customer .retro-close-plate .close-plate-bg {
+  fill: var(--bg-paper-warm);
+  transition: fill 170ms ease;
+}
+
+body.mode-customer .retro-close-plate .close-plate-inner {
+  fill: none;
+  stroke: var(--retro-red);
+  transition: stroke 170ms ease;
+}
+
+body.mode-customer .retro-close-plate .close-plate-x {
+  stroke: var(--retro-red);
+  transition: stroke 170ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-customer .retro-close-btn:hover {
+    transform: rotate(-1.5deg) translate3d(-1px, -2px, 0) scale(1.04);
+    filter: drop-shadow(4px 4px 0 var(--ink-black));
+  }
+  body.mode-customer .retro-close-btn:hover .close-plate-bg {
+    fill: var(--retro-red);
+  }
+  body.mode-customer .retro-close-btn:hover .close-plate-inner,
+  body.mode-customer .retro-close-btn:hover .close-plate-x {
+    stroke: var(--bg-paper-warm);
+  }
+}
+
+body.mode-customer .retro-close-btn:active {
+  transform: rotate(-5deg) translate3d(2px, 2px, 0);
+  filter: drop-shadow(0.5px 0.5px 0 var(--ink-black));
+}
+
+body.mode-customer .retro-close-btn:focus-visible {
+  outline: 2.5px dashed var(--retro-red);
+  outline-offset: 2px;
+}
+
+/* -------------------- D. 手繪不規則類矩形按鈕家族（適中手作感 × 同類近似 × 跨區塊微異） -------------------- */
+
+/* 家族 1：印章導覽與主行動長條按鈕（同為手剪木章矩形，每顆輪廓各帶微異） */
+body.mode-customer #r3-btn-portal {
+  border-radius: 17px 6px 21px 8px / 5px 13px 4px 15px;
+}
+body.mode-customer #r3-btn-middle {
+  border-radius: 7px 19px 6px 18px / 14px 5px 15px 4px;
+}
+body.mode-customer #r3-btn-line {
+  border-radius: 20px 8px 13px 9px / 4px 14px 6px 12px;
+}
+body.mode-customer .storefront-door-cta-pill {
+  border-radius: 15px 7px 19px 6px / 6px 13px 5px 14px;
+}
+body.mode-customer .storefront-stock-seal {
+  border-radius: 11px 16px 8px 14px / 5px 9px 11px 4px;
+}
+body.mode-customer .metal-plaque {
+  border-radius: 16px 8px 14px 9px / 5px 11px 6px 10px;
+}
+body.mode-customer .retro-action-btn {
+  border-radius: 18px 7px 16px 9px / 5px 13px 6px 12px;
+}
+body.mode-customer .retro-action-btn.is-full {
+  border-radius: 22px 8px 19px 10px / 5px 15px 6px 13px;
+}
+body.mode-customer .modal-card .btn-primary {
+  border-radius: 10px 21px 9px 18px / 14px 5px 13px 6px;
+}
+body.mode-customer #om-close {
+  border-radius: 19px 9px 23px 7px / 6px 14px 5px 15px;
+}
+
+/* 家族 2：分類頁籤紙籤按鈕（同族近似，每顆手繪微彎不同） */
+body.mode-customer .orchard-cat-tab:nth-child(4n+1) {
+  border-radius: 14px 8px 11px 6px / 6px 11px 4px 10px;
+}
+body.mode-customer .orchard-cat-tab:nth-child(4n+2) {
+  border-radius: 8px 15px 6px 13px / 10px 5px 11px 5px;
+}
+body.mode-customer .orchard-cat-tab:nth-child(4n+3) {
+  border-radius: 16px 7px 13px 8px / 5px 12px 5px 9px;
+}
+body.mode-customer .orchard-cat-tab:nth-child(4n+4) {
+  border-radius: 9px 14px 8px 15px / 11px 6px 9px 5px;
+}
+
+/* 家族 3：數量加減手刻方印按鈕（商品卡奇偶列與限量區各有隨機變化，−/＋彼此近似） */
+body.mode-customer .qty-btn {
+  border-radius: 9px 5px 10px 6px / 6px 9px 5px 10px;
+}
+body.mode-customer .product-cert-card:nth-of-type(odd) .qty-btn.cart-dec {
+  border-radius: 9px 5px 10px 6px / 6px 9px 5px 10px;
+}
+body.mode-customer .product-cert-card:nth-of-type(odd) .qty-btn.cart-inc {
+  border-radius: 6px 10px 5px 9px / 9px 6px 10px 5px;
+}
+body.mode-customer .product-cert-card:nth-of-type(even) .qty-btn.cart-dec {
+  border-radius: 7px 11px 6px 8px / 10px 5px 8px 6px;
+}
+body.mode-customer .product-cert-card:nth-of-type(even) .qty-btn.cart-inc {
+  border-radius: 10px 6px 8px 11px / 5px 10px 6px 9px;
+}
+body.mode-customer .limited-item-row:nth-of-type(odd) .qty-btn.cart-dec {
+  border-radius: 8px 6px 9px 5px / 5px 8px 6px 9px;
+}
+body.mode-customer .limited-item-row:nth-of-type(odd) .qty-btn.cart-inc {
+  border-radius: 5px 9px 6px 8px / 8px 5px 9px 6px;
+}
+body.mode-customer .limited-item-row:nth-of-type(even) .qty-btn.cart-dec {
+  border-radius: 10px 5px 7px 9px / 6px 9px 5px 8px;
+}
+body.mode-customer .limited-item-row:nth-of-type(even) .qty-btn.cart-inc {
+  border-radius: 6px 8px 10px 5px / 9px 5px 8px 6px;
+}
+
+/* 家族 4：票券／次要操作＆選項條（同類近似、不同區塊與順位各異） */
+body.mode-customer .retro-action-btn.is-sm {
+  border-radius: 13px 6px 15px 7px / 5px 11px 4px 10px;
+}
+body.mode-customer .product-cert-card:nth-of-type(even) .retro-action-btn.is-sm {
+  border-radius: 7px 14px 6px 13px / 10px 5px 11px 4px;
+}
+body.mode-customer #copy-bank {
+  border-radius: 15px 7px 11px 8px / 4px 10px 6px 9px;
+}
+body.mode-customer #r3-footer-copy-addr {
+  border-radius: 8px 15px 12px 6px / 10px 4px 9px 6px;
+}
+body.mode-customer .option-choice:nth-of-type(3n+1) {
+  border-radius: 13px 6px 11px 7px / 5px 10px 4px 9px;
+}
+body.mode-customer .option-choice:nth-of-type(3n+2) {
+  border-radius: 7px 14px 6px 12px / 9px 5px 10px 4px;
+}
+body.mode-customer .option-choice:nth-of-type(3n+3) {
+  border-radius: 12px 7px 14px 6px / 4px 9px 5px 11px;
+}
+body.mode-customer .modal-card .wl-qty-ticket:nth-child(1) {
+  border-radius: 12px 6px 14px 7px / 5px 10px 4px 9px;
+}
+body.mode-customer .modal-card .wl-qty-ticket:nth-child(2) {
+  border-radius: 6px 13px 7px 11px / 10px 5px 9px 4px;
+}
+body.mode-customer .modal-card .wl-qty-ticket:nth-child(3) {
+  border-radius: 14px 7px 10px 6px / 4px 9px 6px 11px;
+}
+body.mode-customer .modal-card .btn-sm {
+  border-radius: 11px 6px 13px 7px / 5px 10px 4px 9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.mode-customer .retro-close-btn {
+    transition: none;
+  }
+}
