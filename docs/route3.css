@@ -3086,6 +3086,29 @@ body.mode-customer #r3-footer-map-link {
   text-decoration: none;
   border-radius: 14px 7px 10px 8px / 5px 11px 4px 10px;
 }
+body.mode-customer .footer-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.mode-customer .footer-phone-inline {
+  color: var(--window-green);
+  font-weight: 800;
+  text-decoration: none;
+  border-bottom: 1.5px dashed var(--window-green);
+}
+body.mode-customer .footer-call-btn {
+  display: inline-flex;
+  text-decoration: none;
+  border-radius: 11px 14px 8px 13px / 6px 9px 5px 10px;
+}
+@media (min-width: 900px) and (pointer: fine) {
+  body.mode-customer .footer-call-btn {
+    display: none;
+  }
+}
 body.mode-customer .option-choice:nth-of-type(3n+1) {
   border-radius: 13px 6px 11px 7px / 5px 10px 4px 9px;
 }

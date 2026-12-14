@@ -60,7 +60,9 @@ function setupSheets() {
       ['HONEST_NOTE', '露天草生微風疤不影響甜度・碰傷拍照傳 LINE 補寄', '頁尾一句話保證'],
       ['HERO_IMAGE_URL', '', '首頁手繪主視覺圖網址（選填，支援貼 Google Drive 分享連結）'],
       ['SHIPPING_NOTICE', '當日 14:00 前訂單原則當日採收寄出；東勢現場自取／鄰近親送請於備註填寫方便時段。', '配送與自取公告（峰爸可於操作端直接修改）'],
-      ['SHOP_ADDRESS', '42350臺中市東勢區東關路六段1168巷122號', '果園自取與 Google 地圖導航地址']
+      ['SHOP_ADDRESS', '42350臺中市東勢區東關路六段1168巷122號', '果園自取與 Google 地圖導航地址'],
+      ['SHOP_MAPS_URL', 'https://maps.app.goo.gl/85FWXE1vL1o57oy49', 'Google 地圖精準導航短網址'],
+      ['SHOP_PHONE', '0922-498591', '果園聯絡電話（峰爸）']
     ]
   );
 
@@ -310,6 +312,8 @@ function handleGetBootstrap_(params) {
       currentCourierBatch: cutoffInfo,
       publicOrderUrl: cfg.PUBLIC_ORDER_URL || '',
       address: cfg.SHOP_ADDRESS || '42350臺中市東勢區東關路六段1168巷122號',
+      mapsUrl: cfg.SHOP_MAPS_URL || 'https://maps.app.goo.gl/85FWXE1vL1o57oy49',
+      phone: cfg.SHOP_PHONE || '0922-498591',
       bankInfo: {
         bank: cfg.BANK_NAME || '',
         account: cfg.BANK_ACCOUNT || '',

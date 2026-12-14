@@ -891,12 +891,14 @@
     r3SyncDockAndSceneDOM(false);
   }
 
+  const R3_DEFAULT_MAPS_URL = 'https://maps.app.goo.gl/85FWXE1vL1o57oy49';
+
   function getShopAddress() {
     return (data && data.shop && String(data.shop.address || '').trim()) || R3_DEFAULT_ADDRESS;
   }
 
   function getShopMapsUrl() {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(getShopAddress())}`;
+    return (data && data.shop && String(data.shop.mapsUrl || '').trim()) || R3_DEFAULT_MAPS_URL;
   }
 
   function initRoute3StageOnce() {
