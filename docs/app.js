@@ -757,14 +757,14 @@
     `;
   }
 
-  // ==================== 路線 3 雙場景穿門引擎（零殘影・防連點鎖・無 Hash 變動） ====================
+  // ==================== 路線 3 雙場景穿門引擎（預熱 GPU 圖層・零停頓・防連點鎖・無 Hash 變動） ====================
   const R3_SCENES = Object.freeze({
     STOREFRONT: 'STOREFRONT',
     ENTERING_ORCHARD: 'ENTERING_ORCHARD',
     ORCHARD: 'ORCHARD',
     RETURNING_STOREFRONT: 'RETURNING_STOREFRONT'
   });
-  const R3_DEFAULT_ADDRESS = '台中市東勢區東坑路半山腰果園';
+  const R3_DEFAULT_ADDRESS = '42350臺中市東勢區東關路六段1168巷122號';
   let r3Scene = R3_SCENES.STOREFRONT;
   let r3StageInitialized = false;
 
@@ -775,6 +775,10 @@
 
   function r3IsTransitioning() {
     return r3Scene === R3_SCENES.ENTERING_ORCHARD || r3Scene === R3_SCENES.RETURNING_STOREFRONT;
+  }
+
+  function r3NextFrame() {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
   }
 
   function r3WaitAnimation(targetEl, expectedMs) {
@@ -791,7 +795,7 @@
         if (ev.target === targetEl) finish();
       };
       if (targetEl) targetEl.addEventListener('animationend', onAnimEnd);
-      const timerId = setTimeout(finish, expectedMs + 140);
+      const timerId = setTimeout(finish, expectedMs + 80);
     });
   }
 
@@ -804,8 +808,6 @@
     const midBtn = document.getElementById('r3-btn-middle');
     const midLabel = document.getElementById('r3-btn-middle-label');
     const midBadge = document.getElementById('r3-mid-badge');
-    const midIconMap = document.getElementById('r3-mid-icon-map');
-    const midIconCart = document.getElementById('r3-mid-icon-cart');
 
     const orchardVisible = r3Scene !== R3_SCENES.STOREFRONT;
     const orchardInteractive = r3Scene === R3_SCENES.ORCHARD;
@@ -824,33 +826,23 @@
       portalBtn.disabled = transitioning;
       portalBtn.setAttribute('aria-busy', transitioning ? 'true' : 'false');
       portalBtn.classList.toggle('is-return-mode', isOrchardTarget);
-      const nextText = isOrchardTarget ? '回店面' : '產品／進果園';
+      const nextText = isOrchardTarget ? '回店面' : '產品';
       if (animatePortalFlip && !r3ReducedMotionQuery.matches) {
         portalBtn.classList.remove('is-flipping');
-        void portalBtn.offsetWidth;
-        portalBtn.classList.add('is-flipping');
-        setTimeout(() => { portalLabel.textContent = nextText; }, 160);
+        requestAnimationFrame(() => portalBtn.classList.add('is-flipping'));
+        setTimeout(() => { portalLabel.textContent = nextText; }, 140);
       } else {
+        portalBtn.classList.remove('is-flipping');
         portalLabel.textContent = nextText;
       }
     }
 
     const totalQty = data ? calcCart().totalQty : 0;
     if (midBtn && midLabel && midBadge) {
-      if (isOrchardTarget) {
-        midLabel.textContent = '去結帳';
-        midBadge.textContent = String(totalQty);
-        midBadge.hidden = false;
-        if (midIconMap) midIconMap.hidden = true;
-        if (midIconCart) midIconCart.hidden = false;
-        midBtn.classList.toggle('is-checkout-ready', totalQty > 0);
-      } else {
-        midLabel.textContent = '自取地圖';
-        midBadge.hidden = true;
-        if (midIconMap) midIconMap.hidden = false;
-        if (midIconCart) midIconCart.hidden = true;
-        midBtn.classList.remove('is-checkout-ready');
-      }
+      midBtn.hidden = !isOrchardTarget;
+      midLabel.textContent = '去結帳';
+      midBadge.textContent = String(totalQty);
+      midBtn.classList.toggle('is-checkout-ready', isOrchardTarget && totalQty > 0);
     }
   }
 
@@ -862,11 +854,18 @@
     storefrontEl?.classList.remove('is-door-hovered');
     if (scrollEl) scrollEl.scrollTop = 0;
 
+    // 預熱果園圖層 1 幀：先完成版面合成再啟動動畫，杜絕第 1 幀掉幀與停頓感
+    if (orchardEl && !r3ReducedMotionQuery.matches) {
+      orchardEl.classList.add('is-prewarming');
+      await r3NextFrame();
+    }
+
     r3Scene = R3_SCENES.ENTERING_ORCHARD;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 300 : 780;
+    const dur = r3ReducedMotionQuery.matches ? 260 : 580;
     await r3WaitAnimation(orchardEl, dur);
 
+    orchardEl?.classList.remove('is-prewarming');
     r3Scene = R3_SCENES.ORCHARD;
     r3SyncDockAndSceneDOM(false);
   }
@@ -876,11 +875,17 @@
     const storefrontEl = document.getElementById('scene-storefront');
     const scrollEl = document.getElementById('r3-orchard-scroll');
 
+    if (storefrontEl && !r3ReducedMotionQuery.matches) {
+      storefrontEl.classList.add('is-prewarming');
+      await r3NextFrame();
+    }
+
     r3Scene = R3_SCENES.RETURNING_STOREFRONT;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 300 : 520;
+    const dur = r3ReducedMotionQuery.matches ? 260 : 440;
     await r3WaitAnimation(storefrontEl, dur);
 
+    storefrontEl?.classList.remove('is-prewarming');
     if (scrollEl) scrollEl.scrollTop = 0;
     r3Scene = R3_SCENES.STOREFRONT;
     r3SyncDockAndSceneDOM(false);
@@ -888,6 +893,10 @@
 
   function getShopAddress() {
     return (data && data.shop && String(data.shop.address || '').trim()) || R3_DEFAULT_ADDRESS;
+  }
+
+  function getShopMapsUrl() {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(getShopAddress())}`;
   }
 
   function initRoute3StageOnce() {
@@ -899,7 +908,6 @@
     const portalBtn = document.getElementById('r3-btn-portal');
     const midBtn = document.getElementById('r3-btn-middle');
     const lineBtn = document.getElementById('r3-btn-line');
-    const plaqueBtn = document.getElementById('r3-metal-plaque');
     const footerCopyBtn = document.getElementById('r3-footer-copy-addr');
 
     const setHovered = (v) => storefrontEl?.classList.toggle('is-door-hovered', v);
@@ -919,13 +927,9 @@
     });
 
     midBtn?.addEventListener('click', () => {
-      if (r3Scene === R3_SCENES.ORCHARD) {
-        document.getElementById('r3-order-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (data && calcCart().totalQty === 0) showToast('請先挑選上方蔬果數量');
-      } else {
-        const addr = getShopAddress();
-        copyTextReliably(addr, `已複製自取地址：${addr}`);
-      }
+      if (r3Scene !== R3_SCENES.ORCHARD) return;
+      document.getElementById('r3-order-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (data && calcCart().totalQty === 0) showToast('請先挑選上方蔬果數量');
     });
 
     lineBtn?.addEventListener('click', () => {
@@ -937,12 +941,10 @@
       }
     });
 
-    const handleCopyAddress = () => {
+    footerCopyBtn?.addEventListener('click', () => {
       const addr = getShopAddress();
       copyTextReliably(addr, `已複製地址：${addr}`);
-    };
-    plaqueBtn?.addEventListener('click', handleCopyAddress);
-    footerCopyBtn?.addEventListener('click', handleCopyAddress);
+    });
 
     r3SyncDockAndSceneDOM(false);
   }
@@ -966,9 +968,20 @@
     if (honestEl) {
       honestEl.textContent = `安心保證：${data.shop.honestNote || '露天草生微風疤不影響甜度・碰傷拍照傳 LINE 補寄'}`;
     }
+    const addr = getShopAddress();
+    const mapsUrl = getShopMapsUrl();
     const addrEl = document.getElementById('r3-footer-addr-text');
     if (addrEl) {
-      addrEl.textContent = `地址：${getShopAddress()}（草生無毒・自產自銷）`;
+      addrEl.textContent = `地址：${addr}`;
+    }
+    const plaqueLink = document.getElementById('r3-metal-plaque');
+    if (plaqueLink) {
+      plaqueLink.setAttribute('href', mapsUrl);
+      plaqueLink.setAttribute('aria-label', `開啟 Google 地圖：${addr}`);
+    }
+    const footerMapLink = document.getElementById('r3-footer-map-link');
+    if (footerMapLink) {
+      footerMapLink.setAttribute('href', mapsUrl);
     }
     r3SyncDockAndSceneDOM(false);
   }

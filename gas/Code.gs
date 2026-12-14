@@ -59,7 +59,8 @@ function setupSheets() {
       ['SEASONAL_NOTICE', '季節蔬果不定時限量上架，賣完等下批長大', '不定時限量提示（留空即隱藏）'],
       ['HONEST_NOTE', '露天草生微風疤不影響甜度・碰傷拍照傳 LINE 補寄', '頁尾一句話保證'],
       ['HERO_IMAGE_URL', '', '首頁手繪主視覺圖網址（選填，支援貼 Google Drive 分享連結）'],
-      ['SHIPPING_NOTICE', '當日 14:00 前訂單原則當日採收寄出；東勢現場自取／鄰近親送請於備註填寫方便時段。', '配送與自取公告（峰爸可於操作端直接修改）']
+      ['SHIPPING_NOTICE', '當日 14:00 前訂單原則當日採收寄出；東勢現場自取／鄰近親送請於備註填寫方便時段。', '配送與自取公告（峰爸可於操作端直接修改）'],
+      ['SHOP_ADDRESS', '42350臺中市東勢區東關路六段1168巷122號', '果園自取與 Google 地圖導航地址']
     ]
   );
 
@@ -308,6 +309,7 @@ function handleGetBootstrap_(params) {
       cutoffMinute: Number(cfg.CUTOFF_MINUTE || 0),
       currentCourierBatch: cutoffInfo,
       publicOrderUrl: cfg.PUBLIC_ORDER_URL || '',
+      address: cfg.SHOP_ADDRESS || '42350臺中市東勢區東關路六段1168巷122號',
       bankInfo: {
         bank: cfg.BANK_NAME || '',
         account: cfg.BANK_ACCOUNT || '',
