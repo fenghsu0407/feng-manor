@@ -90,6 +90,85 @@
     return s;
   }
 
+  function syncStorefrontLayout(w, h) {
+    const svgEl = document.getElementById('r3-storefront-svg');
+    const boardEl = document.getElementById('r3-left-signboard');
+    const lanternEl = document.getElementById('r3-right-lantern');
+    if (!svgEl || !w || !h) return;
+
+    const rect = svgEl.getBoundingClientRect();
+    const svgElW = rect.width > 0 ? rect.width : Math.min(w, 700);
+    const svgElH = rect.height > 0 ? rect.height : h;
+    const ratio = svgElW / svgElH;
+
+    // 1. 修長手機自動擴展 viewBox 高度，保護至少 670 SVG 單位水平可視寬度（防左右木牌、燈籠與農夫被夾扁）
+    const MIN_VIS_W = 670;
+    let vbH = 1200;
+    if (1200 * ratio < MIN_VIS_W) {
+      vbH = Math.min(1520, MIN_VIS_W / ratio);
+    }
+    const vbY = (1200 - vbH) * 0.48;
+    svgEl.setAttribute('viewBox', `0 ${vbY.toFixed(1)} 900 ${vbH.toFixed(1)}`);
+
+    // 2. 反算鐵窗花內緣（69/900 與 831/900）與 SVG 畫布邊界在 SVG 座標系中的安全範圍
+    const svgScale = Math.max(svgElW / 900, svgElH / vbH);
+    const ironLeftPx = w * (69 / 900);
+    const ironRightPx = w * (831 / 900);
+    const svgLeftPx = (w - svgElW) / 2;
+    const svgRightPx = svgLeftPx + svgElW;
+
+    const leftBoundPx = Math.max(svgLeftPx, ironLeftPx);
+    const rightBoundPx = Math.min(svgRightPx, ironRightPx);
+
+    const leftBoundSvg = 450 + (leftBoundPx - w / 2) / svgScale;
+    const rightBoundSvg = 450 + (rightBoundPx - w / 2) / svgScale;
+
+    // 實體螢幕像素淨空：距鐵窗至少 8px、距中央門框（x=280 / 620）至少 7px
+    const padIronSvg = 8 / svgScale;
+    const padDoorSvg = 7 / svgScale;
+
+    // 3. 左側直排木牌（含陰影寬 101 × 高 224）：自動置中並依可用走廊等比縮放
+    if (boardEl) {
+      const BOARD_W = 101;
+      const BOARD_H = 224;
+      const lSafeL = leftBoundSvg + padIronSvg;
+      const lSafeR = 280 - padDoorSvg;
+      const lAvail = Math.max(24, lSafeR - lSafeL);
+      const bScale = Math.min(1, lAvail / BOARD_W);
+      const bScaledW = BOARD_W * bScale;
+      const bScaledH = BOARD_H * bScale;
+
+      const lCenterX = (lSafeL + lSafeR) / 2;
+      const desiredBX = lCenterX - bScaledW / 2;
+      let bX;
+      if (lAvail > BOARD_W + 70) {
+        const maxDesktopLeft = 280 - 46 - bScaledW;
+        bX = Math.min(lSafeR - bScaledW, Math.max(lSafeL, Math.min(maxDesktopLeft, Math.max(148, desiredBX))));
+      } else {
+        bX = Math.min(lSafeR - bScaledW, Math.max(lSafeL, desiredBX));
+      }
+      const bY = 442 + (BOARD_H - bScaledH) * 0.25;
+      boardEl.setAttribute('transform', `translate(${bX.toFixed(1)} ${bY.toFixed(1)}) scale(${bScale.toFixed(3)})`);
+    }
+
+    // 4. 右側紙燈籠（多邊形 x=10..94 寬 84、中線 52、吊繩頂端 y=-64 釘於遮雨棚下緣 y=382）
+    if (lanternEl) {
+      const LANTERN_W = 84;
+      const rSafeL = 620 + padDoorSvg;
+      const rSafeR = rightBoundSvg - padIronSvg;
+      const rAvail = Math.max(24, rSafeR - rSafeL);
+      const lScale = Math.min(1, rAvail / LANTERN_W);
+      const lScaledW = LANTERN_W * lScale;
+      const rCenterX = (rSafeL + rSafeR) / 2;
+      const targetCenterX = rAvail > LANTERN_W + 70
+        ? Math.min(rSafeR - lScaledW / 2, Math.max(rSafeL + lScaledW / 2, 688))
+        : rCenterX;
+      const lX = targetCenterX - 52 * lScale;
+      const lY = 382 + 64 * lScale;
+      lanternEl.setAttribute('transform', `translate(${lX.toFixed(1)} ${lY.toFixed(1)}) scale(${lScale.toFixed(3)})`);
+    }
+  }
+
   // 自動偵測裝置螢幕比例與動態視窗高度（支援短手機、橫向手機、平板與寬螢幕）
   let viewportRaf = 0;
   function syncViewportMetrics() {
@@ -106,6 +185,7 @@
     else if (w >= 900) bucket = 'desktop';
     else if (w >= 640) bucket = 'tablet';
     document.documentElement.dataset.viewport = bucket;
+    syncStorefrontLayout(w, h);
   }
 
   function initViewportWatcher() {
@@ -955,6 +1035,7 @@
     });
 
     r3SyncDockAndSceneDOM(false);
+    syncViewportMetrics();
   }
 
   function syncRoute3ShellMeta() {

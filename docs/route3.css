@@ -3279,23 +3279,6 @@ body.mode-customer .modal-card .btn-sm {
    - 僅作用於顧客端果園目錄頁，零毛玻璃、零 SVG Filter、375px 無水平溢位
    ========================================================================== */
 
-/* 首頁左側直排木牌（鮮採百香／脆嫩豆莢／當季蔬果）：依螢幕寬高比精準定位，手機版完全避開左側鐵窗網 */
-body.mode-customer .storefront-left-signboard {
-  transform: translate(166px, 442px);
-}
-
-@media (max-width: 640px) {
-  body.mode-customer .storefront-left-signboard {
-    transform: translate(226px, 444px) scale(0.79);
-  }
-}
-
-@media (max-width: 640px) and (max-aspect-ratio: 1/2) {
-  body.mode-customer .storefront-left-signboard {
-    transform: translate(234px, 446px) scale(0.76);
-  }
-}
-
 /* A7. 果園頁底圖：磨石子底色上疊加極淡手繪百香果藤蔓與四季豆線稿浮水印 */
 body.mode-customer .orchard-scroll-body {
   background-image: url("./assets/r3/orchard-watermark-tile.svg?v=20261214r10");

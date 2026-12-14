@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;700;800&display=swap" />
-  <link rel="stylesheet" href="./styles.css?v=20261214r12" />
-  <link rel="stylesheet" href="./route3.css?v=20261214r12" />
+  <link rel="stylesheet" href="./styles.css?v=20261214r13" />
+  <link rel="stylesheet" href="./route3.css?v=20261214r13" />
 </head>
 <body data-scene="STOREFRONT">
   <!-- 僅於尚未填入 GAS_API_URL（本機預覽模式）時顯示角色與字體試配列 -->
@@ -55,9 +55,12 @@
     <section id="scene-storefront" class="scene-storefront" aria-label="店面門面場景">
       <!-- Z-10 門面建築＋坐姿摺紙手作農夫共構 SVG（依門洞尺寸嚴格等比縮放） -->
       <div class="storefront-art-layer" aria-hidden="true">
-        <svg class="storefront-scene-svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <rect width="900" height="1200" fill="#F4EFE6"/>
+        <svg id="r3-storefront-svg" class="storefront-scene-svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect x="-60" y="-420" width="1020" height="2040" fill="#F4EFE6"/>
+          <rect x="-60" y="1000" width="1020" height="620" fill="#EBE3D5"/>
           <g stroke="#2C2A29" stroke-opacity="0.09" stroke-width="1.5">
+            <line x1="0" y1="60" x2="900" y2="60"/>
+            <line x1="0" y1="140" x2="900" y2="140"/>
             <line x1="0" y1="220" x2="900" y2="220"/>
             <line x1="0" y1="300" x2="900" y2="300"/>
             <line x1="0" y1="380" x2="900" y2="380"/>
@@ -80,8 +83,8 @@
             <path d="M10 374 Q46 404 82 374 Q118 404 154 374 Q190 404 226 374 Q262 404 298 374 Q334 404 370 374 Q406 404 442 374 Q478 404 514 374 Q550 404 586 374 Q622 404 658 374 Q694 404 730 374 Q766 404 802 374 Q838 404 890 374" fill="#E6E0D4"/>
           </g>
 
-          <!-- 左側木質直排農產價目木牌（由 CSS 依螢幕寬高比精準定位，手機版絕不被左側鐵窗擋住） -->
-          <g class="storefront-left-signboard">
+          <!-- 左側木質直排農產價目木牌（由 JS 依裝置視窗與鐵窗邊界即時動態置中與等比縮放） -->
+          <g id="r3-left-signboard" class="storefront-left-signboard" transform="translate(158 442)">
             <rect x="5" y="6" width="96" height="218" rx="2" fill="#2C2A29" fill-opacity="0.22"/>
             <rect x="0" y="0" width="96" height="218" rx="2" fill="#FAF7F2" stroke="#2B5B44" stroke-width="3.6"/>
             <rect x="7" y="7" width="82" height="204" fill="none" stroke="#2B5B44" stroke-width="1.3"/>
@@ -91,7 +94,7 @@
           </g>
 
           <!-- 右側手繪紙燈籠（鮮／蔬） -->
-          <g transform="translate(636 446)">
+          <g id="r3-right-lantern" class="storefront-right-lantern" transform="translate(636 446)">
             <line x1="52" y1="-64" x2="52" y2="0" stroke="#2C2A29" stroke-width="3"/>
             <polygon points="52,4 88,24 94,54 84,82 52,94 20,82 10,54 16,24" style="fill: var(--mustard-yellow);" stroke="#2C2A29" stroke-width="3" stroke-linejoin="round"/>
             <polygon points="52,4 88,24 94,54 84,82 52,94" fill="#2C2A29" fill-opacity="0.08"/>
@@ -325,7 +328,7 @@
       <img class="iron-window-svg" src="./assets/r3/iron-window-frame.svg" alt="" decoding="async" />
     </div>
     <div class="midground-leaves-layer" aria-hidden="true">
-      <img class="midground-leaves-img" src="./assets/r3/orchard-fg-leaves.svg?v=20261214r12" alt="" decoding="async" />
+      <img class="midground-leaves-img" src="./assets/r3/orchard-fg-leaves.svg?v=20261214r13" alt="" decoding="async" />
     </div>
 
     <!-- 場景二：果園目錄與訂購場景（固定頂部招牌＋下方獨立垂直捲動） -->
@@ -612,7 +615,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261214r12"></script>
-  <script src="./app.js?v=20261214r12"></script>
+  <script src="./config.js?v=20261214r13"></script>
+  <script src="./app.js?v=20261214r13"></script>
 </body>
 </html>
