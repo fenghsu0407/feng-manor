@@ -892,6 +892,7 @@
   }
 
   const R3_DEFAULT_MAPS_URL = 'https://maps.app.goo.gl/85FWXE1vL1o57oy49';
+  const R3_DEFAULT_PHONE = '0922-498591';
 
   function getShopAddress() {
     return (data && data.shop && String(data.shop.address || '').trim()) || R3_DEFAULT_ADDRESS;
@@ -899,6 +900,11 @@
 
   function getShopMapsUrl() {
     return (data && data.shop && String(data.shop.mapsUrl || '').trim()) || R3_DEFAULT_MAPS_URL;
+  }
+
+  function getShopPhone() {
+    const raw = (data && data.shop && String(data.shop.phone || '').trim()) || R3_DEFAULT_PHONE;
+    return formatDisplayPhone(raw) || R3_DEFAULT_PHONE;
   }
 
   function initRoute3StageOnce() {
@@ -972,6 +978,8 @@
     }
     const addr = getShopAddress();
     const mapsUrl = getShopMapsUrl();
+    const shopPhone = getShopPhone();
+    const telHref = `tel:${shopPhone.replace(/[^\d+]/g, '')}`;
     const addrEl = document.getElementById('r3-footer-addr-text');
     if (addrEl) {
       addrEl.textContent = `地址：${addr}`;
@@ -984,6 +992,21 @@
     const footerMapLink = document.getElementById('r3-footer-map-link');
     if (footerMapLink) {
       footerMapLink.setAttribute('href', mapsUrl);
+    }
+    const homeCallSeal = document.getElementById('r3-home-call-seal');
+    if (homeCallSeal) {
+      homeCallSeal.setAttribute('href', telHref);
+      homeCallSeal.setAttribute('aria-label', `直接撥打聯絡峰爸 ${shopPhone}`);
+    }
+    const footerCallBtn = document.getElementById('r3-footer-call-btn');
+    if (footerCallBtn) {
+      footerCallBtn.setAttribute('href', telHref);
+      footerCallBtn.setAttribute('aria-label', `直接撥打峰爸聯絡電話 ${shopPhone}`);
+    }
+    const footerPhoneInline = document.querySelector('.footer-phone-inline');
+    if (footerPhoneInline) {
+      footerPhoneInline.setAttribute('href', telHref);
+      footerPhoneInline.textContent = shopPhone;
     }
     r3SyncDockAndSceneDOM(false);
   }
