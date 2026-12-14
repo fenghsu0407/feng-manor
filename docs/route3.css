@@ -49,12 +49,12 @@
   /* 底部印章導覽列預留安全高度（精簡不搶版面） */
   --dock-height: 56px;
 
-  /* 動效時長（高幀數一氣呵成零停頓穿門節奏） */
-  --dur-dolly-in: 580ms;
-  --dur-dolly-out: 440ms;
+  /* 動效時長（2.5 秒絲滑一鏡到底穿門棚架鑑賞節奏） */
+  --dur-dolly-in: 2500ms;
+  --dur-dolly-out: 1350ms;
   --dur-reduced: 260ms;
-  --ease-dolly-in: cubic-bezier(0.32, 0.04, 0.22, 1);
-  --ease-dolly-out: cubic-bezier(0.32, 0.04, 0.22, 1);
+  --ease-dolly-in: cubic-bezier(0.25, 0.08, 0.25, 1);
+  --ease-dolly-out: cubic-bezier(0.25, 0.08, 0.25, 1);
 }
 
 
@@ -2114,33 +2114,37 @@ body[data-scene="ORCHARD"] .farmer-body-sway {
   animation-play-state: paused;
 }
 
-/* ==================== Dolly-in：穿門進果園（580ms・零停頓連續推進） ==================== */
+/* ==================== Dolly-in：穿門進果園（2500ms・絲滑長鏡頭穿越百香果四季豆棚架） ==================== */
 body[data-scene="ENTERING_ORCHARD"] .foreground-frame {
-  animation: dollyInIronFrame var(--dur-dolly-in) cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+  animation: dollyInIronFrame var(--dur-dolly-in) linear forwards;
 }
 
 body[data-scene="ENTERING_ORCHARD"] .scene-storefront {
   pointer-events: none;
-  animation: dollyInStorefront var(--dur-dolly-in) cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+  animation: dollyInStorefront var(--dur-dolly-in) linear forwards;
 }
 
 body[data-scene="ENTERING_ORCHARD"] .midground-leaves-layer {
-  animation: dollyInLeaves var(--dur-dolly-in) cubic-bezier(0.28, 0.08, 0.24, 1) forwards;
+  animation: dollyInLeaves var(--dur-dolly-in) linear forwards;
 }
 
 body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   pointer-events: none;
-  animation: dollyInOrchard var(--dur-dolly-in) cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
+  animation: dollyInOrchard var(--dur-dolly-in) linear forwards;
 }
 
-/* 前景鐵窗連貫推開退場（無停頓、無超大貼圖掉幀） */
+/* 前景鐵窗連貫推開退場（0–44% 絲滑外擴淡出，讓出棚架舞台） */
 @keyframes dollyInIronFrame {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
     opacity: 1;
   }
-  52% {
-    transform: scale(1.95) translate3d(0, 0, 0);
+  22% {
+    transform: scale(1.36) translate3d(0, 0, 0);
+    opacity: 0.72;
+  }
+  44% {
+    transform: scale(1.92) translate3d(0, 0, 0);
     opacity: 0;
   }
   100% {
@@ -2149,55 +2153,83 @@ body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   }
 }
 
-/* 店面與門框連續順滑直穿門洞，於 58% 乾淨退場 */
+/* 店面與門框連續順滑推進穿門（0–54% 推進至門內退場） */
 @keyframes dollyInStorefront {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
     opacity: 1;
   }
-  58% {
-    transform: scale(1.68) translate3d(0, -10px, 0);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.68) translate3d(0, -10px, 0);
-    opacity: 0;
-  }
-}
-
-/* 兩側紫色百香果藤葉一氣呵成撥開視野（無中段滯留） */
-@keyframes dollyInLeaves {
-  0% {
-    transform: scale(0.92) translate3d(0, 0, 0);
-    opacity: 0;
+  26% {
+    transform: scale(1.24) translate3d(0, -4px, 0);
+    opacity: 0.86;
   }
   44% {
-    transform: scale(1.15) translate3d(0, 0, 0);
-    opacity: 0.92;
+    transform: scale(1.5) translate3d(0, -8px, 0);
+    opacity: 0.3;
   }
-  94% {
-    transform: scale(1.48) translate3d(0, 0, 0);
+  56% {
+    transform: scale(1.68) translate3d(0, -10px, 0);
     opacity: 0;
   }
   100% {
-    transform: scale(1.48) translate3d(0, 0, 0);
+    transform: scale(1.68) translate3d(0, -10px, 0);
     opacity: 0;
   }
 }
 
-/* 果園零停頓無縫浮現（移除原本 26% 空窗，全程連貫推進） */
-@keyframes dollyInOrchard {
+/* 百香果＋四季豆棚架緩緩推進穿行（~1.2 秒黃金鑑賞視窗，持續滑順前移不呆停） */
+@keyframes dollyInLeaves {
   0% {
-    transform: scale(0.975) translate3d(0, 12px, 0);
+    transform: scale(0.86) translate3d(0, -8px, 0);
     opacity: 0;
   }
   18% {
-    transform: scale(0.98) translate3d(0, 9px, 0);
-    opacity: 0.14;
+    transform: scale(0.94) translate3d(0, -4px, 0);
+    opacity: 0.78;
   }
-  58% {
-    transform: scale(0.994) translate3d(0, 3px, 0);
+  34% {
+    transform: scale(1.0) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  56% {
+    transform: scale(1.08) translate3d(0, 1px, 0);
+    opacity: 1;
+  }
+  74% {
+    transform: scale(1.2) translate3d(0, 3px, 0);
     opacity: 0.86;
+  }
+  90% {
+    transform: scale(1.38) translate3d(0, 5px, 0);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(1.48) translate3d(0, 6px, 0);
+    opacity: 0;
+  }
+}
+
+/* 果園自棚架中央窗景漸次清晰展開，於 100% 穩妥落位 */
+@keyframes dollyInOrchard {
+  0% {
+    transform: scale(0.955) translate3d(0, 14px, 0);
+    opacity: 0;
+  }
+  28% {
+    transform: scale(0.962) translate3d(0, 12px, 0);
+    opacity: 0.04;
+  }
+  50% {
+    transform: scale(0.976) translate3d(0, 8px, 0);
+    opacity: 0.44;
+  }
+  74% {
+    transform: scale(0.992) translate3d(0, 3px, 0);
+    opacity: 0.86;
+  }
+  90% {
+    transform: scale(0.998) translate3d(0, 1px, 0);
+    opacity: 0.98;
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -2205,23 +2237,23 @@ body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   }
 }
 
-/* ==================== Dolly-out：回店面（440ms・零停頓連續回退） ==================== */
+/* ==================== Dolly-out：回店面（1350ms・優雅穿越棚架回到門口） ==================== */
 body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
   pointer-events: none;
-  animation: dollyOutOrchard var(--dur-dolly-out) cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+  animation: dollyOutOrchard var(--dur-dolly-out) linear forwards;
 }
 
 body[data-scene="RETURNING_STOREFRONT"] .midground-leaves-layer {
-  animation: dollyOutLeaves var(--dur-dolly-out) cubic-bezier(0.28, 0.08, 0.24, 1) forwards;
+  animation: dollyOutLeaves var(--dur-dolly-out) linear forwards;
 }
 
 body[data-scene="RETURNING_STOREFRONT"] .scene-storefront {
   pointer-events: none;
-  animation: dollyOutStorefront var(--dur-dolly-out) cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
+  animation: dollyOutStorefront var(--dur-dolly-out) linear forwards;
 }
 
 body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
-  animation: dollyOutIronFrame var(--dur-dolly-out) cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
+  animation: dollyOutIronFrame var(--dur-dolly-out) linear forwards;
 }
 
 @keyframes dollyOutOrchard {
@@ -2229,27 +2261,39 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
     transform: scale(1) translate3d(0, 0, 0);
     opacity: 1;
   }
-  52% {
-    transform: scale(0.975) translate3d(0, 10px, 0);
+  38% {
+    transform: scale(0.982) translate3d(0, 6px, 0);
+    opacity: 0.34;
+  }
+  56% {
+    transform: scale(0.97) translate3d(0, 10px, 0);
     opacity: 0;
   }
   100% {
-    transform: scale(0.975) translate3d(0, 10px, 0);
+    transform: scale(0.97) translate3d(0, 10px, 0);
     opacity: 0;
   }
 }
 
 @keyframes dollyOutLeaves {
   0% {
-    transform: scale(1.48) translate3d(0, 0, 0);
+    transform: scale(1.44) translate3d(0, 4px, 0);
     opacity: 0;
   }
-  44% {
-    transform: scale(1.16) translate3d(0, 0, 0);
-    opacity: 0.85;
+  26% {
+    transform: scale(1.22) translate3d(0, 2px, 0);
+    opacity: 0.92;
+  }
+  56% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+    opacity: 0.88;
+  }
+  84% {
+    transform: scale(0.94) translate3d(0, -4px, 0);
+    opacity: 0.24;
   }
   100% {
-    transform: scale(0.92) translate3d(0, 0, 0);
+    transform: scale(0.88) translate3d(0, -6px, 0);
     opacity: 0;
   }
 }
@@ -2259,9 +2303,13 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
     transform: scale(1.62) translate3d(0, -10px, 0);
     opacity: 0;
   }
-  20% {
-    transform: scale(1.46) translate3d(0, -7px, 0);
-    opacity: 0.16;
+  32% {
+    transform: scale(1.44) translate3d(0, -7px, 0);
+    opacity: 0.14;
+  }
+  68% {
+    transform: scale(1.14) translate3d(0, -2px, 0);
+    opacity: 0.78;
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -2274,9 +2322,13 @@ body[data-scene="RETURNING_STOREFRONT"] .foreground-frame {
     transform: scale(1.9) translate3d(0, 0, 0);
     opacity: 0;
   }
-  24% {
-    transform: scale(1.64) translate3d(0, 0, 0);
-    opacity: 0.14;
+  42% {
+    transform: scale(1.56) translate3d(0, 0, 0);
+    opacity: 0.18;
+  }
+  76% {
+    transform: scale(1.16) translate3d(0, 0, 0);
+    opacity: 0.78;
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -3227,9 +3279,26 @@ body.mode-customer .modal-card .btn-sm {
    - 僅作用於顧客端果園目錄頁，零毛玻璃、零 SVG Filter、375px 無水平溢位
    ========================================================================== */
 
+/* 首頁左側直排木牌（鮮採百香／脆嫩豆莢／當季蔬果）：依螢幕寬高比精準定位，手機版完全避開左側鐵窗網 */
+body.mode-customer .storefront-left-signboard {
+  transform: translate(166px, 442px);
+}
+
+@media (max-width: 640px) {
+  body.mode-customer .storefront-left-signboard {
+    transform: translate(226px, 444px) scale(0.79);
+  }
+}
+
+@media (max-width: 640px) and (max-aspect-ratio: 1/2) {
+  body.mode-customer .storefront-left-signboard {
+    transform: translate(234px, 446px) scale(0.76);
+  }
+}
+
 /* A7. 果園頁底圖：磨石子底色上疊加極淡手繪百香果藤蔓與四季豆線稿浮水印 */
 body.mode-customer .orchard-scroll-body {
-  background-image: url("./assets/r3/orchard-watermark-tile.svg?v=20261214r9");
+  background-image: url("./assets/r3/orchard-watermark-tile.svg?v=20261214r10");
   background-size: 280px 280px;
   background-repeat: repeat;
   background-position: top center;
@@ -3279,57 +3348,75 @@ body.mode-customer .orchard-trust-strip .trust-sep {
   }
 }
 
-/* A2. 以手撕復古紙膠帶角標取代右上角突兀花磚（奇數牛皮紙／偶數復古格紋） */
+/* A2. 寬版手作斜貼復古紙膠帶角標（自然跨黏卡角，一眼辨識和紙手撕鋸齒質感） */
 body.mode-customer .cert-washi-corner {
   position: absolute;
-  top: 10px;
-  right: 4px;
-  width: 56px;
-  height: 16px;
-  transform: rotate(24deg);
+  top: 8px;
+  right: -12px;
+  width: 94px;
+  height: 26px;
+  transform: rotate(34deg);
   pointer-events: none;
-  z-index: 3;
-  opacity: 0.88;
-  border-top: 1px solid rgba(44, 42, 41, 0.28);
-  border-bottom: 1px solid rgba(44, 42, 41, 0.28);
+  z-index: 4;
+  opacity: 0.9;
+  border-top: 1.5px solid rgba(44, 42, 41, 0.34);
+  border-bottom: 1.5px solid rgba(44, 42, 41, 0.34);
+  filter: drop-shadow(0 2px 0 rgba(44, 42, 41, 0.16));
   clip-path: polygon(
-    2% 0%, 98% 0%, 100% 18%, 96% 36%, 100% 54%, 96% 74%, 100% 92%, 97% 100%,
-    3% 100%, 0% 84%, 4% 66%, 0% 48%, 4% 28%, 0% 12%
+    3% 0%, 97% 0%, 100% 14%, 95% 28%, 100% 44%, 94% 60%, 100% 76%, 95% 90%, 98% 100%,
+    2% 100%, 5% 86%, 0% 72%, 5% 56%, 0% 40%, 5% 24%, 0% 10%
   );
+}
+
+body.mode-customer .cert-washi-corner::after {
+  content: "";
+  position: absolute;
+  inset: 3px 6px;
+  border-top: 1px dashed rgba(250, 247, 242, 0.55);
+  border-bottom: 1px dashed rgba(44, 42, 41, 0.14);
+  pointer-events: none;
 }
 
 body.mode-customer .cert-washi-corner.is-kraft {
-  background-color: rgba(212, 161, 67, 0.56);
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(166, 110, 56, 0.14) 0px,
-    rgba(166, 110, 56, 0.14) 2px,
-    transparent 2px,
-    transparent 5px
-  );
+  background-color: rgba(212, 161, 67, 0.68);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(166, 110, 56, 0.16) 0px,
+      rgba(166, 110, 56, 0.16) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(250, 247, 242, 0.24) 0%,
+      transparent 22%,
+      transparent 78%,
+      rgba(250, 247, 242, 0.24) 100%
+    );
 }
 
 body.mode-customer .cert-washi-corner.is-gingham {
-  background-color: rgba(244, 239, 230, 0.86);
+  background-color: rgba(244, 239, 230, 0.9);
   background-image:
     repeating-linear-gradient(
       90deg,
-      rgba(43, 91, 68, 0.24) 0px,
-      rgba(43, 91, 68, 0.24) 5px,
-      transparent 5px,
-      transparent 10px
+      rgba(43, 91, 68, 0.28) 0px,
+      rgba(43, 91, 68, 0.28) 6px,
+      transparent 6px,
+      transparent 12px
     ),
     repeating-linear-gradient(
       0deg,
-      rgba(194, 107, 59, 0.16) 0px,
-      rgba(194, 107, 59, 0.16) 5px,
-      transparent 5px,
-      transparent 10px
+      rgba(194, 107, 59, 0.22) 0px,
+      rgba(194, 107, 59, 0.22) 6px,
+      transparent 6px,
+      transparent 12px
     );
 }
 
 body.mode-customer .product-info-col {
-  padding-right: 18px;
+  padding-right: 34px;
 }
 
 /* A4 & A5. 拍立得白相紙＋雙層牛皮紙墊底陰影＋頂部斜貼紙膠帶＋右下角農作小貼紙 */
