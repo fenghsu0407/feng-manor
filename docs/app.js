@@ -882,7 +882,7 @@
 
     r3Scene = R3_SCENES.RETURNING_STOREFRONT;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 260 : 1000;
+    const dur = r3ReducedMotionQuery.matches ? 260 : 750;
     await r3WaitAnimation(storefrontEl, dur);
 
     storefrontEl?.classList.remove('is-prewarming');

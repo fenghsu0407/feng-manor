@@ -49,9 +49,9 @@
   /* 底部印章導覽列預留安全高度（精簡不搶版面） */
   --dock-height: 56px;
 
-  /* 動效時長（進果園 1300ms・回店面 1000ms 絲滑穿門棚架節奏） */
+  /* 動效時長（進果園 1300ms・回店面 750ms 絲滑穿門棚架節奏） */
   --dur-dolly-in: 1300ms;
-  --dur-dolly-out: 1000ms;
+  --dur-dolly-out: 750ms;
   --dur-reduced: 260ms;
   --ease-dolly-in: cubic-bezier(0.25, 0.08, 0.25, 1);
   --ease-dolly-out: cubic-bezier(0.25, 0.08, 0.25, 1);
@@ -2237,7 +2237,7 @@ body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   }
 }
 
-/* ==================== Dolly-out：回店面（1000ms・優雅穿越棚架回到門口） ==================== */
+/* ==================== Dolly-out：回店面（750ms・優雅穿越棚架回到門口） ==================== */
 body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
   pointer-events: none;
   animation: dollyOutOrchard var(--dur-dolly-out) linear forwards;
