@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none" aria-hidden="true">
+  <!-- 產品頁背景浮水印：手繪百香果藤蔓＆四季豆線稿無縫平鋪（約 7% 淡墨透明度，不干擾閱讀） -->
+  <g stroke="#2B5B44" stroke-opacity="0.08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 左上：剖開百香果切面線稿 -->
+    <g transform="translate(68 68) rotate(-12)">
+      <circle cx="0" cy="0" r="24"/>
+      <circle cx="0" cy="0" r="18" stroke-dasharray="3 3"/>
+      <circle cx="0" cy="0" r="12"/>
+      <ellipse cx="-4" cy="-3" rx="2.2" ry="1.4" fill="#2B5B44" fill-opacity="0.08" stroke="none"/>
+      <ellipse cx="4" cy="-4" rx="2.2" ry="1.4" fill="#2B5B44" fill-opacity="0.08" stroke="none"/>
+      <ellipse cx="-5" cy="4" rx="2.2" ry="1.4" fill="#2B5B44" fill-opacity="0.08" stroke="none"/>
+      <ellipse cx="4" cy="4" rx="2.2" ry="1.4" fill="#2B5B44" fill-opacity="0.08" stroke="none"/>
+      <ellipse cx="0" cy="0" rx="2" ry="1.3" fill="#2B5B44" fill-opacity="0.08" stroke="none"/>
+    </g>
+
+    <!-- 右上：雙莢四季豆線稿 -->
+    <g transform="translate(232 72) rotate(18)">
+      <path d="M0 -14 L0 -4"/>
+      <path d="M-2 -4 C-16 14, -18 36, -6 56 C-2 62, 5 60, 4 52 C-4 34, -4 16, 4 -2 Z"/>
+      <path d="M4 -2 C16 14, 22 36, 14 58 C12 64, 20 64, 22 56 C30 34, 24 12, 10 -4 Z"/>
+      <circle cx="-4" cy="18" r="1.8"/>
+      <circle cx="-3" cy="34" r="1.8"/>
+      <circle cx="13" cy="24" r="1.8"/>
+      <circle cx="15" cy="40" r="1.8"/>
+    </g>
+
+    <!-- 中央：纖細藤蔓與捲鬚 -->
+    <path d="M114 148 C144 126, 178 132, 204 162"/>
+    <path d="M158 134 C162 114, 146 106, 158 96 C168 88, 180 96, 172 108"/>
+    <path d="M142 138 C128 118, 106 120, 108 138 C122 146, 134 144, 142 138 Z"/>
+    <path d="M180 144 C196 126, 218 130, 214 148 C200 156, 188 152, 180 144 Z"/>
+
+    <!-- 左下：垂掛整顆百香果與葉 -->
+    <g transform="translate(82 238) rotate(8)">
+      <path d="M0 -24 L0 -12"/>
+      <path d="M0 -18 C-14 -28, -28 -20, -24 -8 C-12 -4, -4 -10, 0 -18 Z"/>
+      <ellipse cx="0" cy="8" rx="18" ry="20"/>
+      <path d="M-7 -10 L0 -14 L7 -10"/>
+    </g>
+
+    <!-- 右下：斜向四季豆與百香果花線稿 -->
+    <g transform="translate(238 232) rotate(-16)">
+      <circle cx="0" cy="0" r="17"/>
+      <circle cx="0" cy="0" r="10" stroke-dasharray="2.5 3.5"/>
+      <circle cx="0" cy="0" r="4"/>
+    </g>
+    <path d="M16 168 C32 152, 46 160, 38 176"/>
+    <path d="M292 162 C276 176, 286 192, 300 184"/>
+  </g>
+</svg>

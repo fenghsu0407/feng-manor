@@ -1048,6 +1048,15 @@
     };
 
     return `
+      <!-- 精簡 3 枚手繪小農標章橫帶（純識別說明，不加按鈕框防誤點） -->
+      <div class="orchard-trust-strip" aria-label="峰之莊園農作特色">
+        <span class="trust-mark">${CUST_SVG.leaf}<span>草生無毒</span></span>
+        <span class="trust-sep" aria-hidden="true">·</span>
+        <span class="trust-mark">${CUST_SVG.ambient}<span>清晨現採</span></span>
+        <span class="trust-sep" aria-hidden="true">·</span>
+        <span class="trust-mark">${CUST_SVG.truck}<span>東勢產地直寄</span></span>
+      </div>
+
       <!-- 絲滑橫移復古分類頁籤列（每顆皆附手繪 SVG） -->
       <div class="orchard-cat-wrap">
         <nav id="cust-cat-strip" class="orchard-cat-strip" role="tablist" aria-label="鮮果與限量蔬果分類">
@@ -1066,13 +1075,15 @@
       </div>
 
       <div class="orchard-main-grid" id="products-section">
-        <!-- 左／上欄：限量蔬果手寫木牌＋四層宣紙雙線獎狀產品卡 -->
+        <!-- 左／上欄：限量蔬果手寫原木菜牌＋手作紙本獎狀產品卡 -->
         <div class="product-list">
           ${showLimitedSection ? `
             <section class="limited-wood-board" aria-label="峰爸順手採限量蔬果區">
+              <span class="wood-nail is-left" aria-hidden="true"></span>
+              <span class="wood-nail is-right" aria-hidden="true"></span>
               <div class="limited-board-head">
-                <h2 class="limited-board-title">${CUST_SVG.limitedTab}<span>峰爸今早順手採・限量蔬果區</span></h2>
-                <span class="limited-kicker-tag">超少量釋出</span>
+                <h2 class="limited-board-title">${CUST_SVG.limitedTab}<span>峰爸順手採・限量蔬果菜牌</span></h2>
+                <span class="limited-kicker-tag">今早順手採</span>
               </div>
               ${limitedProducts.map(p => {
                 const inCart = Math.min(cart[p.id] || 0, p.stock);
@@ -1090,7 +1101,7 @@
                       ${extraText ? `<div class="limited-item-desc">${escapeHtml(extraText)}</div>` : ''}
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                      <span class="stamp-price-tag" style="margin:0;padding:2px 8px;">
+                      <span class="stamp-price-tag is-compact" style="margin:0;">
                         <span class="stamp-price-num" style="font-size:0.96rem;">${formatNT(p.price)}</span>
                       </span>
                       ${soldOut ? `
@@ -1111,6 +1122,8 @@
 
           ${cropFilter === '限量蔬果' && limitedProducts.length === 0 ? `
             <div class="limited-wood-board" style="text-align:center;padding:22px 14px;">
+              <span class="wood-nail is-left" aria-hidden="true"></span>
+              <span class="wood-nail is-right" aria-hidden="true"></span>
               <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:900;">
                 ${CUST_SVG.limitedTab}
                 <span>今天暫無順手採限量蔬菜，可以先看看上方的百香果與四季豆喔！</span>
@@ -1122,6 +1135,8 @@
             const inCart = Math.min(cart[p.id] || 0, p.stock);
             const soldOut = p.stock <= 0;
             const wlCnt = (data.waitlistCounts && data.waitlistCounts[p.id]) || 0;
+            const isBean = String(p.crop || '').includes('豆');
+            const stickerLabel = isBean ? '清晨手摘' : (String(p.crop || '').includes('百香') ? '完熟酸甜' : '產地鮮採');
             const bulletItems = String(p.description || '')
               .split(/\r?\n|\|/)
               .map(s => s.trim())
@@ -1132,11 +1147,13 @@
 
             return `
               <article class="product-cert-card ${idx % 2 === 0 ? 'tilt-a' : 'tilt-b'}">
-                <div class="cert-begonia-corner" aria-hidden="true"></div>
+                <div class="cert-washi-corner ${idx % 2 === 0 ? 'is-kraft' : 'is-gingham'}" aria-hidden="true"></div>
                 <div class="product-top-flex">
                   <div class="product-photo-frame">
+                    <span class="photo-washi-tape" aria-hidden="true"></span>
                     <div class="product-photo-inner">${photoHtml}</div>
                     <div class="product-photo-caption">${escapeHtml(p.crop)}・現採</div>
+                    <span class="photo-crop-sticker ${isBean ? 'is-bean' : 'is-passion'}">${stickerLabel}</span>
                   </div>
                   <div class="product-info-col">
                     <div class="product-tags-row">
@@ -1183,10 +1200,13 @@
           }).join('')}
         </div>
 
-        <!-- 右／下欄：果園手寫出貨傳票（完整保留既有欄位 ID 與驗證串接） -->
+        <!-- 右／下欄：果園手寫出貨傳票（老式帳本打孔撕邊＋百香果切面印章，完整保留既有欄位與驗證） -->
         <aside id="r3-order-ledger" class="order-ledger-card" aria-label="果園訂購單與付款">
+          <div class="ledger-perforation" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
           <div class="ledger-head">
-            <h2 style="display:inline-flex;align-items:center;gap:6px;">${CUST_SVG.ledger}<span>果園訂購傳票</span></h2>
+            <h2 style="display:inline-flex;align-items:center;gap:6px;">${CUST_SVG.passionTab}<span>果園訂購傳票</span></h2>
             <span class="tabular" style="display:inline-flex;align-items:center;gap:4px;font-size:0.84rem;font-weight:800;color:var(--window-green);">${CUST_SVG.all}<span>已選 ${c.totalQty} 件</span></span>
           </div>
 

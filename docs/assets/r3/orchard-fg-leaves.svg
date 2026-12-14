@@ -1,60 +1,233 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" preserveAspectRatio="xMidYMid slice" role="presentation" aria-hidden="true">
-  <!-- ART-06：穿門動畫中景百香果藤蔓枝葉剪影（左右兩側探出，中央完全淨空，垂掛熟成紫紅百香果） -->
-  <!-- 左側百香果藤蔓與垂葉 -->
-  <g fill="#2B5B44" stroke="#2C2A29" stroke-width="4" stroke-linejoin="round">
-    <path d="M-20 180 C120 210, 230 280, 310 380" fill="none" stroke="#2B5B44" stroke-width="14" stroke-linecap="round"/>
-    <path d="M-20 560 C110 580, 210 640, 285 735" fill="none" stroke="#2B5B44" stroke-width="12" stroke-linecap="round"/>
-    <path d="M-20 980 C120 950, 230 1010, 300 1110" fill="none" stroke="#2B5B44" stroke-width="14" stroke-linecap="round"/>
-    <!-- 左側大葉片 -->
-    <path d="M90 210 C150 120, 260 130, 280 230 C210 270, 130 260, 90 210 Z"/>
-    <path d="M180 310 C270 260, 355 320, 325 415 C245 430, 185 380, 180 310 Z"/>
-    <path d="M40 430 C130 390, 215 445, 200 530 C115 545, 50 500, 40 430 Z"/>
-    <path d="M150 610 C240 570, 315 635, 290 725 C205 740, 155 685, 150 610 Z"/>
-    <path d="M60 820 C155 770, 240 835, 220 930 C130 945, 70 895, 60 820 Z"/>
-    <path d="M145 1030 C245 990, 320 1065, 295 1165 C205 1180, 150 1115, 145 1030 Z"/>
-    <!-- 左側垂掛熟成紫色百香果（含果蒂與莫蘭迪深紫果皮） -->
-    <g>
-      <path d="M242 436 L242 454" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="242" cy="490" rx="33" ry="36" fill="#6E3556"/>
-      <path d="M242 454 A33 36 0 0 1 242 526" fill="#562542" stroke="none"/>
-      <ellipse cx="242" cy="490" rx="33" ry="36" fill="none"/>
-      <path d="M231 456 L242 448 L253 456" fill="#2B5B44" stroke-width="3"/>
+  <!-- 穿門過渡畫布：左右＋上緣果園棚架垂掛（約 45% 百香果整果＆剖面＋成串四季豆莢＋捲鬚葉幕，中央淨空展現別有洞天） -->
+
+  <!-- ==================== 上緣棚架主藤與垂葉（Top Canopy） ==================== -->
+  <g stroke="#2C2A29" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 橫向木竹棚架與纏繞主藤 -->
+    <path d="M-40 44 C260 66, 520 26, 860 54 C1010 66, 1140 48, 1240 38" fill="none" stroke="#6E5341" stroke-width="18"/>
+    <path d="M-40 44 C260 66, 520 26, 860 54 C1010 66, 1140 48, 1240 38" fill="none" stroke="#2C2A29" stroke-width="3.6" stroke-dasharray="28 16" stroke-opacity="0.45"/>
+    <path d="M-20 96 C210 150, 420 92, 610 126 C810 162, 1010 96, 1220 132" fill="none" stroke="#2B5B44" stroke-width="13"/>
+    <!-- 細緻手繪捲鬚 -->
+    <path d="M350 118 C362 156, 336 172, 354 196 C370 216, 344 234, 360 250" fill="none" stroke="#2B5B44" stroke-width="4"/>
+    <path d="M845 128 C832 168, 860 184, 840 208 C824 226, 848 242, 834 258" fill="none" stroke="#2B5B44" stroke-width="4"/>
+    <path d="M560 124 C572 152, 550 168, 566 188" fill="none" stroke="#3F6E52" stroke-width="3.8"/>
+
+    <!-- 上緣多層次葉片 -->
+    <g fill="#2B5B44" stroke-width="3.8">
+      <path d="M40 62 C110 12, 210 26, 224 114 C154 148, 76 124, 40 62 Z"/>
+      <path d="M196 92 C266 36, 368 56, 372 146 C298 178, 226 154, 196 92 Z" fill="#3B6B50"/>
+      <path d="M376 78 C450 28, 540 54, 534 138 C462 166, 396 138, 376 78 Z"/>
+      <path d="M590 88 C666 36, 756 54, 756 140 C682 168, 616 144, 590 88 Z" fill="#3B6B50"/>
+      <path d="M776 76 C856 26, 954 50, 952 138 C876 168, 804 142, 776 76 Z"/>
+      <path d="M968 88 C1050 32, 1152 52, 1164 142 C1084 176, 1004 148, 968 88 Z" fill="#3B6B50"/>
+      <!-- 葉脈微線 -->
+      <path d="M220 98 L344 134 M404 94 L508 124 M618 102 L728 128 M804 94 L924 126" fill="none" stroke="#FAF7F2" stroke-opacity="0.28" stroke-width="2.4"/>
     </g>
-    <g>
-      <path d="M176 1126 L176 1144" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="176" cy="1178" rx="31" ry="34" fill="#824566"/>
-      <path d="M176 1144 A31 34 0 0 1 176 1212" fill="#67324F" stroke="none"/>
-      <ellipse cx="176" cy="1178" rx="31" ry="34" fill="none"/>
-      <path d="M166 1146 L176 1138 L186 1146" fill="#2B5B44" stroke-width="3"/>
+
+    <!-- 上緣垂掛四季豆串（左中 & 右中） -->
+    <g transform="translate(432 132)">
+      <path d="M22 -14 L22 10" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <path d="M18 8 C2 58, 0 116, 18 168 C25 186, 37 182, 34 162 C22 114, 24 62, 30 12 Z" fill="#467A59" stroke-width="3.6"/>
+      <path d="M28 10 C42 64, 56 118, 46 174 C44 190, 56 190, 61 172 C72 116, 58 60, 40 8 Z" fill="#5D8F6C" stroke-width="3.6"/>
+      <path d="M26 14 C22 72, 28 128, 30 190 C31 206, 43 206, 44 188 C44 126, 38 70, 36 12 Z" fill="#39684B" stroke-width="3.6"/>
+      <!-- 豆粒微凸光影點 -->
+      <circle cx="35" cy="68" r="3" fill="#FAF7F2" fill-opacity="0.35" stroke="none"/>
+      <circle cx="36" cy="112" r="3" fill="#FAF7F2" fill-opacity="0.35" stroke="none"/>
+      <circle cx="37" cy="156" r="3" fill="#FAF7F2" fill-opacity="0.35" stroke="none"/>
+    </g>
+
+    <g transform="translate(706 134)">
+      <path d="M28 -14 L28 10" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <path d="M24 10 C8 60, 4 114, 16 170 C20 186, 32 184, 31 166 C22 114, 26 62, 36 12 Z" fill="#5D8F6C" stroke-width="3.6"/>
+      <path d="M36 8 C54 58, 66 114, 54 176 C50 192, 62 194, 68 176 C80 112, 66 56, 46 8 Z" fill="#467A59" stroke-width="3.6"/>
+      <path d="M32 12 C34 72, 36 130, 34 192 C34 208, 46 208, 48 190 C50 128, 46 70, 42 12 Z" fill="#39684B" stroke-width="3.6"/>
+      <circle cx="41" cy="72" r="3" fill="#FAF7F2" fill-opacity="0.35" stroke="none"/>
+      <circle cx="42" cy="118" r="3" fill="#FAF7F2" fill-opacity="0.35" stroke="none"/>
+      <circle cx="41" cy="162" r="3" fill="#FAF7F2" fill-opacity="0.35" stroke="none"/>
+    </g>
+
+    <!-- 上緣垂掛熟成紫色百香果（中左 & 中右） -->
+    <g transform="translate(278 164)">
+      <path d="M0 -22 L0 0" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <ellipse cx="0" cy="42" rx="40" ry="44" fill="#6E3556" stroke-width="3.8"/>
+      <path d="M0 -2 A40 44 0 0 1 0 86" fill="#562542" stroke="none"/>
+      <ellipse cx="0" cy="42" rx="40" ry="44" fill="none" stroke-width="3.8"/>
+      <path d="M-14 2 L0 -8 L14 2" fill="#2B5B44" stroke-width="3.2"/>
+    </g>
+    <g transform="translate(918 160)">
+      <path d="M0 -22 L0 0" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <ellipse cx="0" cy="44" rx="42" ry="46" fill="#824566" stroke-width="3.8"/>
+      <path d="M0 -2 A42 46 0 0 1 0 90" fill="#67324F" stroke="none"/>
+      <ellipse cx="0" cy="44" rx="42" ry="46" fill="none" stroke-width="3.8"/>
+      <path d="M-14 2 L0 -8 L14 2" fill="#2B5B44" stroke-width="3.2"/>
+    </g>
+    <!-- 上緣正中小巧剖開金黃百香果切面（點睛亮點，不擋中央） -->
+    <g transform="translate(598 176)">
+      <path d="M0 -38 L0 -26" fill="none" stroke="#2C2A29" stroke-width="3.6"/>
+      <circle cx="0" cy="0" r="34" fill="#6E3556" stroke-width="3.6"/>
+      <circle cx="0" cy="0" r="27" fill="#FAF7F2" stroke="none"/>
+      <circle cx="0" cy="0" r="21.5" fill="#D4A143" stroke="#2C2A29" stroke-width="2"/>
+      <ellipse cx="-8" cy="-7" rx="3" ry="2" transform="rotate(-24 -8 -7)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="7" cy="-8" rx="3" ry="2" transform="rotate(20 7 -8)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="-10" cy="6" rx="3" ry="2" transform="rotate(16 -10 6)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="2" cy="1" rx="3" ry="2" transform="rotate(-10 2 1)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="9" cy="8" rx="3" ry="2" transform="rotate(-26 9 8)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="-2" cy="11" rx="2.8" ry="1.9" fill="#2C2A29" stroke="none"/>
     </g>
   </g>
 
-  <!-- 右側百香果藤蔓與垂葉 -->
-  <g fill="#2B5B44" stroke="#2C2A29" stroke-width="4" stroke-linejoin="round">
-    <path d="M1220 220 C1080 250, 970 320, 895 420" fill="none" stroke="#2B5B44" stroke-width="14" stroke-linecap="round"/>
-    <path d="M1220 620 C1085 645, 980 705, 910 800" fill="none" stroke="#2B5B44" stroke-width="12" stroke-linecap="round"/>
-    <path d="M1220 1040 C1070 1015, 960 1085, 895 1185" fill="none" stroke="#2B5B44" stroke-width="14" stroke-linecap="round"/>
-    <!-- 右側大葉片 -->
-    <path d="M1110 250 C1050 160, 940 170, 920 270 C990 310, 1070 300, 1110 250 Z"/>
-    <path d="M1020 350 C930 300, 845 360, 875 455 C955 470, 1015 420, 1020 350 Z"/>
-    <path d="M1160 480 C1070 440, 985 495, 1000 580 C1085 595, 1150 550, 1160 480 Z"/>
-    <path d="M1050 670 C960 630, 885 695, 910 785 C995 800, 1045 745, 1050 670 Z"/>
-    <path d="M1140 880 C1045 830, 960 895, 980 990 C1070 1005, 1130 955, 1140 880 Z"/>
-    <path d="M1055 1090 C955 1050, 880 1125, 905 1225 C995 1240, 1050 1175, 1055 1090 Z"/>
-    <!-- 右側垂掛熟成紫色百香果（含果蒂與莫蘭迪深紫果皮） -->
-    <g>
-      <path d="M956 490 L956 508" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="956" cy="544" rx="33" ry="36" fill="#6E3556"/>
-      <path d="M956 508 A33 36 0 0 1 956 580" fill="#562542" stroke="none"/>
-      <ellipse cx="956" cy="544" rx="33" ry="36" fill="none"/>
-      <path d="M945 510 L956 502 L967 510" fill="#2B5B44" stroke-width="3"/>
+  <!-- ==================== 左側棚架垂掛（百香果整果＆剖面＋大串四季豆莢＋葉幕） ==================== -->
+  <g stroke="#2C2A29" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 左側主藤蔓 -->
+    <path d="M-24 220 C130 250, 260 330, 365 445" fill="none" stroke="#2B5B44" stroke-width="15"/>
+    <path d="M-24 620 C140 650, 255 725, 345 835" fill="none" stroke="#2B5B44" stroke-width="14"/>
+    <path d="M-24 1040 C145 1015, 270 1095, 360 1215" fill="none" stroke="#2B5B44" stroke-width="15"/>
+    <path d="M-24 1410 C120 1370, 235 1425, 330 1525" fill="none" stroke="#2B5B44" stroke-width="13"/>
+    <!-- 左側捲鬚 -->
+    <path d="M320 420 C354 446, 332 478, 364 498 C382 510, 362 534, 378 548" fill="none" stroke="#3B6B50" stroke-width="4"/>
+    <path d="M312 812 C348 836, 326 868, 354 888" fill="none" stroke="#3B6B50" stroke-width="4"/>
+    <path d="M324 1190 C362 1212, 340 1244, 370 1266" fill="none" stroke="#3B6B50" stroke-width="4"/>
+
+    <!-- 左側豐沛葉片層 -->
+    <g fill="#2B5B44" stroke-width="3.8">
+      <path d="M-10 220 C95 150, 220 175, 240 280 C155 320, 45 300, -10 220 Z"/>
+      <path d="M135 285 C245 230, 365 290, 350 402 C255 430, 165 378, 135 285 Z" fill="#3B6B50"/>
+      <path d="M-8 440 C105 385, 225 445, 212 552 C110 578, 20 528, -8 440 Z"/>
+      <path d="M150 585 C260 540, 365 615, 342 722 C242 748, 168 684, 150 585 Z" fill="#3B6B50"/>
+      <path d="M-12 785 C105 735, 225 805, 206 922 C102 948, 18 888, -12 785 Z"/>
+      <path d="M132 965 C255 918, 372 995, 348 1118 C242 1142, 154 1068, 132 965 Z" fill="#3B6B50"/>
+      <path d="M-10 1180 C110 1135, 232 1210, 212 1328 C108 1352, 22 1288, -10 1180 Z"/>
+      <path d="M126 1355 C242 1310, 355 1388, 328 1505 C224 1528, 145 1455, 126 1355 Z" fill="#3B6B50"/>
+      <path d="M30 245 L190 278 M172 325 L318 378 M185 628 L315 692 M170 1010 L318 1085" fill="none" stroke="#FAF7F2" stroke-opacity="0.24" stroke-width="2.6"/>
     </g>
-    <g>
-      <path d="M1028 1180 L1028 1198" fill="none" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="1028" cy="1232" rx="31" ry="34" fill="#824566"/>
-      <path d="M1028 1198 A31 34 0 0 1 1028 1266" fill="#67324F" stroke="none"/>
-      <ellipse cx="1028" cy="1232" rx="31" ry="34" fill="none"/>
-      <path d="M1018 1200 L1028 1192 L1038 1200" fill="#2B5B44" stroke-width="3"/>
+
+    <!-- 左側上段：大顆熟成紫紅百香果＋剖面金黃切面雙果組合 -->
+    <g transform="translate(268 478)">
+      <path d="M0 -34 L0 -6" fill="none" stroke="#2C2A29" stroke-width="4.2"/>
+      <ellipse cx="0" cy="40" rx="44" ry="48" fill="#6E3556" stroke-width="4"/>
+      <path d="M0 -8 A44 48 0 0 1 0 88" fill="#562542" stroke="none"/>
+      <ellipse cx="0" cy="40" rx="44" ry="48" fill="none" stroke-width="4"/>
+      <path d="M-15 -2 L0 -12 L15 -2" fill="#2B5B44" stroke-width="3.2"/>
+    </g>
+    <g transform="translate(178 548)">
+      <circle cx="0" cy="0" r="46" fill="#824566" stroke-width="4"/>
+      <circle cx="0" cy="0" r="37" fill="#FAF7F2" stroke="none"/>
+      <circle cx="0" cy="0" r="29.5" fill="#D4A143" stroke="#2C2A29" stroke-width="2.4"/>
+      <ellipse cx="-11" cy="-9" rx="3.8" ry="2.5" transform="rotate(-24 -11 -9)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="9" cy="-11" rx="3.8" ry="2.5" transform="rotate(22 9 -11)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="-14" cy="7" rx="3.8" ry="2.5" transform="rotate(14 -14 7)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="1" cy="0" rx="3.8" ry="2.5" transform="rotate(-12 1 0)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="13" cy="6" rx="3.8" ry="2.5" transform="rotate(-28 13 6)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="-2" cy="14" rx="3.6" ry="2.4" fill="#2C2A29" stroke="none"/>
+    </g>
+
+    <!-- 左側中段：大串翠綠鮮採四季豆莢（4 支錯落垂掛） -->
+    <g transform="translate(226 734)">
+      <path d="M36 -20 L36 10" fill="none" stroke="#2C2A29" stroke-width="4.4"/>
+      <path d="M24 8 C-2 72, -6 144, 18 214 C25 234, 41 230, 38 208 C22 142, 26 78, 38 12 Z" fill="#467A59" stroke-width="3.8"/>
+      <path d="M40 8 C66 70, 82 140, 68 216 C64 236, 80 238, 86 216 C100 138, 84 68, 52 8 Z" fill="#5D8F6C" stroke-width="3.8"/>
+      <path d="M32 10 C22 86, 30 160, 36 242 C38 262, 54 262, 56 240 C54 158, 46 84, 46 10 Z" fill="#39684B" stroke-width="3.8"/>
+      <path d="M38 12 C48 80, 58 148, 50 226 C48 242, 62 244, 66 226 C74 148, 64 78, 48 12 Z" fill="#4F8260" stroke-width="3.8"/>
+      <circle cx="44" cy="82" r="3.4" fill="#FAF7F2" fill-opacity="0.34" stroke="none"/>
+      <circle cx="46" cy="136" r="3.4" fill="#FAF7F2" fill-opacity="0.34" stroke="none"/>
+      <circle cx="47" cy="190" r="3.4" fill="#FAF7F2" fill-opacity="0.34" stroke="none"/>
+    </g>
+
+    <!-- 左側下段：百香果雙果＋手繪小百香果花＋垂豆莢 -->
+    <g transform="translate(252 1168)">
+      <path d="M0 -30 L0 -4" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <ellipse cx="0" cy="40" rx="42" ry="46" fill="#824566" stroke-width="4"/>
+      <path d="M0 -6 A42 46 0 0 1 0 86" fill="#67324F" stroke="none"/>
+      <ellipse cx="0" cy="40" rx="42" ry="46" fill="none" stroke-width="4"/>
+      <path d="M-14 -1 L0 -10 L14 -1" fill="#2B5B44" stroke-width="3.2"/>
+    </g>
+    <!-- 左下四季豆雙莢 -->
+    <g transform="translate(78 1265)">
+      <path d="M24 -16 L24 8" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <path d="M18 8 C2 64, 4 128, 22 192 C28 210, 42 206, 38 186 C24 126, 24 68, 32 10 Z" fill="#5D8F6C" stroke-width="3.6"/>
+      <path d="M30 10 C48 68, 56 130, 44 198 C40 216, 54 218, 60 198 C72 128, 62 64, 42 8 Z" fill="#3F6E52" stroke-width="3.6"/>
+    </g>
+    <!-- 手繪復古百香果小花（左中點綴） -->
+    <g transform="translate(106 942)">
+      <circle cx="0" cy="0" r="24" fill="#FAF7F2" stroke-width="3"/>
+      <circle cx="0" cy="0" r="15" fill="none" stroke="#6E3556" stroke-width="3.4" stroke-dasharray="4 4"/>
+      <circle cx="0" cy="0" r="7" fill="#D4A143" stroke="#2C2A29" stroke-width="2.4"/>
+    </g>
+  </g>
+
+  <!-- ==================== 右側棚架垂掛（百香果整果＆剖面＋大串四季豆莢＋葉幕） ==================== -->
+  <g stroke="#2C2A29" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 右側主藤蔓 -->
+    <path d="M1224 240 C1070 272, 940 350, 835 468" fill="none" stroke="#2B5B44" stroke-width="15"/>
+    <path d="M1224 660 C1065 690, 948 765, 855 878" fill="none" stroke="#2B5B44" stroke-width="14"/>
+    <path d="M1224 1080 C1058 1052, 932 1132, 842 1252" fill="none" stroke="#2B5B44" stroke-width="15"/>
+    <path d="M1224 1430 C1082 1392, 965 1448, 870 1545" fill="none" stroke="#2B5B44" stroke-width="13"/>
+    <!-- 右側捲鬚 -->
+    <path d="M882 444 C848 470, 870 502, 838 522 C820 534, 840 558, 824 572" fill="none" stroke="#3B6B50" stroke-width="4"/>
+    <path d="M892 852 C856 878, 876 908, 846 930" fill="none" stroke="#3B6B50" stroke-width="4"/>
+    <path d="M876 1228 C838 1250, 862 1284, 832 1306" fill="none" stroke="#3B6B50" stroke-width="4"/>
+
+    <!-- 右側豐沛葉片層 -->
+    <g fill="#2B5B44" stroke-width="3.8">
+      <path d="M1210 240 C1105 170, 980 195, 960 300 C1045 340, 1155 320, 1210 240 Z"/>
+      <path d="M1065 305 C955 250, 835 310, 850 422 C945 450, 1035 398, 1065 305 Z" fill="#3B6B50"/>
+      <path d="M1208 465 C1095 410, 975 470, 988 578 C1090 604, 1180 554, 1208 465 Z"/>
+      <path d="M1050 615 C940 570, 835 645, 858 752 C958 778, 1032 714, 1050 615 Z" fill="#3B6B50"/>
+      <path d="M1212 815 C1095 765, 975 835, 994 952 C1098 978, 1182 918, 1212 815 Z"/>
+      <path d="M1068 995 C945 948, 828 1025, 852 1148 C958 1172, 1046 1098, 1068 995 Z" fill="#3B6B50"/>
+      <path d="M1210 1205 C1090 1160, 968 1235, 988 1352 C1092 1376, 1178 1312, 1210 1205 Z"/>
+      <path d="M1074 1375 C958 1330, 845 1408, 872 1525 C976 1548, 1055 1475, 1074 1375 Z" fill="#3B6B50"/>
+      <path d="M1170 265 L1010 298 M1028 345 L882 398 M1015 658 L885 722 M1030 1040 L882 1115" fill="none" stroke="#FAF7F2" stroke-opacity="0.24" stroke-width="2.6"/>
+    </g>
+
+    <!-- 右側上段：大串翠綠四季豆莢（與左側百香果形成平衡對話） -->
+    <g transform="translate(888 456)">
+      <path d="M38 -20 L38 10" fill="none" stroke="#2C2A29" stroke-width="4.4"/>
+      <path d="M26 8 C2 70, -4 140, 14 210 C20 230, 36 226, 35 204 C22 138, 28 76, 40 12 Z" fill="#5D8F6C" stroke-width="3.8"/>
+      <path d="M42 8 C66 68, 82 136, 70 212 C66 232, 82 234, 88 212 C100 134, 84 66, 54 8 Z" fill="#467A59" stroke-width="3.8"/>
+      <path d="M36 10 C32 84, 38 156, 38 238 C38 258, 54 258, 56 236 C56 156, 50 82, 48 10 Z" fill="#39684B" stroke-width="3.8"/>
+      <circle cx="46" cy="80" r="3.4" fill="#FAF7F2" fill-opacity="0.34" stroke="none"/>
+      <circle cx="47" cy="134" r="3.4" fill="#FAF7F2" fill-opacity="0.34" stroke="none"/>
+      <circle cx="46" cy="186" r="3.4" fill="#FAF7F2" fill-opacity="0.34" stroke="none"/>
+    </g>
+
+    <!-- 右側中段：熟成紫紅百香果＋剖面金黃切面雙果組合 -->
+    <g transform="translate(944 824)">
+      <path d="M0 -34 L0 -6" fill="none" stroke="#2C2A29" stroke-width="4.2"/>
+      <ellipse cx="0" cy="40" rx="44" ry="48" fill="#6E3556" stroke-width="4"/>
+      <path d="M0 -8 A44 48 0 0 1 0 88" fill="#562542" stroke="none"/>
+      <ellipse cx="0" cy="40" rx="44" ry="48" fill="none" stroke-width="4"/>
+      <path d="M-15 -2 L0 -12 L15 -2" fill="#2B5B44" stroke-width="3.2"/>
+    </g>
+    <g transform="translate(1038 900)">
+      <circle cx="0" cy="0" r="46" fill="#824566" stroke-width="4"/>
+      <circle cx="0" cy="0" r="37" fill="#FAF7F2" stroke="none"/>
+      <circle cx="0" cy="0" r="29.5" fill="#D4A143" stroke="#2C2A29" stroke-width="2.4"/>
+      <ellipse cx="-10" cy="-10" rx="3.8" ry="2.5" transform="rotate(-22 -10 -10)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="10" cy="-9" rx="3.8" ry="2.5" transform="rotate(24 10 -9)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="-13" cy="8" rx="3.8" ry="2.5" transform="rotate(18 -13 8)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="0" cy="2" rx="3.8" ry="2.5" transform="rotate(-10 0 2)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="12" cy="8" rx="3.8" ry="2.5" transform="rotate(-24 12 8)" fill="#2C2A29" stroke="none"/>
+      <ellipse cx="-2" cy="14" rx="3.6" ry="2.4" fill="#2C2A29" stroke="none"/>
+    </g>
+
+    <!-- 右側下段：百香果＋成串四季豆莢＋手繪小花 -->
+    <g transform="translate(952 1216)">
+      <path d="M0 -30 L0 -4" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <ellipse cx="0" cy="40" rx="42" ry="46" fill="#824566" stroke-width="4"/>
+      <path d="M0 -6 A42 46 0 0 1 0 86" fill="#67324F" stroke="none"/>
+      <ellipse cx="0" cy="40" rx="42" ry="46" fill="none" stroke-width="4"/>
+      <path d="M-14 -1 L0 -10 L14 -1" fill="#2B5B44" stroke-width="3.2"/>
+    </g>
+    <g transform="translate(1058 1280)">
+      <path d="M24 -16 L24 8" fill="none" stroke="#2C2A29" stroke-width="4"/>
+      <path d="M18 8 C2 64, 4 128, 22 192 C28 210, 42 206, 38 186 C24 126, 24 68, 32 10 Z" fill="#5D8F6C" stroke-width="3.6"/>
+      <path d="M30 10 C48 68, 56 130, 44 198 C40 216, 54 218, 60 198 C72 128, 62 64, 42 8 Z" fill="#3F6E52" stroke-width="3.6"/>
+    </g>
+    <g transform="translate(1098 632)">
+      <circle cx="0" cy="0" r="24" fill="#FAF7F2" stroke-width="3"/>
+      <circle cx="0" cy="0" r="15" fill="none" stroke="#6E3556" stroke-width="3.4" stroke-dasharray="4 4"/>
+      <circle cx="0" cy="0" r="7" fill="#D4A143" stroke="#2C2A29" stroke-width="2.4"/>
     </g>
   </g>
 </svg>

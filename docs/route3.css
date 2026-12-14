@@ -3221,3 +3221,311 @@ body.mode-customer .modal-card .btn-sm {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   產品頁 10 項復古農產手帳工藝升級層（A2-A10）
+   - 僅作用於顧客端果園目錄頁，零毛玻璃、零 SVG Filter、375px 無水平溢位
+   ========================================================================== */
+
+/* A7. 果園頁底圖：磨石子底色上疊加極淡手繪百香果藤蔓與四季豆線稿浮水印 */
+body.mode-customer .orchard-scroll-body {
+  background-image: url("./assets/r3/orchard-watermark-tile.svg?v=20261214r9");
+  background-size: 280px 280px;
+  background-repeat: repeat;
+  background-position: top center;
+}
+
+/* A6. 頂部精簡 3 枚手繪小農標章橫帶（無按鈕外框與陰影，防誤認為按鈕） */
+body.mode-customer .orchard-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  margin-bottom: -4px;
+  background-color: rgba(250, 247, 242, 0.72);
+  border-top: 1px dashed rgba(43, 91, 68, 0.4);
+  border-bottom: 1px dashed rgba(43, 91, 68, 0.4);
+  color: var(--window-green);
+  user-select: none;
+}
+
+body.mode-customer .orchard-trust-strip .trust-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+body.mode-customer .orchard-trust-strip .trust-sep {
+  color: var(--tile-ochre);
+  font-weight: 900;
+  opacity: 0.72;
+}
+
+@media (max-width: 374px) {
+  body.mode-customer .orchard-trust-strip {
+    gap: 4px 6px;
+    padding: 5px 6px;
+  }
+  body.mode-customer .orchard-trust-strip .trust-mark {
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* A2. 以手撕復古紙膠帶角標取代右上角突兀花磚（奇數牛皮紙／偶數復古格紋） */
+body.mode-customer .cert-washi-corner {
+  position: absolute;
+  top: 10px;
+  right: 4px;
+  width: 56px;
+  height: 16px;
+  transform: rotate(24deg);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.88;
+  border-top: 1px solid rgba(44, 42, 41, 0.28);
+  border-bottom: 1px solid rgba(44, 42, 41, 0.28);
+  clip-path: polygon(
+    2% 0%, 98% 0%, 100% 18%, 96% 36%, 100% 54%, 96% 74%, 100% 92%, 97% 100%,
+    3% 100%, 0% 84%, 4% 66%, 0% 48%, 4% 28%, 0% 12%
+  );
+}
+
+body.mode-customer .cert-washi-corner.is-kraft {
+  background-color: rgba(212, 161, 67, 0.56);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(166, 110, 56, 0.14) 0px,
+    rgba(166, 110, 56, 0.14) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+body.mode-customer .cert-washi-corner.is-gingham {
+  background-color: rgba(244, 239, 230, 0.86);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(43, 91, 68, 0.24) 0px,
+      rgba(43, 91, 68, 0.24) 5px,
+      transparent 5px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(194, 107, 59, 0.16) 0px,
+      rgba(194, 107, 59, 0.16) 5px,
+      transparent 5px,
+      transparent 10px
+    );
+}
+
+body.mode-customer .product-info-col {
+  padding-right: 18px;
+}
+
+/* A4 & A5. 拍立得白相紙＋雙層牛皮紙墊底陰影＋頂部斜貼紙膠帶＋右下角農作小貼紙 */
+body.mode-customer .product-photo-frame {
+  width: 114px;
+  background-color: #FFFDF8;
+  border: 2px solid var(--ink-black);
+  padding: 5px 5px 12px;
+  box-shadow: 3px 3px 0 #DFD1B8, 5px 5px 0 var(--ink-black);
+  transform: rotate(-1.6deg);
+  overflow: visible;
+  margin-top: 4px;
+}
+
+body.mode-customer .product-cert-card:nth-of-type(even) .product-photo-frame {
+  transform: rotate(1.1deg);
+}
+
+@media (max-width: 360px) {
+  body.mode-customer .product-photo-frame {
+    width: 100px;
+  }
+}
+
+@media (min-width: 560px) {
+  body.mode-customer .product-photo-frame {
+    width: 136px;
+  }
+}
+
+body.mode-customer .photo-washi-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 44px;
+  height: 12px;
+  transform: translateX(-50%) rotate(-4deg);
+  background-color: rgba(212, 161, 67, 0.58);
+  border-top: 1px solid rgba(44, 42, 41, 0.22);
+  border-bottom: 1px solid rgba(44, 42, 41, 0.22);
+  pointer-events: none;
+  z-index: 3;
+  clip-path: polygon(
+    3% 0%, 97% 0%, 100% 25%, 96% 50%, 100% 75%, 96% 100%,
+    4% 100%, 0% 75%, 4% 50%, 0% 25%
+  );
+}
+
+body.mode-customer .product-cert-card:nth-of-type(even) .photo-washi-tape {
+  transform: translateX(-50%) rotate(3.5deg);
+  background-color: rgba(43, 91, 68, 0.28);
+}
+
+body.mode-customer .product-photo-caption {
+  margin-top: 5px;
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--window-green);
+  letter-spacing: 0.08em;
+}
+
+body.mode-customer .photo-crop-sticker {
+  position: absolute;
+  bottom: -7px;
+  right: -7px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--ink-black);
+  box-shadow: 1.5px 1.5px 0 var(--ink-black);
+  font-family: var(--font-serif);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 9px 4px 10px 5px / 5px 8px 4px 9px;
+}
+
+body.mode-customer .photo-crop-sticker.is-passion {
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+}
+
+body.mode-customer .photo-crop-sticker.is-bean {
+  background-color: var(--window-green);
+  color: var(--bg-paper-warm);
+  text-shadow: none;
+}
+
+/* A8. 價格與庫存：手寫打孔吊牌價籤＋雙框傾斜橡皮庫存章 */
+body.mode-customer .stamp-price-tag {
+  position: relative;
+  padding: 4px 12px 4px 23px;
+  background-color: var(--mustard-yellow);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  border-radius: 4px 12px 10px 4px / 4px 10px 12px 4px;
+  box-shadow: 2.5px 2.5px 0 var(--ink-black);
+  margin-top: 3px;
+}
+
+body.mode-customer .stamp-price-tag::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--bg-paper-warm);
+  border: 1.5px solid var(--ink-black);
+  pointer-events: none;
+}
+
+body.mode-customer .stamp-price-tag.is-compact {
+  padding: 2px 9px 2px 19px;
+  box-shadow: 2px 2px 0 var(--ink-black);
+}
+
+body.mode-customer .stamp-price-tag.is-compact::before {
+  left: 6px;
+  width: 6px;
+  height: 6px;
+}
+
+body.mode-customer .status-rubber-stamp {
+  outline: 1px solid currentColor;
+  outline-offset: -3px;
+  padding: 3px 9px;
+}
+
+/* A9. 限量蔬果區：手寫原木菜牌＋頂角木釘＋斜貼「今早順手採」標籤 */
+body.mode-customer .limited-wood-board {
+  --notch-bg: #F3E5CA;
+  --notch-stroke: #8A5A2B;
+  --notch-inner: rgba(138, 90, 43, 0.56);
+  padding-top: 24px;
+}
+
+body.mode-customer .wood-nail {
+  position: absolute;
+  top: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #7D5535;
+  border: 1.5px solid var(--ink-black);
+  box-shadow: inset -1.5px -1.5px 0 rgba(44, 42, 41, 0.35), inset 1.5px 1.5px 0 rgba(250, 247, 242, 0.5);
+  pointer-events: none;
+  z-index: 3;
+}
+
+body.mode-customer .wood-nail.is-left {
+  left: 20px;
+}
+
+body.mode-customer .wood-nail.is-right {
+  right: 20px;
+}
+
+body.mode-customer .limited-kicker-tag {
+  transform: rotate(-3deg);
+  box-shadow: 2px 2px 0 var(--ink-black);
+  border-radius: 9px 4px 10px 5px / 4px 8px 4px 9px;
+}
+
+body.mode-customer .limited-item-row {
+  background-color: #FFFDF8;
+  border-radius: 8px 4px 9px 5px / 4px 8px 5px 7px;
+}
+
+/* A10. 訂購表單傳票：老式帳本活頁打孔撕邊 */
+body.mode-customer .order-ledger-card {
+  padding-top: 14px;
+}
+
+body.mode-customer .ledger-perforation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 10px 10px;
+  margin-bottom: -4px;
+  border-bottom: 1.5px dashed rgba(166, 110, 56, 0.62);
+}
+
+body.mode-customer .ledger-perforation span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--terrazzo-base);
+  border: 1.5px solid var(--ink-black);
+  box-shadow: inset 1px 1px 0 rgba(44, 42, 41, 0.25);
+  flex-shrink: 0;
+}
+
