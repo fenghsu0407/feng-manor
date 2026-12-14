@@ -862,7 +862,7 @@
 
     r3Scene = R3_SCENES.ENTERING_ORCHARD;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 260 : 2500;
+    const dur = r3ReducedMotionQuery.matches ? 260 : 1300;
     await r3WaitAnimation(orchardEl, dur);
 
     orchardEl?.classList.remove('is-prewarming');
@@ -882,7 +882,7 @@
 
     r3Scene = R3_SCENES.RETURNING_STOREFRONT;
     r3SyncDockAndSceneDOM(true);
-    const dur = r3ReducedMotionQuery.matches ? 260 : 1350;
+    const dur = r3ReducedMotionQuery.matches ? 260 : 1000;
     await r3WaitAnimation(storefrontEl, dur);
 
     storefrontEl?.classList.remove('is-prewarming');

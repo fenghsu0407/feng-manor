@@ -49,9 +49,9 @@
   /* 底部印章導覽列預留安全高度（精簡不搶版面） */
   --dock-height: 56px;
 
-  /* 動效時長（2.5 秒絲滑一鏡到底穿門棚架鑑賞節奏） */
-  --dur-dolly-in: 2500ms;
-  --dur-dolly-out: 1350ms;
+  /* 動效時長（進果園 1300ms・回店面 1000ms 絲滑穿門棚架節奏） */
+  --dur-dolly-in: 1300ms;
+  --dur-dolly-out: 1000ms;
   --dur-reduced: 260ms;
   --ease-dolly-in: cubic-bezier(0.25, 0.08, 0.25, 1);
   --ease-dolly-out: cubic-bezier(0.25, 0.08, 0.25, 1);
@@ -2114,7 +2114,7 @@ body[data-scene="ORCHARD"] .farmer-body-sway {
   animation-play-state: paused;
 }
 
-/* ==================== Dolly-in：穿門進果園（2500ms・絲滑長鏡頭穿越百香果四季豆棚架） ==================== */
+/* ==================== Dolly-in：穿門進果園（1300ms・絲滑長鏡頭穿越百香果四季豆棚架） ==================== */
 body[data-scene="ENTERING_ORCHARD"] .foreground-frame {
   animation: dollyInIronFrame var(--dur-dolly-in) linear forwards;
 }
@@ -2177,7 +2177,7 @@ body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   }
 }
 
-/* 百香果＋四季豆棚架緩緩推進穿行（~1.2 秒黃金鑑賞視窗，持續滑順前移不呆停） */
+/* 百香果＋四季豆棚架緩緩推進穿行（持續滑順前移不呆停） */
 @keyframes dollyInLeaves {
   0% {
     transform: scale(0.86) translate3d(0, -8px, 0);
@@ -2237,7 +2237,7 @@ body[data-scene="ENTERING_ORCHARD"] .scene-orchard {
   }
 }
 
-/* ==================== Dolly-out：回店面（1350ms・優雅穿越棚架回到門口） ==================== */
+/* ==================== Dolly-out：回店面（1000ms・優雅穿越棚架回到門口） ==================== */
 body[data-scene="RETURNING_STOREFRONT"] .scene-orchard {
   pointer-events: none;
   animation: dollyOutOrchard var(--dur-dolly-out) linear forwards;
