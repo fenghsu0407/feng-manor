@@ -4,6 +4,22 @@
    嚴禁高飽和螢光色、現代毛玻璃、塑膠光澤與大範圍柔和擴散陰影
    ========================================================================== */
 
+@font-face {
+  font-family: "FengManorSign";
+  src: url("./assets/fonts/FengManorSign-web.woff2?v=20261218r14") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FengManorPop";
+  src: url("./assets/fonts/FengManorPop-web.woff2?v=20261218r14") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* 60% 低飽和手作紙感底蘊 */
   --bg-paper: #F4EFE6;          /* 暖宣紙底色 */
@@ -21,8 +37,9 @@
   --mustard-yellow: #D4A143;    /* 郵票價籤／限量暖麥金黃 */
   --accent-tint: rgba(194, 107, 59, 0.11);
 
-  /* 字體家族（招牌與商品焦點採復古楷書看板體；內文思源宋體；數字金額正黑體） */
-  --font-signboard: "LXGW WenKai TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif;
+  /* 字體家族（方案 C 雙軌黃金組：招牌採衍生復古油漆體；產品名採衍生厚圓手繪 POP 體；內文思源宋體；數字金額正黑體） */
+  --font-signboard: "FengManorSign", "WDXL Lubrifont TC", "Noto Serif TC", serif;
+  --font-product: "FengManorPop", "Potta One", "Mochiy Pop One", "Noto Serif TC", serif;
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --signboard-frame: #4E6D7C;   /* 老派台式招牌框青灰藍 */
@@ -216,7 +233,8 @@ body.mode-customer .signboard-side-col {
   text-orientation: upright;
   font-family: var(--font-signboard);
   font-size: clamp(0.76rem, 2.4vw, 0.94rem);
-  font-weight: 700;
+  font-weight: 400;
+  font-synthesis-weight: none;
   line-height: 1.05;
   letter-spacing: 0.14em;
   color: var(--window-green);
@@ -232,14 +250,36 @@ body.mode-customer .hero-poster-title {
   padding: 0 2px;
   font-family: var(--font-signboard);
   font-size: clamp(2.15rem, 8.8vw, 3.45rem);
-  font-weight: 700;
+  font-weight: 400;
+  font-synthesis-weight: none;
   line-height: 1.08;
   letter-spacing: 0.12em;
   padding-left: calc(2px + 0.12em);
   color: var(--retro-red);
-  -webkit-text-stroke: 0.5px var(--retro-red);
+  -webkit-text-stroke: 0;
   text-shadow: 1.5px 1.5px 0 rgba(250, 247, 242, 0.96), 3px 3px 0 rgba(44, 42, 41, 0.22);
   white-space: nowrap;
+}
+
+body.mode-customer .hero-poster-title .poster-char {
+  display: inline-block;
+  transform-origin: 50% 60%;
+}
+
+body.mode-customer .hero-poster-title .poster-char.c1 {
+  transform: translate3d(0, -1.5px, 0) rotate(-1.6deg);
+}
+
+body.mode-customer .hero-poster-title .poster-char.c2 {
+  transform: translate3d(0, 2px, 0) rotate(1.4deg) scale(0.92);
+}
+
+body.mode-customer .hero-poster-title .poster-char.c3 {
+  transform: translate3d(0, -1px, 0) rotate(-1.1deg);
+}
+
+body.mode-customer .hero-poster-title .poster-char.c4 {
+  transform: translate3d(0, 1.5px, 0) rotate(1.5deg);
 }
 
 body.mode-customer .hero-sub-ribbon {
@@ -266,9 +306,10 @@ body.mode-customer .hero-sub-badge {
   color: var(--ink-black);
   border: 2px solid var(--ink-black);
   box-shadow: var(--hard-shadow-sm);
-  font-family: var(--font-serif);
+  font-family: var(--font-product);
   font-size: clamp(0.76rem, 2.3vw, 0.84rem);
-  font-weight: 900;
+  font-weight: 400;
+  font-synthesis-weight: none;
   letter-spacing: 0.08em;
   text-shadow: none;
   white-space: nowrap;
@@ -582,10 +623,11 @@ body.mode-customer .orchard-shop-name {
   align-items: center;
   gap: 5px;
   font-family: var(--font-signboard);
-  font-size: 1.22rem;
-  font-weight: 700;
+  font-size: 1.24rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
   color: var(--retro-red);
-  -webkit-text-stroke: 0.32px var(--retro-red);
+  -webkit-text-stroke: 0;
   letter-spacing: 0.1em;
   line-height: 1.15;
 }
@@ -1252,11 +1294,12 @@ body.mode-customer .limited-board-title {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-family: var(--font-signboard);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--font-product);
+  font-size: 1.06rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
   color: var(--ink-black);
-  -webkit-text-stroke: 0.25px var(--ink-black);
+  -webkit-text-stroke: 0;
   letter-spacing: 0.06em;
 }
 
@@ -1298,11 +1341,12 @@ body.mode-customer .limited-item-name {
 }
 
 body.mode-customer .limited-item-name > span:first-child {
-  font-family: var(--font-signboard);
-  font-size: 1.06rem;
-  font-weight: 700;
+  font-family: var(--font-product);
+  font-size: 1.02rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
   letter-spacing: 0.04em;
-  -webkit-text-stroke: 0.24px var(--ink-black);
+  -webkit-text-stroke: 0;
 }
 
 body.mode-customer .limited-item-desc {
@@ -1465,13 +1509,14 @@ body.mode-customer .status-rubber-stamp.is-soldout {
 
 body.mode-customer .product-name {
   margin: 0;
-  font-family: var(--font-signboard);
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-family: var(--font-product);
+  font-size: 1.14rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
   color: var(--ink-black);
-  -webkit-text-stroke: 0.28px var(--ink-black);
-  letter-spacing: 0.04em;
-  line-height: 1.32;
+  -webkit-text-stroke: 0;
+  letter-spacing: 0.03em;
+  line-height: 1.38;
 }
 
 body.mode-customer .product-tagline {
@@ -1705,11 +1750,12 @@ body.mode-customer .ledger-head {
 
 body.mode-customer .ledger-head h2 {
   margin: 0;
-  font-family: var(--font-signboard);
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-family: var(--font-product);
+  font-size: 1.14rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
   color: var(--retro-red);
-  -webkit-text-stroke: 0.28px var(--retro-red);
+  -webkit-text-stroke: 0;
   letter-spacing: 0.08em;
 }
 
