@@ -31,13 +31,14 @@
   let customerFormServerError = '';
   let dadTodayDraft = {};
   let dadPriceDraft = {};
+  let dadPriceInputText = {};
   let orderTrackingDraft = {};
   let dadTab = 'harvest';          // 'harvest' | 'orders' | 'settings'
   let dadOrderSubTab = 'pending';  // 'pending' | 'shipped'
   let dadConfirmDeduct = null;     // { productId, mode: 'one' | 'zero' }
   let showHarvestHistory = false;
   let showLimitedAddPanel = false;
-  let dadLimitedDraft = { name: '', qty: 3, unit: '把', price: 80 };
+  let dadLimitedDraft = { name: '', qty: 3, unit: '把', price: 80, priceText: '80' };
   let dadConfirmArchive = null;    // productId
   let catStripScrollLeft = 0;
 
@@ -750,6 +751,59 @@
     return Number((data && data.dailyHarvest && data.dailyHarvest[today] && data.dailyHarvest[today][pid]) || 0);
   }
 
+  function normalizeDigits(raw) {
+    return String(raw ?? '')
+      .replace(/[\uFF10-\uFF19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFF10 + 48))
+      .replace(/[^\d]/g, '');
+  }
+
+  function getDadPriceState(p) {
+    const rawText = dadPriceInputText[p.id] !== undefined
+      ? String(dadPriceInputText[p.id])
+      : String(dadPriceDraft[p.id] ?? p.price);
+    if (rawText === '') {
+      return {
+        rawText,
+        num: NaN,
+        isValid: false,
+        errorMsg: '請輸入價格（不可空白）',
+        isChanged: true,
+        diff: 0,
+        warnMsg: ''
+      };
+    }
+    const num = Number(rawText);
+    if (!Number.isInteger(num) || num <= 0) {
+      return {
+        rawText,
+        num,
+        isValid: false,
+        errorMsg: '價格須為大於 0 的整數',
+        isChanged: true,
+        diff: 0,
+        warnMsg: ''
+      };
+    }
+    if (num > 99999) {
+      return {
+        rawText,
+        num,
+        isValid: false,
+        errorMsg: '價格超過 99,999 元，請確認是否多打了 0',
+        isChanged: true,
+        diff: 0,
+        warnMsg: ''
+      };
+    }
+    const isChanged = num !== p.price;
+    const diff = num - p.price;
+    let warnMsg = '';
+    if (isChanged && (num < 10 || (p.price > 0 && (num >= p.price * 3 || num <= p.price / 3)))) {
+      warnMsg = '與原價差距較大，送出前請再確認金額';
+    }
+    return { rawText, num, isValid: true, errorMsg: '', isChanged, diff, warnMsg };
+  }
+
   function syncDadDraft(force = false) {
     if (!data) return;
     data.products.forEach(p => {
@@ -758,6 +812,9 @@
       }
       if (force || typeof dadPriceDraft[p.id] !== 'number') {
         dadPriceDraft[p.id] = p.price;
+        dadPriceInputText[p.id] = String(p.price);
+      } else if (dadPriceInputText[p.id] === undefined) {
+        dadPriceInputText[p.id] = String(dadPriceDraft[p.id]);
       }
     });
   }
@@ -1485,6 +1542,129 @@
     const pendingSummaryList = Object.values(pendingItemTotals);
     const limitedProducts = (data.products || []).filter(p => p.crop === '限量蔬果');
 
+    const buildPriceFeedbackHtml = (p, st) => {
+      if (!st.isValid) {
+        return `<div class="dad-price-err text-xs inline-icon-label">${CUST_SVG.warnCurrent}<span>${escapeHtml(st.errorMsg)}</span></div>`;
+      }
+      if (st.isChanged) {
+        return `
+          <div class="dad-price-ok text-xs tabular">原價 ${formatNT(p.price)} → 新價 ${formatNT(st.num)}（${st.diff > 0 ? '+' + st.diff : st.diff} 元）</div>
+          ${st.warnMsg ? `<div class="dad-price-warn text-xs inline-icon-label">${CUST_SVG.warnCurrent}<span>${escapeHtml(st.warnMsg)}</span></div>` : ''}
+        `;
+      }
+      return '';
+    };
+
+    const buildPriceSummaryHtml = (invalidItems, changedItems) => {
+      if (invalidItems.length > 0) {
+        return `
+          <div class="dad-price-change-summary is-error">
+            <div class="text-sm inline-icon-label" style="font-weight:800;color:var(--danger);">
+              ${CUST_SVG.warnCurrent}
+              <span>有 ${invalidItems.length} 項價格填寫有誤，請先修正紅框處再儲存</span>
+            </div>
+          </div>
+        `;
+      }
+      if (changedItems.length > 0) {
+        return `
+          <div class="dad-price-change-summary">
+            <div class="text-xs" style="font-weight:800;color:var(--primary);margin-bottom:4px;">即將更新以下價格（儲存後公開訂購頁立即同步）：</div>
+            <div class="stack-sm" style="gap:2px;">
+              ${changedItems.map(({ p, st }) => `
+                <div class="row-between text-sm tabular">
+                  <span>• ${escapeHtml(p.name)}</span>
+                  <strong style="color:var(--primary);">${formatNT(p.price)} → ${formatNT(st.num)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    };
+
+    const renderPriceEditorSection = ({ title, showRefreshBtn = false }) => {
+      const states = data.products.map(p => ({ p, st: getDadPriceState(p) }));
+      const invalidItems = states.filter(x => !x.st.isValid);
+      const changedItems = states.filter(x => x.st.isValid && x.st.isChanged);
+      const canSave = !busy && invalidItems.length === 0 && changedItems.length > 0;
+      const summaryHtml = buildPriceSummaryHtml(invalidItems, changedItems);
+      const saveBtnHtml = busy
+        ? '儲存中...'
+        : invalidItems.length > 0
+          ? '請先修正上方紅框價格'
+          : changedItems.length > 0
+            ? `<span class="inline-icon-label">${CUST_SVG.check}<span>確認更新網站價格（共 ${changedItems.length} 項）</span></span>`
+            : '各水果價格已同步（輸入新價即可儲存）';
+
+      return `
+        <section class="card stack-md">
+          <div class="row-between" style="align-items:flex-start;">
+            <div class="stack-sm" style="gap:4px;">
+              <h2 class="title-lg inline-icon-label">${CUST_SVG.tag}<span>${escapeHtml(title)}</span></h2>
+              <p class="text-xs muted">可直接點數字框輸入各水果單價，或點加減鈕微調；儲存後公開訂購頁立即更新。</p>
+            </div>
+            ${showRefreshBtn ? `<button type="button" id="btn-refresh" class="btn-sm" style="flex-shrink:0;" ${busy ? 'disabled' : ''}>重新整理</button>` : ''}
+          </div>
+
+          <div class="stack-sm">
+            ${states.map(({ p, st }) => {
+              const cardCls = !st.isValid ? 'is-error' : st.isChanged ? 'is-changed' : '';
+              return `
+                <div class="surface-soft stack-sm dad-price-card ${cardCls}" data-price-card="${p.id}" style="gap:8px;">
+                  <div class="row-between" style="gap:8px;align-items:center;">
+                    <div class="row" style="gap:6px;flex-wrap:wrap;min-width:0;">
+                      <strong class="title-md">${escapeHtml(p.name)}</strong>
+                      ${p.crop === '限量蔬果' ? '<span class="badge badge-warning">限量</span>' : ''}
+                    </div>
+                    <div class="row" style="gap:6px;flex-shrink:0;">
+                      <span class="text-xs muted tabular">原價 ${formatNT(p.price)} / ${escapeHtml(p.unit)}</span>
+                      <button type="button" data-price-reset="${p.id}" class="dad-price-reset btn-sm ${st.isChanged || !st.isValid ? '' : 'hidden'}" style="min-height:30px;padding:2px 8px;" ${busy ? 'disabled' : ''}>還原原價</button>
+                    </div>
+                  </div>
+
+                  <div class="dad-price-input-row">
+                    <span class="dad-price-prefix">NT$</span>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      pattern="[0-9]*"
+                      maxlength="5"
+                      autocomplete="off"
+                      class="dad-price-input tabular"
+                      data-price-input="${p.id}"
+                      value="${escapeHtml(st.rawText)}"
+                      aria-label="${escapeHtml(p.name)} 價格（新台幣）"
+                      ${busy ? 'disabled' : ''}
+                    />
+                    <span class="dad-price-unit">/ ${escapeHtml(p.unit)}</span>
+                  </div>
+
+                  <div class="dad-price-quick-row">
+                    <button type="button" data-price-adj="${p.id}" data-delta="-50" class="dad-price-adj btn-md" ${busy ? 'disabled' : ''}>−50</button>
+                    <button type="button" data-price-adj="${p.id}" data-delta="-10" class="dad-price-adj btn-md" ${busy ? 'disabled' : ''}>−10</button>
+                    <button type="button" data-price-adj="${p.id}" data-delta="10" class="dad-price-adj btn-primary btn-md" ${busy ? 'disabled' : ''}>+10</button>
+                    <button type="button" data-price-adj="${p.id}" data-delta="50" class="dad-price-adj btn-soft btn-md" ${busy ? 'disabled' : ''}>+50</button>
+                  </div>
+
+                  <div class="dad-price-feedback" data-price-feedback="${p.id}">
+                    ${buildPriceFeedbackHtml(p, st)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="dad-price-summary" class="${summaryHtml ? '' : 'hidden'}">${summaryHtml}</div>
+
+          <button type="button" id="btn-save-prices" class="btn-primary btn-dad btn-full" ${canSave ? '' : 'disabled'}>
+            ${saveBtnHtml}
+          </button>
+        </section>
+      `;
+    };
+
     const renderHarvestTab = () => `
       <!-- 今日已輸入總覽（一眼看清今天已經輸入了多少） -->
       <section class="card stack-sm" style="border-color:var(--primary);border-width:1.5px;">
@@ -1529,8 +1709,9 @@
             return `
               <div class="surface-soft stack-sm" style="border-color:${diff !== 0 ? 'var(--primary)' : 'var(--border)'};border-width:${diff !== 0 ? '2px' : '1px'};">
                 <div class="row-between" style="align-items:flex-start;">
-                  <div class="row" style="gap:6px;">
+                  <div class="row" style="gap:6px;flex-wrap:wrap;">
                     <strong class="title-md">${escapeHtml(p.name)}</strong>
+                    <span class="badge tabular">${formatNT(p.price)} / ${escapeHtml(p.unit)}</span>
                     ${wlCnt > 0 ? `<span class="badge badge-warning">${wlCnt} 人排隊</span>` : ''}
                   </div>
                   ${diff !== 0 ? `<button type="button" data-reset-item="${p.id}" class="dad-reset-item btn-sm" style="min-height:30px;padding:2px 10px;">取消調整</button>` : ''}
@@ -1581,10 +1762,13 @@
         })() : ''}
       </section>
 
-      <!-- ② 現場客人購買／調整總庫存（防呆區，不影響今日產量紀錄） -->
+      <!-- ② 輸入各水果今日價格（直接鍵盤輸入＋快捷微調） -->
+      ${renderPriceEditorSection({ title: '② 輸入各水果今日價格', showRefreshBtn: false })}
+
+      <!-- ③ 現場客人購買／調整總庫存（防呆區，不影響今日產量紀錄） -->
       <section class="card stack-md">
         <div class="stack-sm" style="gap:4px;">
-          <h2 class="title-lg">② 現場客人買走・調整總庫存</h2>
+          <h2 class="title-lg">③ 現場客人買走・調整總庫存</h2>
           <div class="seasonal-note" style="margin-top:2px;">
             <strong>防呆提醒：</strong>現場有客人直接來買時從這裡扣「網站總庫存」，<strong>不會改動上方「今日已輸入產量」</strong>，方便您清楚核對今天採收總數（誤按 10 分內也可撤銷）。
           </div>
@@ -1663,11 +1847,11 @@
         </div>
       </section>
 
-      <!-- ③ 順手採・臨時限量蔬果上架（填菜名／數量／單位／價格立即開賣，詳細介紹之後試算表補齊） -->
+      <!-- ④ 順手採・臨時限量蔬果上架（填菜名／數量／單位／價格立即開賣，詳細介紹之後試算表補齊） -->
       <section class="card stack-md">
         <div class="row-between" style="align-items:flex-start;">
           <div class="stack-sm" style="gap:4px;">
-            <h2 class="title-lg">③ 順手採・臨時限量蔬果上架</h2>
+            <h2 class="title-lg">④ 順手採・臨時限量蔬果上架</h2>
             <p class="text-xs muted">填菜名、數量與單位就會立刻上架到公開頁「限量蔬果」區；照片與介紹可之後從 Google 試算表補填。</p>
           </div>
           <button type="button" id="toggle-limited-add" class="btn-md ${showLimitedAddPanel ? '' : 'btn-primary'}" style="flex-shrink:0;">
@@ -1702,19 +1886,41 @@
               </div>
             </div>
 
-            <div>
-              <div class="row-between" style="margin-bottom:6px;">
-                <span class="field-label" style="margin-bottom:0;">參考單價</span>
-                <strong class="title-md tabular" style="color:var(--primary);">NT$ ${Number(dadLimitedDraft.price || 80)} / ${escapeHtml(dadLimitedDraft.unit || '把')}</strong>
+            ${(() => {
+              const limPriceText = dadLimitedDraft.priceText !== undefined ? String(dadLimitedDraft.priceText) : String(dadLimitedDraft.price || 80);
+              const limPriceNum = Number(limPriceText);
+              const limPriceValid = limPriceText !== '' && Number.isInteger(limPriceNum) && limPriceNum >= 10 && limPriceNum <= 99999;
+              return `
+            <div class="stack-sm" style="gap:8px;">
+              <div class="row-between">
+                <label class="field-label" for="lim-price-input" style="margin-bottom:0;">參考單價（可自由輸入）</label>
+                <strong id="lim-price-display" class="title-md tabular" style="color:${limPriceValid ? 'var(--primary)' : 'var(--danger)'};">${limPriceValid ? `NT$ ${limPriceNum} / ${escapeHtml(dadLimitedDraft.unit || '把')}` : '請輸入單價'}</strong>
               </div>
+              <div class="dad-price-input-row">
+                <span class="dad-price-prefix">NT$</span>
+                <input
+                  id="lim-price-input"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="5"
+                  autocomplete="off"
+                  class="dad-price-input tabular ${limPriceValid ? '' : 'is-error'}"
+                  value="${escapeHtml(limPriceText)}"
+                  aria-label="限量蔬果單價（新台幣）"
+                />
+                <span class="dad-price-unit">/ ${escapeHtml(dadLimitedDraft.unit || '把')}</span>
+              </div>
+              <div id="lim-price-error" class="dad-price-err text-xs inline-icon-label ${limPriceValid ? 'hidden' : ''}">${CUST_SVG.warnCurrent}<span>價格須為 10 ～ 99,999 元整數</span></div>
               <div class="dad-chip-group">
                 ${[50, 80, 100, 150].map(pr => `
-                  <button type="button" data-lim-price-set="${pr}" class="dad-lim-price dad-chip-btn ${Number(dadLimitedDraft.price) === pr ? 'active' : ''}">$${pr}</button>
+                  <button type="button" data-lim-price-set="${pr}" class="dad-lim-price dad-chip-btn ${limPriceValid && limPriceNum === pr ? 'active' : ''}">$${pr}</button>
                 `).join('')}
                 <button type="button" data-lim-price-delta="-10" class="dad-lim-price dad-chip-btn">−$10</button>
                 <button type="button" data-lim-price-delta="10" class="dad-lim-price dad-chip-btn">+$10</button>
               </div>
-            </div>
+            </div>`;
+            })()}
 
             <button type="button" id="btn-add-limited" class="btn-primary btn-dad btn-full" ${busy ? 'disabled' : ''}>
               ${busy ? '上架處理中...' : `<span class="inline-icon-label">${CUST_SVG.check}<span>立即上架到「限量蔬果」區</span></span>`}
@@ -1912,43 +2118,8 @@
     `;
 
     const renderSettingsTab = () => {
-      const priceChanged = data.products.some(p => dadPriceDraft[p.id] !== p.price);
       return `
-        <section class="card stack-md">
-          <div class="row-between">
-            <div>
-              <h1 class="title-lg inline-icon-label">${CUST_SVG.tag}<span>調整今日價格</span></h1>
-              <p class="text-xs muted">依市場行情隨時調整，儲存後公開網頁立即更新。</p>
-            </div>
-            <button type="button" id="btn-refresh" class="btn-sm" ${busy ? 'disabled' : ''}>重新整理</button>
-          </div>
-
-          <div class="stack-sm">
-            ${data.products.map(p => {
-              const dp = dadPriceDraft[p.id] ?? p.price;
-              const changed = dp !== p.price;
-              return `
-                <div class="surface-soft stack-sm" style="gap:8px;border-color:${changed ? 'var(--primary)' : 'var(--border)'};border-width:${changed ? '2px' : '1px'};">
-                  <div class="row-between">
-                    <strong class="title-md">${escapeHtml(p.name)}</strong>
-                    <span class="text-xs muted tabular">原價 ${formatNT(p.price)} / ${p.unit}</span>
-                  </div>
-                  <div class="dad-price-grid">
-                    <button type="button" data-price-adj="${p.id}" data-delta="-50" class="dad-price-adj btn-md" style="padding:0;">−50</button>
-                    <button type="button" data-price-adj="${p.id}" data-delta="-10" class="dad-price-adj btn-md" style="padding:0;">−10</button>
-                    <strong class="tabular" style="text-align:center;font-size:1.12rem;color:${changed ? 'var(--primary)' : 'var(--text)'};">${formatNT(dp)}</strong>
-                    <button type="button" data-price-adj="${p.id}" data-delta="10" class="dad-price-adj btn-primary btn-md" style="padding:0;">+10</button>
-                    <button type="button" data-price-adj="${p.id}" data-delta="50" class="dad-price-adj btn-soft btn-md" style="padding:0;">+50</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <button type="button" id="btn-save-prices" class="btn-primary btn-dad btn-full" ${busy || !priceChanged ? 'disabled' : ''}>
-            ${busy ? '儲存中...' : priceChanged ? `<span class="inline-icon-label">${CUST_SVG.check}<span>確認更新網站價格</span></span>` : '價格已同步'}
-          </button>
-        </section>
+        ${renderPriceEditorSection({ title: '調整各水果今日價格', showRefreshBtn: true })}
 
         <section class="card stack-md">
           <h2 class="title-lg inline-icon-label">${CUST_SVG.truck}<span>配送資訊與運費設定</span></h2>
@@ -2561,25 +2732,146 @@
       });
     });
 
+    const updateDadPriceDom = () => {
+      const states = data.products.map(p => ({ p, st: getDadPriceState(p) }));
+      const invalidItems = states.filter(x => !x.st.isValid);
+      const changedItems = states.filter(x => x.st.isValid && x.st.isChanged);
+
+      states.forEach(({ p, st }) => {
+        const card = document.querySelector(`[data-price-card="${p.id}"]`);
+        if (card) {
+          card.classList.toggle('is-error', !st.isValid);
+          card.classList.toggle('is-changed', st.isValid && st.isChanged);
+        }
+        const resetBtn = document.querySelector(`[data-price-reset="${p.id}"]`);
+        if (resetBtn) {
+          resetBtn.classList.toggle('hidden', !(st.isChanged || !st.isValid));
+        }
+        const fb = document.querySelector(`[data-price-feedback="${p.id}"]`);
+        if (fb) {
+          if (!st.isValid) {
+            fb.innerHTML = `<div class="dad-price-err text-xs inline-icon-label">${CUST_SVG.warnCurrent}<span>${escapeHtml(st.errorMsg)}</span></div>`;
+          } else if (st.isChanged) {
+            fb.innerHTML = `
+              <div class="dad-price-ok text-xs tabular">原價 ${formatNT(p.price)} → 新價 ${formatNT(st.num)}（${st.diff > 0 ? '+' + st.diff : st.diff} 元）</div>
+              ${st.warnMsg ? `<div class="dad-price-warn text-xs inline-icon-label">${CUST_SVG.warnCurrent}<span>${escapeHtml(st.warnMsg)}</span></div>` : ''}
+            `;
+          } else {
+            fb.innerHTML = '';
+          }
+        }
+      });
+
+      const summaryEl = document.getElementById('dad-price-summary');
+      if (summaryEl) {
+        if (invalidItems.length > 0) {
+          summaryEl.classList.remove('hidden');
+          summaryEl.innerHTML = `
+            <div class="dad-price-change-summary is-error">
+              <div class="text-sm inline-icon-label" style="font-weight:800;color:var(--danger);">
+                ${CUST_SVG.warnCurrent}
+                <span>有 ${invalidItems.length} 項價格填寫有誤，請先修正紅框處再儲存</span>
+              </div>
+            </div>
+          `;
+        } else if (changedItems.length > 0) {
+          summaryEl.classList.remove('hidden');
+          summaryEl.innerHTML = `
+            <div class="dad-price-change-summary">
+              <div class="text-xs" style="font-weight:800;color:var(--primary);margin-bottom:4px;">即將更新以下價格（儲存後公開訂購頁立即同步）：</div>
+              <div class="stack-sm" style="gap:2px;">
+                ${changedItems.map(({ p, st }) => `
+                  <div class="row-between text-sm tabular">
+                    <span>• ${escapeHtml(p.name)}</span>
+                    <strong style="color:var(--primary);">${formatNT(p.price)} → ${formatNT(st.num)}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          summaryEl.classList.add('hidden');
+          summaryEl.innerHTML = '';
+        }
+      }
+
+      const saveBtn = document.getElementById('btn-save-prices');
+      if (saveBtn) {
+        const canSave = !busy && invalidItems.length === 0 && changedItems.length > 0;
+        saveBtn.disabled = !canSave;
+        saveBtn.innerHTML = busy
+          ? '儲存中...'
+          : invalidItems.length > 0
+            ? '請先修正上方紅框價格'
+            : changedItems.length > 0
+              ? `<span class="inline-icon-label">${CUST_SVG.check}<span>確認更新網站價格（共 ${changedItems.length} 項）</span></span>`
+              : '各水果價格已同步（輸入新價即可儲存）';
+      }
+    };
+
+    document.querySelectorAll('.dad-price-input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const id = inp.dataset.priceInput;
+        if (!id) return;
+        const cleaned = normalizeDigits(inp.value);
+        if (inp.value !== cleaned) inp.value = cleaned;
+        dadPriceInputText[id] = cleaned;
+        if (cleaned !== '') {
+          const num = Number(cleaned);
+          if (Number.isInteger(num) && num > 0 && num <= 99999) {
+            dadPriceDraft[id] = num;
+          }
+        }
+        updateDadPriceDom();
+      });
+    });
+
+    document.querySelectorAll('.dad-price-reset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.priceReset;
+        const p = data.products.find(x => x.id === id);
+        if (!p) return;
+        dadPriceDraft[id] = p.price;
+        dadPriceInputText[id] = String(p.price);
+        render();
+      });
+    });
+
     document.querySelectorAll('.dad-price-adj').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.priceAdj;
         const delta = Number(btn.dataset.delta);
         const p = data.products.find(x => x.id === id);
         if (!p) return;
-        dadPriceDraft[id] = Math.max(10, (dadPriceDraft[id] ?? p.price) + delta);
+        const st = getDadPriceState(p);
+        const base = st.isValid ? st.num : p.price;
+        const next = Math.min(99999, Math.max(10, base + delta));
+        dadPriceDraft[id] = next;
+        dadPriceInputText[id] = String(next);
         render();
       });
     });
 
     document.getElementById('btn-save-prices')?.addEventListener('click', async () => {
       if (busy) return;
+      const states = data.products.map(p => ({ p, st: getDadPriceState(p) }));
+      const firstInvalid = states.find(x => !x.st.isValid);
+      if (firstInvalid) {
+        updateDadPriceDom();
+        showToast(`${firstInvalid.p.name}：${firstInvalid.st.errorMsg}`);
+        document.querySelector(`[data-price-input="${firstInvalid.p.id}"]`)?.focus();
+        return;
+      }
+      const pricesPayload = {};
+      states.forEach(({ p, st }) => {
+        pricesPayload[p.id] = st.num;
+      });
       busy = true; render();
       try {
-        await apiPost('updateProductPrices', { prices: { ...dadPriceDraft } });
+        await apiPost('updateProductPrices', { prices: pricesPayload });
         data = await apiGetBootstrap();
         syncDadDraft(true);
-        showToast('已更新網站今日價格');
+        showToast('已更新網站各水果價格');
       } catch (err) {
         showToast(err.message || '更新價格失敗');
       } finally {
@@ -2647,7 +2939,7 @@
       });
     });
 
-    // ③ 臨時限量蔬果上架與下架（爸爸端）
+    // ④ 臨時限量蔬果上架與下架（爸爸端）
     document.getElementById('toggle-limited-add')?.addEventListener('click', () => {
       showLimitedAddPanel = !showLimitedAddPanel;
       render();
@@ -2668,13 +2960,38 @@
         render();
       });
     });
+    document.getElementById('lim-price-input')?.addEventListener('input', e => {
+      const inp = e.target;
+      const cleaned = normalizeDigits(inp.value);
+      if (inp.value !== cleaned) inp.value = cleaned;
+      dadLimitedDraft.priceText = cleaned;
+      const num = Number(cleaned);
+      const valid = cleaned !== '' && Number.isInteger(num) && num >= 10 && num <= 99999;
+      if (valid) {
+        dadLimitedDraft.price = num;
+      }
+      inp.classList.toggle('is-error', !valid);
+      document.getElementById('lim-price-error')?.classList.toggle('hidden', valid);
+      const disp = document.getElementById('lim-price-display');
+      if (disp) {
+        disp.textContent = valid ? `NT$ ${num} / ${dadLimitedDraft.unit || '把'}` : '請輸入單價';
+        disp.style.color = valid ? 'var(--primary)' : 'var(--danger)';
+      }
+      document.querySelectorAll('.dad-lim-price[data-lim-price-set]').forEach(btn => {
+        btn.classList.toggle('active', valid && Number(btn.dataset.limPriceSet) === num);
+      });
+    });
     document.querySelectorAll('.dad-lim-price').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.dataset.limPriceSet !== undefined) {
-          dadLimitedDraft.price = Math.max(10, Number(btn.dataset.limPriceSet || 80));
+          dadLimitedDraft.price = Math.min(99999, Math.max(10, Number(btn.dataset.limPriceSet || 80)));
         } else if (btn.dataset.limPriceDelta !== undefined) {
-          dadLimitedDraft.price = Math.max(10, Number(dadLimitedDraft.price || 80) + Number(btn.dataset.limPriceDelta || 0));
+          const curText = dadLimitedDraft.priceText !== undefined ? String(dadLimitedDraft.priceText) : String(dadLimitedDraft.price || 80);
+          const curNum = Number(curText);
+          const base = (curText !== '' && Number.isInteger(curNum) && curNum >= 10) ? curNum : Number(dadLimitedDraft.price || 80);
+          dadLimitedDraft.price = Math.min(99999, Math.max(10, base + Number(btn.dataset.limPriceDelta || 0)));
         }
+        dadLimitedDraft.priceText = String(dadLimitedDraft.price);
         render();
       });
     });
@@ -2688,6 +3005,17 @@
         nameInp?.focus();
         return;
       }
+      const priceInp = document.getElementById('lim-price-input');
+      if (priceInp) dadLimitedDraft.priceText = normalizeDigits(priceInp.value);
+      const priceText = String(dadLimitedDraft.priceText ?? dadLimitedDraft.price ?? '');
+      const priceNum = Number(priceText);
+      if (priceText === '' || !Number.isInteger(priceNum) || priceNum < 10 || priceNum > 99999) {
+        showToast('單價須為 10 ～ 99,999 元整數');
+        priceInp?.classList.add('is-error');
+        document.getElementById('lim-price-error')?.classList.remove('hidden');
+        priceInp?.focus();
+        return;
+      }
       busy = true;
       render();
       try {
@@ -2695,9 +3023,9 @@
           name,
           qty: Math.max(1, Number(dadLimitedDraft.qty || 1)),
           unit: dadLimitedDraft.unit || '把',
-          price: Math.max(10, Number(dadLimitedDraft.price || 80))
+          price: priceNum
         });
-        dadLimitedDraft = { name: '', qty: 3, unit: '把', price: 80 };
+        dadLimitedDraft = { name: '', qty: 3, unit: '把', price: 80, priceText: '80' };
         showLimitedAddPanel = false;
         data = await apiGetBootstrap();
         syncDadDraft(false);

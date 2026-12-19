@@ -822,6 +822,120 @@ input.input-error:focus, select.input-error:focus {
   align-items: center;
 }
 
+.dad-price-card {
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dad-price-card.is-changed {
+  border-color: var(--primary);
+  border-width: 2px;
+  background: #f3f9f5;
+}
+
+.dad-price-card.is-error {
+  border-color: var(--danger);
+  border-width: 2px;
+  background: #fdf4f3;
+}
+
+.dad-price-input-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.dad-price-prefix,
+.dad-price-unit {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dad-price-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 1.28rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--text);
+}
+
+.dad-price-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 75, 54, 0.16);
+  outline: none;
+}
+
+.dad-price-card.is-error .dad-price-input,
+.dad-price-input.is-error {
+  border-color: var(--danger);
+  background: #fff8f7;
+}
+
+.dad-price-card.is-error .dad-price-input:focus,
+.dad-price-input.is-error:focus {
+  box-shadow: 0 0 0 3px rgba(180, 67, 50, 0.16);
+}
+
+.dad-price-quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dad-price-quick-row .dad-price-adj {
+  min-height: 42px;
+  padding: 0 4px;
+}
+
+.dad-price-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dad-price-feedback:empty {
+  display: none;
+}
+
+.dad-price-ok {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.dad-price-err {
+  color: var(--danger);
+  font-weight: 800;
+}
+
+.dad-price-warn {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning);
+  border-radius: 6px;
+  color: #8a5314;
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
+.dad-price-change-summary {
+  background: #edf5ef;
+  border: 1.5px solid #bdd9c6;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.dad-price-change-summary.is-error {
+  background: #fdf0ef;
+  border-color: var(--danger);
+}
+
 .dad-confirm-bar {
   background: #fdf0ef;
   border: 1.5px solid var(--danger);
@@ -867,6 +981,8 @@ input.input-error:focus, select.input-error:focus {
   .btn-square-dad { min-width: 44px; min-height: 48px; padding: 0 6px; font-size: 1.15rem; }
   .btn-dad { min-height: 48px; padding: 10px 8px; font-size: 0.98rem; }
   .qty-big { min-width: 40px; font-size: 1.38rem; }
+  .dad-price-input { font-size: 1.18rem; min-height: 46px; }
+  .dad-price-quick-row .dad-price-adj { min-height: 40px; font-size: 0.9rem; }
 }
 
 /* 爸爸端（mode-dad）限量蔬果快速選擇按鈕群組（高清晰無襯線，不帶復古裝飾） */
