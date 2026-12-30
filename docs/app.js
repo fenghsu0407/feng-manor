@@ -11,7 +11,15 @@
   const urlParams = new URLSearchParams(window.location.search);
   let activeMode = urlParams.get('mode') || 'customer';
   const accessKey = urlParams.get('key') || '';
+  if (accessKey && window.history && typeof window.history.replaceState === 'function') {
+    const cleanParams = new URLSearchParams(window.location.search);
+    cleanParams.delete('key');
+    const cleanSearch = cleanParams.toString();
+    const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash || ''}`;
+    window.history.replaceState(null, '', cleanUrl);
+  }
   let lineUserId = '';
+  let lineIdToken = '';
   let lineDisplayName = '';
 
   let data = null;
@@ -460,7 +468,7 @@
         action: 'getBootstrap',
         mode: activeMode,
         key: accessKey,
-        lineUserId: lineUserId
+        lineIdToken: lineIdToken
       });
       const res = await fetch(`${API_URL}?${qs.toString()}`);
       const json = await res.json();
@@ -498,7 +506,7 @@
         method: 'POST',
         // 使用 text/plain 避免 GAS Web App 觸發 CORS OPTIONS preflight
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, accessKey, lineUserId, ...payload })
+        body: JSON.stringify({ action, accessKey, lineUserId, lineIdToken, ...payload })
       });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || '操作失敗');
@@ -738,6 +746,7 @@
       if (window.liff.isLoggedIn()) {
         const prof = await window.liff.getProfile();
         lineUserId = prof.userId || '';
+        lineIdToken = (typeof window.liff.getIDToken === 'function' ? window.liff.getIDToken() : '') || '';
         lineDisplayName = prof.displayName || '';
       }
     } catch (_) {

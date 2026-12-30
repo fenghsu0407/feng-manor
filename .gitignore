@@ -3,3 +3,15 @@ Thumbs.db
 *.log
 *.tmp
 node_modules/
+
+# 機密與憑證防護
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+.clasp.json
