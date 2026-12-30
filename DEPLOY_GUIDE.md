@@ -68,3 +68,33 @@
      - Endpoint URL：`https://fenghsu0407.github.io/feng-manor/?mode=dad`
    - 取得公開的 `LIFF ID`（例如 `2001234567-AbCdEfGh`），填入 `docs/config.js` 的 `LIFF_ID` 並推送更新。
    - 之後爸爸點 LINE 選單即可自動驗證白名單 `config!B14` 免輸金鑰進入；一般客人圖文選單則直接開 `https://fenghsu0407.github.io/feng-manor/`（或設定客人用 LIFF 綁定出貨推播）。
+
+---
+
+## 步驟四：資安強化與正式上線必做設定（強烈建議）
+
+為避免公開專案或網址紀錄導致後台金鑰與顧客資料外洩，更新本專案程式碼後請依序完成以下設定：
+
+1. **立即更換既有預設金鑰**：
+   - 若試算表 `config` 分頁的 `DAD_ACCESS_KEY`（`B12`）或 `ADMIN_ACCESS_KEY`（`B13`）仍為舊版預設值，請立刻改為高強度隨機字串（建議 20 碼以上英文數字混合）。
+2. **將敏感設定移至指令碼屬性（`Script Properties`，優先於試算表讀取）**：
+   - 開啟 Apps Script → 左側齒輪 **專案設定** → **指令碼屬性（Script Properties）**，可新增下列同名鍵覆寫試算表設定（避免試算表不小心分享出去時連帶外洩金鑰）：
+     - `DAD_ACCESS_KEY`
+     - `ADMIN_ACCESS_KEY`
+     - `LINE_CHANNEL_ACCESS_TOKEN`
+     - `LINE_WEBHOOK_SECRET`
+     - `LIFF_CHANNEL_ID`
+     - `DAD_LINE_USER_IDS`
+     - `ADMIN_LINE_USER_IDS`
+3. **保護 LINE Webhook 端點（防止偽造事件）**：
+   - 由於 Google Apps Script Web App 平台不開放讀取 HTTP 請求標頭（無法直接取得 `X-Line-Signature`），本系統改採自訂 URL 驗證密鑰：
+   - 先設定 `LINE_WEBHOOK_SECRET`（一組隨機長字串），並將 LINE Developers Console 的 **Webhook URL** 設為：
+     `https://script.google.com/macros/s/<部署ID>/exec?webhook_token=<你的LINE_WEBHOOK_SECRET>`
+   - 未帶正確 `webhook_token` 的請求將被直接拒絕，不會寫入 `line_logs`。
+4. **啟用 LIFF ID Token 後端驗簽（若使用 LIFF 免金鑰直入）**：
+   - 若設定了 `docs/config.js` 的 `LIFF_ID`，請一併在 Script Properties 填入該 LINE Login Channel 的 **`LIFF_CHANNEL_ID`**（純數字 Channel ID）。
+   - 後端只會接受經 `https://api.line.me/oauth2/v2.1/verify` 驗簽通過的 `lineIdToken`，不再直接信任未驗簽的 `lineUserId`。
+5. **前端網址列自動隱藏金鑰**：
+   - 開啟 `?mode=admin&key=...` 或 `?mode=dad&key=...` 後，前端會在記憶體保留本次連線金鑰並立即從網址列移除 `key` 參數，降低截圖與 Referer 外洩風險。
+6. **重新部署才會生效**：
+   - 更新 `gas/Code.gs` 後，請務必到 Apps Script「**部署 → 管理部署作業 → 編輯 → 建立新版本**」重新發佈。

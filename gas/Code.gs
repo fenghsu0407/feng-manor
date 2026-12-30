@@ -43,11 +43,13 @@ function setupSheets() {
       ['AMBIENT_FREE_THRESHOLD', '1500', '常溫宅配免運門檻'],
       ['CHILLED_FEE', '180', '冷藏宅配運費'],
       ['CHILLED_FREE_THRESHOLD', '2000', '冷藏宅配免運門檻'],
-      ['DAD_ACCESS_KEY', 'dad-change-me-1234', '爸爸操作端網址金鑰（請務必修改為自訂密碼）'],
-      ['ADMIN_ACCESS_KEY', 'admin-change-me-5678', '管理者後台網址金鑰（請務必修改為自訂密碼）'],
+      ['DAD_ACCESS_KEY', generateRandomKey_(), '爸爸操作端網址金鑰（自動產生隨機值，建議移至指令碼屬性 Script Properties）'],
+      ['ADMIN_ACCESS_KEY', generateRandomKey_(), '管理者後台網址金鑰（自動產生隨機值，建議移至指令碼屬性 Script Properties）'],
       ['DAD_LINE_USER_IDS', '', '爸爸的 LINE User ID 白名單（多筆以逗號分隔，接 LIFF 後免金鑰直入）'],
       ['ADMIN_LINE_USER_IDS', '', '管理者的 LINE User ID 白名單（多筆以逗號分隔）'],
-      ['LINE_CHANNEL_ACCESS_TOKEN', '', 'LINE Official Account Messaging API Channel Access Token'],
+      ['LINE_CHANNEL_ACCESS_TOKEN', '', 'LINE Official Account Messaging API Channel Access Token（建議移至 Script Properties）'],
+      ['LIFF_CHANNEL_ID', '', 'LINE Login Channel ID（啟用 LIFF 免金鑰直入時必填，供後端驗證 ID Token 簽章）'],
+      ['LINE_WEBHOOK_SECRET', '', '自訂 LINE Webhook 驗證密鑰（於 Webhook URL 加上 ?webhook_token=密鑰，建議移至 Script Properties）'],
       ['LINE_DRY_RUN', 'TRUE', 'TRUE = 僅記錄於 line_logs 不實際發送；正式啟用請改 FALSE'],
       ['PUBLIC_ORDER_URL', 'https://fenghsu0407.github.io/feng-manor/', '公開訂購網址（推播文案用）'],
       ['LAST_HARVEST_UPDATE', '', '最後產量更新時間（系統自動寫入）'],
@@ -145,9 +147,17 @@ function doPost(e) {
     const bodyText = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
     const payload = JSON.parse(bodyText);
 
-    // 若為 LINE Official Account Messaging API Webhook 事件，直接免鎖處理免費 Reply 回覆
+    // 若為 LINE Official Account Messaging API Webhook 事件，先驗證 webhook_token 後再免鎖處理 Reply 回覆
     if (payload && Array.isArray(payload.events)) {
-      return jsonResponse_(handleLineWebhook_(payload.events));
+      const webhookCfg = getConfigMap_();
+      const webhookSecret = webhookCfg.LINE_WEBHOOK_SECRET || '';
+      if (webhookSecret) {
+        const providedToken = (e && e.parameter && e.parameter.webhook_token) || '';
+        if (!safeEqual_(providedToken, webhookSecret)) {
+          return jsonResponse_({ ok: false, error: 'Unauthorized webhook' });
+        }
+      }
+      return jsonResponse_(handleLineWebhook_(payload.events, webhookCfg));
     }
 
     const action = payload.action;
@@ -216,7 +226,56 @@ function jsonResponse_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// ==================== 權限驗證 ====================
+// ==================== 權限驗證與安全輔助函式 ====================
+
+const SENSITIVE_CONFIG_KEYS_ = [
+  'DAD_ACCESS_KEY',
+  'ADMIN_ACCESS_KEY',
+  'LINE_CHANNEL_ACCESS_TOKEN',
+  'LINE_WEBHOOK_SECRET',
+  'LIFF_CHANNEL_ID',
+  'DAD_LINE_USER_IDS',
+  'ADMIN_LINE_USER_IDS'
+];
+
+function generateRandomKey_() {
+  return Utilities.getUuid().replace(/-/g, '');
+}
+
+function safeEqual_(a, b) {
+  const s1 = String(a == null ? '' : a);
+  const s2 = String(b == null ? '' : b);
+  if (!s1 || !s2) return false;
+  const maxLen = Math.max(s1.length, s2.length);
+  let diff = s1.length ^ s2.length;
+  for (let i = 0; i < maxLen; i++) {
+    const c1 = i < s1.length ? s1.charCodeAt(i) : 0;
+    const c2 = i < s2.length ? s2.charCodeAt(i) : 0;
+    diff |= (c1 ^ c2);
+  }
+  return diff === 0;
+}
+
+function verifyLiffIdToken_(cfg, idToken) {
+  const token = String(idToken || '').trim();
+  const channelId = String((cfg && cfg.LIFF_CHANNEL_ID) || '').trim();
+  if (!token || !channelId) return '';
+  try {
+    const res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', {
+      method: 'post',
+      payload: {
+        id_token: token,
+        client_id: channelId
+      },
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() !== 200) return '';
+    const data = JSON.parse(res.getContentText() || '{}');
+    return data && data.sub ? String(data.sub).trim() : '';
+  } catch (_) {
+    return '';
+  }
+}
 
 function getConfigMap_() {
   const rows = readTable_(SHEET_NAMES.CONFIG);
@@ -224,19 +283,27 @@ function getConfigMap_() {
   rows.forEach(r => {
     if (r.key) map[String(r.key).trim()] = String(r.value == null ? '' : r.value).trim();
   });
+  try {
+    const props = PropertiesService.getScriptProperties().getProperties();
+    SENSITIVE_CONFIG_KEYS_.forEach(k => {
+      if (props[k] != null && String(props[k]).trim() !== '') {
+        map[k] = String(props[k]).trim();
+      }
+    });
+  } catch (_) {}
   return map;
 }
 
-function hasRoleAccess_(cfg, role, accessKey, lineUserId) {
+function hasRoleAccess_(cfg, role, accessKey, verifiedLineUserId) {
   const key = String(accessKey || '').trim();
-  const uid = String(lineUserId || '').trim();
+  const uid = String(verifiedLineUserId || '').trim();
   const dadKey = cfg.DAD_ACCESS_KEY || '';
   const adminKey = cfg.ADMIN_ACCESS_KEY || '';
   const dadUids = (cfg.DAD_LINE_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
   const adminUids = (cfg.ADMIN_LINE_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
 
-  const isAdmin = (adminKey && key === adminKey) || (uid && adminUids.indexOf(uid) !== -1);
-  const isDad = isAdmin || (dadKey && key === dadKey) || (uid && dadUids.indexOf(uid) !== -1);
+  const isAdmin = safeEqual_(key, adminKey) || (uid && adminUids.indexOf(uid) !== -1);
+  const isDad = isAdmin || safeEqual_(key, dadKey) || (uid && dadUids.indexOf(uid) !== -1);
 
   if (role === 'admin') return isAdmin;
   if (role === 'dad') return isDad;
@@ -245,7 +312,8 @@ function hasRoleAccess_(cfg, role, accessKey, lineUserId) {
 
 function assertRole_(payload, requiredRole) {
   const cfg = getConfigMap_();
-  if (!hasRoleAccess_(cfg, requiredRole, payload.accessKey, payload.lineUserId)) {
+  const verifiedUid = verifyLiffIdToken_(cfg, payload.lineIdToken);
+  if (!hasRoleAccess_(cfg, requiredRole, payload.accessKey, verifiedUid)) {
     throw new Error('無權限執行此操作，請確認專屬入口金鑰或 LINE 綁定身分');
   }
 }
@@ -256,10 +324,10 @@ function handleGetBootstrap_(params) {
   const cfg = getConfigMap_();
   const mode = params.mode || 'customer';
   const accessKey = params.key || '';
-  const lineUserId = params.lineUserId || '';
+  const verifiedUid = verifyLiffIdToken_(cfg, params.lineIdToken);
 
-  const canDad = hasRoleAccess_(cfg, 'dad', accessKey, lineUserId);
-  const canAdmin = hasRoleAccess_(cfg, 'admin', accessKey, lineUserId);
+  const canDad = hasRoleAccess_(cfg, 'dad', accessKey, verifiedUid);
+  const canAdmin = hasRoleAccess_(cfg, 'admin', accessKey, verifiedUid);
 
   const products = readTable_(SHEET_NAMES.PRODUCTS)
     .filter(p => String(p.active).toUpperCase() !== 'FALSE')
@@ -1067,15 +1135,15 @@ function sendOrLogLineMessage_(cfg, type, target, lineUserId, content) {
  * 2. 「現貨」/「訂購」/「百香果」/「四季豆」→ 即時回覆今日現貨與公開訂購連結
  * 3. 純 5 位數字（例：48219）→ 記錄匯款後五碼回報至 line_logs 並回覆確認
  */
-function handleLineWebhook_(events) {
-  const cfg = getConfigMap_();
+function handleLineWebhook_(events, existingCfg) {
+  const cfg = existingCfg || getConfigMap_();
   const token = cfg.LINE_CHANNEL_ACCESS_TOKEN || '';
   const pubUrl = cfg.PUBLIC_ORDER_URL || '';
 
-  events.forEach(ev => {
+  events.slice(0, 20).forEach(ev => {
     if (!ev || ev.type !== 'message' || !ev.message || ev.message.type !== 'text') return;
-    const text = String(ev.message.text || '').trim();
-    const userId = (ev.source && ev.source.userId) || '';
+    const text = String(ev.message.text || '').trim().slice(0, 500);
+    const userId = String((ev.source && ev.source.userId) || '').trim().slice(0, 64);
     const replyToken = ev.replyToken || '';
     if (!replyToken) return;
 
